@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, PLUGIN_DIR } from './helpers.mjs';
+
+const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const marketplace = () => readJson(join(ROOT, '.claude-plugin', 'marketplace.json'));
+const plugin = () => readJson(join(PLUGIN_DIR, '.claude-plugin', 'plugin.json'));
+
+test('マーケットプレイスの名前と、プラグインの場所が正しい', () => {
+  const m = marketplace();
+  assert.equal(m.name, 'ludas-marketplace');
+  const entry = m.plugins.find((p) => p.name === 'ludas-harness');
+  assert.ok(entry);
+  assert.equal(entry.source, './plugins/ludas-harness');
+  assert.ok(existsSync(join(ROOT, entry.source, '.claude-plugin', 'plugin.json')));
+});
+
+test('別マーケットプレイスの依存の許可は、anvil・公式・i-have-adhd だけで、Unity を含まない（FR-003）', () => {
+  const allow = marketplace().allowCrossMarketplaceDependenciesOn;
+  assert.deepEqual([...allow].sort(), ['anvil-marketplace', 'claude-plugins-official', 'i-have-adhd']);
+});
+
+test('プラグインの依存は anvil-harness だけで、Unity・Unreal・ECC を含まない（FR-002・FR-003・FR-007）', () => {
+  assert.deepEqual(plugin().dependencies, ['anvil-harness@anvil-marketplace']);
+});
+
+test('プラグインの名前と版が決まっている', () => {
+  const p = plugin();
+  assert.equal(p.name, 'ludas-harness');
+  assert.match(p.version, /^\d+\.\d+\.\d+$/);
+});
+
+test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
+  for (const dir of ['.codex-plugin', '.antigravity-plugin']) {
+    assert.equal(existsSync(join(ROOT, dir)), false, `ルートの ${dir}`);
+    assert.equal(existsSync(join(PLUGIN_DIR, dir)), false, `プラグインの ${dir}`);
+  }
+});
