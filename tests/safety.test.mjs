@@ -126,5 +126,5 @@ test('失敗の原因を直して再実行すると、書けていた分は noop
   rmSync(join(project, RULES, 'csharp'), { force: true });
   const r = apply(project, 'unity', root);
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.deepEqual(actionsOf(r), { 'common/a.md': 'noop', 'common/b.md': 'noop', 'csharp/s.md': 'add' });
+  assert.deepEqual(actionsOf(r), { 'common/a.md': 'noop', 'common/b.md': 'noop', 'csharp/s.md': 'add', 'unity/u.md': 'add' });
 });

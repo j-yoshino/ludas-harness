@@ -20,6 +20,8 @@ test('ルートを選び直すと、前のルートだけの未変更ファイ�
     'common/b.md': 'noop',
     'cpp/c.md': 'add',
     'csharp/s.md': 'remove',
+    'unity/u.md': 'remove',
+    'unreal/r.md': 'add',
   });
   assert.equal(r.json.requiresApproval, true);
 });
@@ -42,7 +44,8 @@ test('承認ありの apply は、前のルートの未変更ファイルを取�
   assert.equal(read(project, `${RULES}/cpp/c.md`), DEFAULT_RULES['cpp/c.md']);
   const m = readJson(project, MANIFEST);
   assert.equal(m.route, 'unreal');
-  assert.deepEqual(Object.keys(m.files).sort(), ['common/a.md', 'common/b.md', 'cpp/c.md']);
+  assert.deepEqual(Object.keys(m.files).sort(), ['common/a.md', 'common/b.md', 'cpp/c.md', 'unreal/r.md']);
+  assert.equal(exists(project, `${RULES}/unity`), false, '空になった unity のディレクトリも消える');
 });
 
 test('前後のルートに共通する common の rules は、取り除かれない（CHK007）', () => {
@@ -76,6 +79,7 @@ test('Unity から自作ゲーム（C++）へ、Rust から Unity へも、同�
     'common/b.md': 'noop',
     'csharp/s.md': 'add',
     'rust/r.md': 'remove',
+    'unity/u.md': 'add',
   });
 });
 
@@ -106,4 +110,33 @@ test('前のルートがエンジンのプラグインを持たない（自作�
 
 test('前のルートがない（初めての導入）ときは、previousEnginePlugin は null', () => {
   assert.equal(plan(makeProject(), 'unity', makePluginRoot()).json.previousEnginePlugin, null);
+});
+
+// ---- 種別をまたぐ選び直し（機能 002: ゲームサーバーのルート）
+test('server-csharp から server-go へ選び直すと、共通は残り、C# の rules は取り除かれ、Go の rules が入る', () => {
+  const { root, project } = installed('server-csharp');
+  const r = plan(project, 'server-go', root);
+  assert.deepEqual(actionsOf(r), {
+    'common/a.md': 'noop',
+    'common/b.md': 'noop',
+    'csharp/s.md': 'remove',
+    'go/g.md': 'add',
+  });
+  assert.equal(r.json.requiresApproval, true);
+  assert.equal(r.json.previousEnginePlugin, null);
+});
+
+test('自作ゲーム（C++）からゲームサーバー（C++）へは、rules のセットが同じなので、すべて noop で、承認は要らない', () => {
+  const { root, project } = installed('custom-cpp');
+  const r = plan(project, 'server-cpp', root);
+  assert.deepEqual(Object.values(actionsOf(r)), ['noop', 'noop', 'noop']);
+  assert.equal(r.json.requiresApproval, false);
+  assert.equal(r.json.previousRoute, 'custom-cpp');
+});
+
+test('server-rust から server-go へ、Rust の rules が取り除かれ、Go の rules が入る', () => {
+  const { root, project } = installed('server-rust');
+  const r = plan(project, 'server-go', root);
+  assert.equal(actionsOf(r)['rust/r.md'], 'remove');
+  assert.equal(actionsOf(r)['go/g.md'], 'add');
 });

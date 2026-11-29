@@ -52,9 +52,11 @@ test('導入先で変更されていないファイルは、ハーネス側の�
 test('ルートを選び直しても、前のルートで変更したファイルは取り除かれず、残る（FR-017）', () => {
   const { root, project } = installed('unity');
   write(project, `${RULES}/csharp/s.md`, '# 手直しした s\n');
+  write(project, `${RULES}/unity/u.md`, '# 手直しした u\n');
   const r = plan(project, 'unreal', root);
   assert.equal(actionsOf(r)['csharp/s.md'], 'keep-modified');
-  assert.equal(r.json.requiresApproval, false, '取り除くものがないので承認は要らない');
+  assert.equal(actionsOf(r)['unity/u.md'], 'keep-modified');
+  assert.equal(r.json.requiresApproval, false, '前のルートの rules は、どちらも変更済みなので、取り除くものがなく、承認は要らない');
   assert.equal(apply(project, 'unreal', root).code, 0);
   assert.equal(read(project, `${RULES}/csharp/s.md`), '# 手直しした s\n');
   assert.equal(readJson(project, MANIFEST).files['csharp/s.md'], undefined, '新しいルートの対象ではないので記録から外れる');
