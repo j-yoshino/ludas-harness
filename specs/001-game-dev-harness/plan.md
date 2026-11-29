@@ -33,7 +33,7 @@
 
 **Constraints**: 変更済みの rules は決して変更・削除しない（FR-017）。再実行しても差分を出さない（FR-012）。ECC の rules 以外を取り込まない（FR-007）。bash に依存しない（Windows で動かすため）。
 
-**Scale/Scope**: ルート4つ、rules 21ファイル（`common` 6、言語ごとに5×3）、スクリプト1本、スキル1つ。
+**Scale/Scope**: ルート4つ（機能 002 で8つに）、rules 21ファイル（`common` 6、言語ごとに5×3。機能 002 で33ファイルに）、スクリプト1本、スキル1つ。
 
 ## Constitution Check
 

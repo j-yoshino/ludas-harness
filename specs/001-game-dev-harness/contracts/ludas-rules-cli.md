@@ -38,7 +38,7 @@ anvil-harness の導入手順が済んでいるかを調べる。何も書き込
 
 実行計画を出す。何も書き込まない。
 
-**引数**: `--route <unity|unreal|custom-cpp|custom-rust>`（必須）
+**引数**: `--route <unity|unreal|custom-cpp|custom-rust|server-go|server-csharp|server-cpp|server-rust>`（必須。機能 002 で、8つに更新）
 
 **出力**:
 
