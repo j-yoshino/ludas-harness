@@ -3,7 +3,11 @@
     {
       "id": "unity",
       "label": "Unity",
-      "ruleSets": ["common", "csharp"],
+      "ruleSets": [
+        "common",
+        "csharp",
+        "unity"
+      ],
       "notices": [],
       "enginePlugin": {
         "name": "unity@unity-agent-plugin",
@@ -14,7 +18,11 @@
     {
       "id": "unreal",
       "label": "Unreal Engine",
-      "ruleSets": ["common", "cpp"],
+      "ruleSets": [
+        "common",
+        "cpp",
+        "unreal"
+      ],
       "notices": [],
       "enginePlugin": {
         "name": "unreal-engine-skills-for-claude-code@claude-plugins-official",
@@ -24,15 +32,65 @@
     {
       "id": "custom-cpp",
       "label": "自作ゲーム（C++ と Vulkan）",
-      "ruleSets": ["common", "cpp"],
-      "notices": ["Vulkan 向けの指針は含まれていません。必要になったら、別の機能として足します。"],
+      "ruleSets": [
+        "common",
+        "cpp"
+      ],
+      "notices": [
+        "Vulkan 向けの指針は含まれていません。必要になったら、別の機能として足します。"
+      ],
       "enginePlugin": null
     },
     {
       "id": "custom-rust",
       "label": "自作ゲーム（Rust と Vulkan）",
-      "ruleSets": ["common", "rust"],
-      "notices": ["Vulkan 向けの指針は含まれていません。必要になったら、別の機能として足します。"],
+      "ruleSets": [
+        "common",
+        "rust"
+      ],
+      "notices": [
+        "Vulkan 向けの指針は含まれていません。必要になったら、別の機能として足します。"
+      ],
+      "enginePlugin": null
+    },
+    {
+      "id": "server-go",
+      "label": "ゲームサーバー（Go）",
+      "ruleSets": [
+        "common",
+        "go"
+      ],
+      "notices": [],
+      "enginePlugin": null
+    },
+    {
+      "id": "server-csharp",
+      "label": "ゲームサーバー（C#）",
+      "ruleSets": [
+        "common",
+        "csharp"
+      ],
+      "notices": [],
+      "enginePlugin": null
+    },
+    {
+      "id": "server-cpp",
+      "label": "ゲームサーバー（C++）",
+      "ruleSets": [
+        "common",
+        "cpp"
+      ],
+      "notices": [],
+      "enginePlugin": null
+    },
+    {
+      "id": "server-rust",
+      "label": "ゲームサーバー（Rust）",
+      "ruleSets": [
+        "common",
+        "rust"
+      ],
+      "notices": [],
       "enginePlugin": null
     }
   ]

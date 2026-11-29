@@ -9,18 +9,28 @@
 
 ## ルート
 
-導入するときに、対象プロジェクトの作り方（ルート）を1つ選びます。ルートに合う rules だけが入ります。
+導入するときに、対象プロジェクトの作り方（ルート）を、種別と言語の2段階で選びます。ルートに合う rules だけが入ります。
 
-| ルート | 導入される rules | エンジンのプラグイン |
-|--------|------------------|----------------------|
-| Unity | 共通と C# | `unity@unity-agent-plugin` |
-| Unreal Engine | 共通と C++ | `unreal-engine-skills-for-claude-code@claude-plugins-official` |
-| 自作ゲーム（C++ と Vulkan） | 共通と C++ | なし |
-| 自作ゲーム（Rust と Vulkan） | 共通と Rust | なし |
+| 種別 | 言語 | ルートの id | 導入される rules | エンジンのプラグイン |
+|------|------|-------------|------------------|----------------------|
+| Unity | C#（固定） | `unity` | 共通、C#、Unity | `unity@unity-agent-plugin` |
+| Unreal Engine | C++（固定） | `unreal` | 共通、C++、Unreal | `unreal-engine-skills-for-claude-code@claude-plugins-official` |
+| 自作ゲーム | C++ | `custom-cpp` | 共通、C++ | なし |
+| 自作ゲーム | Rust | `custom-rust` | 共通、Rust | なし |
+| ゲームサーバー | Go | `server-go` | 共通、Go | なし |
+| ゲームサーバー | C# | `server-csharp` | 共通、C# | なし |
+| ゲームサーバー | C++ | `server-cpp` | 共通、C++ | なし |
+| ゲームサーバー | Rust | `server-rust` | 共通、Rust | なし |
 
+- **ゲームサーバー**は、ゲームのクライアントとは別のリポジトリで開発する、サーバー側のプロジェクトです。言語は Go、C#、C++、Rust から選べます。**Unity や Unreal Engine の専用サーバー（Dedicated Server）は、新しいルートを作らず、それぞれのエンジンのルートで扱います。**
 - エンジンのプラグインは、ルートに合うものだけを、確認のうえで導入します。Unity のプラグインのライセンスが、Unity を使うプロジェクトに限るためです。
-- **自作ゲームの Vulkan 向けの指針は、含まれていません。** 必要になったら、別の機能として足します。
-- rules は、[ECC](https://github.com/affaan-m/ECC)（MIT License）の rules を元に、このハーネスが持っています。出どころ、除外したファイル、手直しは [SOURCE.md](plugins/ludas-harness/rules/SOURCE.md) にあります。ECC のプラグインは入れません。
+- **自作ゲームの Vulkan 向けの指針は、含まれていません。** 必要になったら、別の機能として足します。ゲームサーバーのルートには、この告知は出ません。
+
+### rules の中身
+
+- **ECC 由来の rules**: [ECC](https://github.com/affaan-m/ECC)（MIT License）の rules を元に、このハーネスが持っています。出どころ、除外したファイル、手直しは [SOURCE.md](plugins/ludas-harness/rules/SOURCE.md) にあります。ECC のプラグインは入れません。
+- **公式規約の要約**: 言語やエンジンの公式規約（C++ Core Guidelines、Microsoft の C# の規約、Unity、Epic、Rust API Guidelines、Google の Go スタイルガイド）を、**転記せず、自分の言葉で要約**しています。各ファイルの冒頭に、出典、ライセンス、取得した日、優先順位があります。優先順位は、エンジン固有の規約、言語の公式規約、そのセットの `coding-style.md` の順で、同じ事柄で食い違うときだけ働きます。要約の正確さは、出典と見比べて確かめてください。判断の経緯は [ADR-0003](docs/adr/0003-official-guidelines-as-summaries.md) です。
+- **日本語訳**: `rules/` 以下のすべての rules の日本語訳が、[docs/rules-ja/](docs/rules-ja/) にあります。**英語の rules が正で、訳は参考**です。訳は、導入先には入りません。英語の rules を変えて、訳を直していないと、テストが失敗します（`node tools/rules-ja.mjs check` でも確かめられます）。
 
 ## 導入（Claude Code）
 
@@ -41,10 +51,23 @@ claude plugin install ludas-harness@ludas-marketplace --scope project
 導入後、プロジェクトで `/ludas-harness:setup` を実行します。
 
 1. anvil-harness の導入手順が済んでいるかを確認します。未実行なら、先に実行するよう案内して止まります（代わりには実行しません）。確認するのは、プロジェクトの `.claude/settings.json` だけです（`settings.local.json` やユーザー設定は見ません）。
-2. ルートを選びます。
+2. 種別と言語を選びます（Unity と Unreal Engine は、言語を聞きません）。
 3. 選んだルートの rules を、`.claude/rules/ludas/` に導入します。
 4. 開発フローで使わないスキルを止める設定を、`.claude/settings.json` に足します（実際に止まるかは確認していません）。
 5. ルートに合うエンジンのプラグインを、確認のうえで導入します。
+
+### 新しい版に更新するとき
+
+旧い版で導入した対象プロジェクトが、新しい rules を受け取るには、プラグインを更新して、導入手順を再実行します。
+
+```bash
+claude plugin marketplace update ludas-marketplace
+claude plugin update ludas-harness@ludas-marketplace --scope project
+```
+
+更新したあと、Claude Code を再起動し、プロジェクトで `/ludas-harness:setup` を、前と同じルートで実行します。新しい rules は追加され、変更していない rules は新しい版に更新されます。**変更した rules は、そのまま残ります。**
+
+プラグインの版（`plugin.json` の `version`）が変わらないと、更新は届きません。この機能で、版は `0.1.0` から `0.2.0` に上がりました。
 
 ### 再実行したとき
 
@@ -67,8 +90,9 @@ anvil-harness の開発フローに従います。各工程と使うスキルは
 
 ```bash
 npm test
+node tools/rules-ja.mjs check
 claude plugin validate .claude-plugin/marketplace.json --strict
 claude plugin validate plugins/ludas-harness --strict
 ```
 
-テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/001-game-dev-harness/](specs/001-game-dev-harness/) にあります。
+テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート）。
