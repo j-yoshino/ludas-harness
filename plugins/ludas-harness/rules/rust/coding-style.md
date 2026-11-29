@@ -145,3 +145,7 @@ src/
 - Default to private; use `pub(crate)` for internal sharing
 - Only mark `pub` what is part of the crate's public API
 - Re-export public API from `lib.rs`
+
+## File Encoding
+
+- Save source files as UTF-8 **without** a BOM. The toolchain does not need one, and a BOM can break tools that read the file.

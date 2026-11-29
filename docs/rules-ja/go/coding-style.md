@@ -1,4 +1,4 @@
-<!-- source: rules/go/coding-style.md · source-sha256: fb1cf5aa61a4b1bf4eabdff5178e906daed5c0eda2405d346d13b69fef748035 -->
+<!-- source: rules/go/coding-style.md · source-sha256: 63674db31fa86940ec741b697689274427d78ce6063a0634012887494d516c70 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.go`、`**/go.mod`、`**/go.sum`
@@ -25,3 +25,7 @@ if err != nil {
     return fmt.Errorf("failed to create user: %w", err)
 }
 ```
+
+## ファイルのエンコーディング
+
+- ソースファイルは、BOM **なし**の UTF-8 で保存する。ツールチェーンは BOM を必要とせず、BOM はファイルを読むツールを壊すことがある。

@@ -61,6 +61,7 @@
 - `cpp/hooks.md`、`csharp/hooks.md`、`rust/hooks.md`、`go/hooks.md`: 「This file extends `common/hooks.md`」の行を削除した（`common/hooks.md` を取り込まないため）。
 - `cpp/coding-style.md`、`cpp/patterns.md`、`cpp/security.md`、`cpp/testing.md`、`csharp/security.md`、`rust/coding-style.md`、`rust/patterns.md`、`rust/security.md`、`rust/testing.md`（9ファイル、10行。機能 002 で除去）: 末尾の `## Reference(s)` の節（`See skill: ...`、ECC のスキルへの参照）を削除した。ECC のスキルは入れないため。
 - `go/coding-style.md`、`go/patterns.md`、`go/testing.md`（機能 002 で取り込み）: 同じ `## Reference` の節を、取り込むときに削除した。
+- 利用者の要望による追記（ECC にはない、このプロジェクト独自の規則）: `common/coding-style.md` に「Source File Format」（UTF-8、BOM の有無は言語ごとの規則に任せる、最終行は空行）と「Grouping」（関数・変数のまとまりごとの区切りコメント）の節を足した。`cpp/coding-style.md` と `csharp/coding-style.md` に「File Encoding」の節（BOM つき）を、`go/coding-style.md` と `rust/coding-style.md` に同じ節（BOM なし）を足した。`cpp/coding-style.md` に「Comments」の節（Doxygen 形式ではなく XML 形式）を足した。`csharp/coding-style.md` の「Prefer expression-bodied members only when they stay readable」を、「1つの式で表せるメソッドは `=>` で実装する」に置き換えた。ECC の新しい版を取り込むときは、これらを残す。
 
 ## 公式規約
 
