@@ -60,6 +60,9 @@ export const DEFAULT_RULES = {
   'cpp/c.md': '# cpp c\n',
   'csharp/s.md': '# csharp s\n',
   'rust/r.md': '# rust r\n',
+  'go/g.md': '# go g\n',
+  'unity/u.md': '# unity u\n',
+  'unreal/r.md': '# unreal r\n',
 };
 
 /**

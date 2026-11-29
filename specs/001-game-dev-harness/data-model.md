@@ -8,7 +8,7 @@
 
 | 項目 | 内容 |
 |------|------|
-| `id` | `unity`、`unreal`、`custom-cpp`、`custom-rust` のいずれか |
+| `id` | `unity`、`unreal`、`custom-cpp`、`custom-rust`、`server-go`、`server-csharp`、`server-cpp`、`server-rust` のいずれか（機能 002 で、8つに更新） |
 | `label` | 利用者に見せる名前（例: 「Unity」「自作ゲーム（C++ と Vulkan）」） |
 | `ruleSets` | 取り込む rules のセット名の一覧 |
 | `notices` | 導入時に利用者へ知らせる文言の一覧 |
@@ -16,18 +16,22 @@
 
 | `id` | `ruleSets` | `notices` |
 |------|------------|-----------|
-| `unity` | `common`、`csharp` | なし |
-| `unreal` | `common`、`cpp` | なし |
+| `unity` | `common`、`csharp`、`unity` | なし |
+| `unreal` | `common`、`cpp`、`unreal` | なし |
 | `custom-cpp` | `common`、`cpp` | Vulkan 向けの指針は含まれない（FR-013） |
 | `custom-rust` | `common`、`rust` | Vulkan 向けの指針は含まれない（FR-013） |
+| `server-go` | `common`、`go` | なし |
+| `server-csharp` | `common`、`csharp` | なし |
+| `server-cpp` | `common`、`cpp` | なし |
+| `server-rust` | `common`、`rust` | なし |
 
 | `id` | `enginePlugin` |
 |------|----------------|
 | `unity` | `unity@unity-agent-plugin`（`marketplaceSource`: `Unity-Technologies/unity-agent-plugin`） |
 | `unreal` | `unreal-engine-skills-for-claude-code@claude-plugins-official` |
-| `custom-cpp`、`custom-rust` | `null` |
+| `custom-cpp`、`custom-rust`、`server-go`、`server-csharp`、`server-cpp`、`server-rust` | `null` |
 
-**検証**: `id` は4つのどれか1つだけ（FR-006）。`ruleSets` の名前は、`rules/` 直下のディレクトリ名と一致する。
+**検証**: `id` は8つのどれか1つだけ（FR-006、機能 002 で更新）。`ruleSets` の名前は、`rules/` 直下のディレクトリ名と一致する。
 
 ## RuleSet（rules のセット）
 

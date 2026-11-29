@@ -44,7 +44,7 @@
 - `disable-model-invocation: true`（利用者が明示して呼ぶ。anvil-harness の `setup` と同じ）
 - 手順（実行前に、各手順の内容を利用者へ伝える）:
   1. `check-anvil` を実行する。`ok: false` なら、不足を示し、「先に `/anvil-harness:setup` を実行してください」と案内して終わる。何も書かない（FR-010）。
-  2. ルートを利用者に選ばせる（4つ。FR-004）。
+  2. ルートを利用者に選ばせる（種別 → 言語の2段階。8つ。FR-004。機能 002 で更新。対話の詳細は `specs/002-official-style-rules/contracts/routes.md`）。
   3. `plan` を実行し、結果を示す。`keep-modified` があれば、残すファイルを知らせる（FR-017）。`notices` があれば、そのまま伝える（FR-013）。
   4. `requiresApproval` が `true` なら、取り除くファイルを示して確認する。断られたら、何も変更せずに終わる（FR-016）。
   5. `apply` を実行する（承認されたときだけ `--approve-removal` を付ける）。

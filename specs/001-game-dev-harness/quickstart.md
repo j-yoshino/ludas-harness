@@ -40,7 +40,7 @@ claude plugin install ludas-harness@ludas-marketplace --scope project
 - `common/` に `agents.md`、`code-review.md`、`development-workflow.md`、`hooks.md` がない（research R3）。
 - `.claude/rules/ludas/.manifest.json` に、`route` と、ファイルごとのハッシュが記録されている。
 
-他の3つのルート（`unreal`、`custom-cpp`、`custom-rust`）も、別の空のプロジェクトで同様に確かめる（セットの対応は [data-model.md](./data-model.md)）。`unreal` では Unreal のプラグインだけ、`custom-cpp` と `custom-rust` ではどちらも導入されない。エンジンのプラグインの導入を断っても、rules の導入は完了する。
+他のルート（`unreal`、`custom-cpp`、`custom-rust`、`server-go`、`server-csharp`、`server-cpp`、`server-rust`）も、別の空のプロジェクトで同様に確かめる（セットの対応は [data-model.md](./data-model.md)）。`unreal` では Unreal のプラグインだけ、`custom-cpp` と `custom-rust` ではどちらも導入されない。エンジンのプラグインの導入を断っても、rules の導入は完了する。
 
 ## 手順 3: anvil-harness が未実行のとき（US3、FR-010、SC-006）
 

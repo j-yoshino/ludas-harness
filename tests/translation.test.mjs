@@ -1,0 +1,45 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CLI, ROOT, PLUGIN_DIR, listFiles, runCli, makeProject, cleanup } from './helpers.mjs';
+
+after(cleanup);
+const { hashContent } = await import(pathToFileURL(CLI).href);
+
+const RULES_DIR = join(PLUGIN_DIR, 'rules');
+const JA_DIR = join(ROOT, 'docs', 'rules-ja');
+
+// 導入先に入る rules（SOURCE.md を除く、rules/<セット>/ の .md）すべてに、日本語訳がある（FR-015）
+const english = listFiles(RULES_DIR).filter((f) => f.endsWith('.md') && f !== 'SOURCE.md');
+
+test('rules は、33ファイルである（ECC 由来26 ＋ 公式規約の要約7）', () => {
+  assert.equal(english.length, 33);
+});
+
+for (const f of english) {
+  test(`${f}: 日本語訳があり、1行目のハッシュが現在の英語版と一致する（FR-015・FR-017）`, () => {
+    const p = join(JA_DIR, f);
+    assert.ok(existsSync(p), `訳がない: docs/rules-ja/${f}`);
+    const lines = readFileSync(p, 'utf8').replace(/\r\n/g, '\n').split('\n');
+    const expected = `<!-- source: rules/${f} · source-sha256: ${hashContent(readFileSync(join(RULES_DIR, f)))} -->`;
+    assert.equal(lines[0], expected, `1行目が古い、または形が違う。期待する1行目: ${expected}`);
+    assert.ok((lines[1] ?? '').includes('英語の rules が正で、これは参考訳です'), '2行目に注記がない');
+  });
+}
+
+test('対応する英語版がない日本語訳は、ない', () => {
+  const ja = listFiles(JA_DIR).filter((f) => f.endsWith('.md'));
+  const orphans = ja.filter((f) => !english.includes(f));
+  assert.deepEqual(orphans, []);
+});
+
+test('日本語訳は、導入先に入らない（導入される集合は、rules/<セット>/ に限る）（FR-015）', () => {
+  const r = runCli(['plan', '--project', makeProject(), '--route', 'unity']);
+  assert.equal(r.code, 0);
+  for (const a of r.json.actions) {
+    assert.ok(!a.path.startsWith('docs') && !a.path.includes('rules-ja'), a.path);
+    assert.ok(english.includes(a.path), `rules/ にないファイルが入る: ${a.path}`);
+  }
+});

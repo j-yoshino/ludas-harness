@@ -7,10 +7,14 @@ after(cleanup);
 const { hashContent } = await import(pathToFileURL(CLI).href);
 
 const EXPECTED = {
-  unity: ['common/a.md', 'common/b.md', 'csharp/s.md'],
-  unreal: ['common/a.md', 'common/b.md', 'cpp/c.md'],
+  unity: ['common/a.md', 'common/b.md', 'csharp/s.md', 'unity/u.md'],
+  unreal: ['common/a.md', 'common/b.md', 'cpp/c.md', 'unreal/r.md'],
   'custom-cpp': ['common/a.md', 'common/b.md', 'cpp/c.md'],
   'custom-rust': ['common/a.md', 'common/b.md', 'rust/r.md'],
+  'server-go': ['common/a.md', 'common/b.md', 'go/g.md'],
+  'server-csharp': ['common/a.md', 'common/b.md', 'csharp/s.md'],
+  'server-cpp': ['common/a.md', 'common/b.md', 'cpp/c.md'],
+  'server-rust': ['common/a.md', 'common/b.md', 'rust/r.md'],
 };
 
 for (const [route, paths] of Object.entries(EXPECTED)) {
@@ -56,6 +60,15 @@ test('plan は、ルートごとの告知とエンジンのプラグインを返
   }
 });
 
+test('ゲームサーバーのルートは、エンジンのプラグインも Vulkan の告知も返さない（FR-004）', () => {
+  const root = makePluginRoot();
+  for (const id of ['server-go', 'server-csharp', 'server-cpp', 'server-rust']) {
+    const j = plan(makeProject(), id, root).json;
+    assert.equal(j.enginePlugin, null, id);
+    assert.deepEqual(j.notices, [], id);
+  }
+});
+
 test('apply は導入記録に、形式の版・ハーネスの版・ルート・ファイルごとのハッシュを書く', () => {
   const root = makePluginRoot({ version: '0.9.1' });
   const project = makeProject();
@@ -85,7 +98,7 @@ test('2回目の plan は、すべて noop で、承認は要らない', () => {
   const project = makeProject();
   apply(project, 'unity', root);
   const r = plan(project, 'unity', root);
-  assert.deepEqual(Object.values(actionsOf(r)), ['noop', 'noop', 'noop']);
+  assert.deepEqual(Object.values(actionsOf(r)), ['noop', 'noop', 'noop', 'noop']);
   assert.equal(r.json.requiresApproval, false);
   assert.equal(r.json.previousRoute, 'unity');
 });

@@ -57,15 +57,24 @@ test('正しい導入記録は、そのまま読み込める', () => {
 const routes = JSON.parse(readFileSync(join(PLUGIN_DIR, 'config', 'routes.json'), 'utf8')).routes;
 const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 
-test('ルートは4つだけで、id は決められたとおりである（FR-006）', () => {
-  assert.deepEqual(routes.map((r) => r.id).sort(), ['custom-cpp', 'custom-rust', 'unity', 'unreal']);
+test('ルートは8つだけで、id は決められたとおりである（FR-001）', () => {
+  assert.deepEqual(routes.map((r) => r.id).sort(), ['custom-cpp', 'custom-rust', 'server-cpp', 'server-csharp', 'server-go', 'server-rust', 'unity', 'unreal']);
 });
 
 test('ルートごとの rules のセットは、data-model の対応どおりである（FR-005）', () => {
-  assert.deepEqual(byId.unity.ruleSets, ['common', 'csharp']);
-  assert.deepEqual(byId.unreal.ruleSets, ['common', 'cpp']);
+  assert.deepEqual(byId.unity.ruleSets, ['common', 'csharp', 'unity']);
+  assert.deepEqual(byId.unreal.ruleSets, ['common', 'cpp', 'unreal']);
   assert.deepEqual(byId['custom-cpp'].ruleSets, ['common', 'cpp']);
   assert.deepEqual(byId['custom-rust'].ruleSets, ['common', 'rust']);
+  assert.deepEqual(byId['server-go'].ruleSets, ['common', 'go']);
+  assert.deepEqual(byId['server-csharp'].ruleSets, ['common', 'csharp']);
+  assert.deepEqual(byId['server-cpp'].ruleSets, ['common', 'cpp']);
+  assert.deepEqual(byId['server-rust'].ruleSets, ['common', 'rust']);
+});
+
+test('rules/ 直下に、7つのセットが実在する（common、cpp、csharp、rust、go、unity、unreal）', () => {
+  const dirs = readdirSync(join(PLUGIN_DIR, 'rules')).filter((n) => statSync(join(PLUGIN_DIR, 'rules', n)).isDirectory());
+  assert.deepEqual([...dirs].sort(), ['common', 'cpp', 'csharp', 'go', 'rust', 'unity', 'unreal']);
 });
 
 test('ルートが指す rules のセットは、rules/ 直下に実在する', () => {
@@ -80,7 +89,16 @@ test('自作ゲームのルートには Vulkan の告知があり、エンジン
   }
 });
 
-test('Unity と Unreal のルートだけが、それぞれのエンジンのプラグインを持つ（FR-003）', () => {
+test('ゲームサーバーのルートは、エンジンのプラグインも Vulkan の告知も持たない（FR-004）', () => {
+  for (const id of ['server-go', 'server-csharp', 'server-cpp', 'server-rust']) {
+    assert.equal(byId[id].enginePlugin, null, id);
+    assert.deepEqual(byId[id].notices, [], id);
+  }
+});
+
+test('エンジンのプラグインを持つのは、Unity と Unreal のルートだけである（FR-003）', () => {
+  assert.deepEqual(routes.filter((r) => r.enginePlugin).map((r) => r.id).sort(), ['unity', 'unreal']);
+  assert.deepEqual(routes.filter((r) => r.notices.some((n) => n.includes('Vulkan'))).map((r) => r.id).sort(), ['custom-cpp', 'custom-rust']);
   assert.equal(byId.unity.enginePlugin.name, 'unity@unity-agent-plugin');
   assert.equal(byId.unity.enginePlugin.marketplaceSource, 'Unity-Technologies/unity-agent-plugin');
   assert.equal(byId.unreal.enginePlugin.name, 'unreal-engine-skills-for-claude-code@claude-plugins-official');

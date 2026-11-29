@@ -1,6 +1,6 @@
 ---
 name: setup
-description: ludas-harness を使う対象プロジェクトの初期設定を行う。ルート（Unity、Unreal Engine、自作ゲームの C++、自作ゲームの Rust）を選び、そのルートに必要な rules を導入し、ルートに合うエンジンのプラグインを導入する。プラグインを導入した直後や、ルートを選び直すときに、ユーザーが明示的に呼ぶ。
+description: ludas-harness を使う対象プロジェクトの初期設定を行う。種別（Unity、Unreal Engine、自作ゲーム、ゲームサーバー）と、必要なら言語（自作ゲームは C++／Rust、ゲームサーバーは Go／C#／C++／Rust）を選び、そのルートに必要な rules を導入し、ルートに合うエンジンのプラグインを導入する。プラグインを導入した直後や、ルートを選び直すときに、ユーザーが明示的に呼ぶ。
 disable-model-invocation: true
 ---
 
@@ -29,16 +29,31 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" check-anvil --project <対�
 
 ## 2. ルートを選ばせる
 
-ユーザーに、次の4つから1つを選ばせる（1つの対象プロジェクトは、1つだけ選べる）。
+ルートは、「種別」と「言語」の2段階で選ばせる（1つの対象プロジェクトは、1つのルートだけ選べる）。
 
-| ルート | `--route` | 導入される rules |
-|--------|-----------|------------------|
-| Unity | `unity` | 共通と C# |
-| Unreal Engine | `unreal` | 共通と C++ |
-| 自作ゲーム（C++ と Vulkan） | `custom-cpp` | 共通と C++ |
-| 自作ゲーム（Rust と Vulkan） | `custom-rust` | 共通と Rust |
+**手順 2-1: 種別を選ばせる**: Unity／Unreal Engine／自作ゲーム／ゲームサーバー。
 
-ルートが選ばれるまでは、先へ進まず、選択を求め続ける。選ばれないまま終わるときは、何も導入しない。
+- ゲームサーバーが選ばれたときは、「Unity や Unreal Engine の専用サーバー（Dedicated Server）は、それぞれのエンジンの種別で扱います。ここでのゲームサーバーは、エンジンを使わないサーバー用です」と、一文で伝える。
+
+**手順 2-2: 言語を選ばせる**（自作ゲームとゲームサーバーのときだけ。Unity と Unreal Engine は、言語を聞かない）。
+
+- 自作ゲーム: C++／Rust
+- ゲームサーバー: Go／C#／C++／Rust
+
+選ばれた種別と言語から、`--route` を、次の表で決める。
+
+| 種別 | 言語 | `--route` | 導入される rules |
+|------|------|-----------|------------------|
+| Unity | （固定） | `unity` | 共通、C#、Unity |
+| Unreal Engine | （固定） | `unreal` | 共通、C++、Unreal |
+| 自作ゲーム | C++ | `custom-cpp` | 共通、C++ |
+| 自作ゲーム | Rust | `custom-rust` | 共通、Rust |
+| ゲームサーバー | Go | `server-go` | 共通、Go |
+| ゲームサーバー | C# | `server-csharp` | 共通、C# |
+| ゲームサーバー | C++ | `server-cpp` | 共通、C++ |
+| ゲームサーバー | Rust | `server-rust` | 共通、Rust |
+
+ルートが決まるまでは、先へ進まず、選択を求め続ける。種別を選び直したときは、言語の選択をやり直す。決まらないまま終わるときは、何も導入しない。
 
 ## 3. 計画を示す
 
@@ -50,7 +65,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" plan --project <対象プ�
 
 - `actions` の `add`（新しく置く）、`update`（最新版へ更新する）の数。
 - `keep-modified` があれば、そのファイルを示し、「導入先で変更されている（または、変更の有無を判定できない）ので、変更も削除もせず、残します」と知らせる。
-- `notices` があれば、そのまま伝える（自作ゲームのルートでは、Vulkan 向けの指針が含まれないこと）。
+- `notices` があれば、そのまま伝える（自作ゲームのルートでは、Vulkan 向けの指針が含まれないこと。ゲームサーバーのルートには、この告知はない）。
 
 ## 4. 取り除くものの確認
 
