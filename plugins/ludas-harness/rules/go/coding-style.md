@@ -26,3 +26,7 @@ if err != nil {
     return fmt.Errorf("failed to create user: %w", err)
 }
 ```
+
+## File Encoding
+
+- Save source files as UTF-8 **without** a BOM. The toolchain does not need one, and a BOM can break tools that read the file.

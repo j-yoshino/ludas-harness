@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/coding-style.md · source-sha256: 355de4ecd0690f7dbaa78e2fe24c9b82a153247c9f23adfa6de5a49a812ae3ce -->
+<!-- source: rules/csharp/coding-style.md · source-sha256: d63784516a2967e61e892c69c2d6a60a0c1ec6f1f792617fb566f3d608fec2eb -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`
@@ -65,8 +65,16 @@ public async Task<Order> LoadOrderAsync(
 }
 ```
 
+## ファイルのエンコーディング
+
+- ソースファイルは、**BOM つき**の UTF-8 で保存する。BOM がないと、Visual Studio など、システムのコードページに頼るツールが、非 ASCII の文字を誤って読み、文字化けすることがある。
+
 ## フォーマット
 
 - フォーマットとアナライザーの修正には `dotnet format` を使う
 - `using` ディレクティブを整理し、未使用のインポートを削除する
-- 式形式メンバーは、可読性を保てる場合にのみ使う
+- 本体が1つの式で表せるメソッドは、`=>`（式形式メンバー）で実装する
+
+```csharp
+public int Area() => width * height;
+```

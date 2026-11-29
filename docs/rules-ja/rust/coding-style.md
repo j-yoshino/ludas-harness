@@ -1,4 +1,4 @@
-<!-- source: rules/rust/coding-style.md · source-sha256: 672ce81f3685680f8285e83ed73d727cf39755b52f385f0202e9549fbfffc5f8 -->
+<!-- source: rules/rust/coding-style.md · source-sha256: 429dc240239a0c18c438e87282422cd898841c553e1639bc8ddb3f7fe3a9f887 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.rs`
@@ -146,3 +146,7 @@ src/
 - デフォルトは private。内部での共有には `pub(crate)` を使う
 - クレートの公開 API に含まれるものだけを `pub` にする
 - 公開 API は `lib.rs` から再エクスポートする
+
+## ファイルのエンコーディング
+
+- ソースファイルは、BOM **なし**の UTF-8 で保存する。ツールチェーンは BOM を必要とせず、BOM はファイルを読むツールを壊すことがある。

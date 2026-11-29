@@ -38,3 +38,11 @@ paths:
 
 - Use **clang-format** — no style debates
 - Run `clang-format -i <file>` before committing
+
+## File Encoding
+
+- Save source files as UTF-8 **with a BOM**. Without it, MSVC and other tools that depend on the system code page can misread non-ASCII comments and string literals and show garbled text.
+
+## Comments
+
+- Write documentation comments in **XML format** (`/// <summary>`, `<param>`, `<returns>`), not in Doxygen format (`@brief`, `@param`, `\brief`)
