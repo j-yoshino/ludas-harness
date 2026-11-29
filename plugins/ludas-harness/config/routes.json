@@ -1,0 +1,39 @@
+{
+  "routes": [
+    {
+      "id": "unity",
+      "label": "Unity",
+      "ruleSets": ["common", "csharp"],
+      "notices": [],
+      "enginePlugin": {
+        "name": "unity@unity-agent-plugin",
+        "marketplace": "unity-agent-plugin",
+        "marketplaceSource": "Unity-Technologies/unity-agent-plugin"
+      }
+    },
+    {
+      "id": "unreal",
+      "label": "Unreal Engine",
+      "ruleSets": ["common", "cpp"],
+      "notices": [],
+      "enginePlugin": {
+        "name": "unreal-engine-skills-for-claude-code@claude-plugins-official",
+        "marketplace": "claude-plugins-official"
+      }
+    },
+    {
+      "id": "custom-cpp",
+      "label": "自作ゲーム（C++ と Vulkan）",
+      "ruleSets": ["common", "cpp"],
+      "notices": ["Vulkan 向けの指針は含まれていません。必要になったら、別の機能として足します。"],
+      "enginePlugin": null
+    },
+    {
+      "id": "custom-rust",
+      "label": "自作ゲーム（Rust と Vulkan）",
+      "ruleSets": ["common", "rust"],
+      "notices": ["Vulkan 向けの指針は含まれていません。必要になったら、別の機能として足します。"],
+      "enginePlugin": null
+    }
+  ]
+}

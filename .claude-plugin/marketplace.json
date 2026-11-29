@@ -1,0 +1,13 @@
+{
+  "name": "ludas-marketplace",
+  "owner": { "name": "j-yoshino" },
+  "metadata": { "description": "ludas-harness（ゲーム開発用ハーネス）を配布するマーケットプレイス" },
+  "allowCrossMarketplaceDependenciesOn": ["anvil-marketplace", "claude-plugins-official", "i-have-adhd"],
+  "plugins": [
+    {
+      "name": "ludas-harness",
+      "source": "./plugins/ludas-harness",
+      "description": "ゲーム開発用の rules と導入手順を、anvil-harness の開発フローに加えるプラグイン"
+    }
+  ]
+}
