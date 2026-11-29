@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.2.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: FR-020）', () => {
-  assert.equal(plugin().version, '0.2.0');
+test('プラグインの版は 0.2.1 である（版が上がらないと、導入済みの環境に新しい rules が届かない: FR-020）', () => {
+  assert.equal(plugin().version, '0.2.1');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {

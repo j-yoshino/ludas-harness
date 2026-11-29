@@ -67,7 +67,7 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 更新したあと、Claude Code を再起動し、プロジェクトで `/ludas-harness:setup` を、前と同じルートで実行します。新しい rules は追加され、変更していない rules は新しい版に更新されます。**変更した rules は、そのまま残ります。**
 
-プラグインの版（`plugin.json` の `version`）が変わらないと、更新は届きません。この機能で、版は `0.1.0` から `0.2.0` に上がりました。
+プラグインの版（`plugin.json` の `version`）が変わらないと、更新は届きません。機能 002 で版は `0.1.0` から `0.2.0` に上がり、rules の書式の追加（ファイルの形式、区切りコメント、BOM、コメント形式、式形式メンバー）で `0.2.1` に上がりました。
 
 ### 再実行したとき
 
