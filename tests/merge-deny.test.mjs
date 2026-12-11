@@ -26,7 +26,7 @@ const run = (project) => runCli(['merge-deny', '--project', project]);
 test('止めるスキルの一覧は、anvil-harness の setup が追加する11件と一致する（SC-003）', () => {
   const deny = JSON.parse(readFileSync(join(PLUGIN_DIR, 'config', 'deny.json'), 'utf8'));
   assert.deepEqual([...deny.deny].sort(), [...ANVIL_DENY].sort());
-  assert.equal(deny.basedOn, '0.2.0');
+  assert.equal(deny.basedOn, '0.3.0');
 });
 
 test('settings.json がなければ、新しく作って11件すべてを書く（FR-009）', () => {
