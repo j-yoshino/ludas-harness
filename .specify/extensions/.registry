@@ -12,7 +12,9 @@
           "speckit.github.taskstoissues"
         ]
       },
-      "registered_skills": [],
+      "registered_skills": [
+        "speckit-github-taskstoissues"
+      ],
       "installed_at": "2026-11-29T10:04:48.817343+00:00"
     }
   }
