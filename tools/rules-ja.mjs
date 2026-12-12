@@ -40,7 +40,7 @@ export function check(root) {
       problems.push(`訳がない: docs/rules-ja/${f}`);
       continue;
     }
-    const lines = readFileSync(p, 'utf8').replace(/\r\n/g, '\n').split('\n');
+    const lines = readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n'); // stamp は BOM を保つので、check も受け入れる
     const expected = expectedHeader(rulesDir, f);
     if (lines[0] !== expected) problems.push(`訳が古い、または1行目の形が違う: docs/rules-ja/${f}\n    期待する1行目: ${expected}`);
     else if (!(lines[1] ?? '').includes(NOTE)) problems.push(`2行目に注記がない: docs/rules-ja/${f}`);

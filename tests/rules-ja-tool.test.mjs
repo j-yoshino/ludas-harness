@@ -63,6 +63,14 @@ test('check: サブディレクトリの index.md は、対象外にしない（
   assert.match(r.stdout, /common\/index\.md/);
 });
 
+test('check: 訳の先頭に BOM があっても、ハッシュが合っていれば、最新と報告する（stamp は BOM を保つので、check も受け入れる）', () => {
+  const root = repo();
+  const english = '# a\n本文\n';
+  write(root, 'docs/rules-ja/common/a.md', `\uFEFF<!-- source: rules/common/a.md · source-sha256: ${hashContent(english)} -->\n> 英語の rules が正で、これは参考訳です。\n\n# a（訳）\n`);
+  const r = run(['check'], root);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('stamp: 1行目のハッシュだけを書き換え、本文は変えない。その後、check が通る', () => {
   const root = repo({ ja: 'stale' });
   const before = read(root, 'docs/rules-ja/common/a.md').split('\n').slice(1).join('\n');
