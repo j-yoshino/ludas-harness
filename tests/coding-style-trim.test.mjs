@@ -54,3 +54,16 @@ for (const [file, bom] of [['cpp/coding-style.md', true], ['csharp/coding-style.
     assert.match(s, bom ? /with a BOM/ : /without\*\* a BOM/);
   });
 }
+
+// 残す節の本文の全文（機能 003 の FR-002: 残す規則の内容は変えない）。この全文を変えるときは、spec の FR-002 を先に直す。
+const KEPT_BODY = {
+  "common/coding-style.md": "# Coding Style\n\n## Source File Format\n\nApplies to every source file, in every language:\n\n- Use UTF-8. Whether to add a BOM is decided by the language-specific rule (C++ and C# require it; Go and Rust forbid it).\n- End every file with a line break, so that the last line of the file is empty.\n\n## Grouping\n\n- Put a separator comment before each group of related functions and each group of related variables, so that the file reads in labelled sections.\n",
+  "cpp/coding-style.md": "# C++ Coding Style\n\n## File Encoding\n\n- Save source files as UTF-8 **with a BOM**. Without it, MSVC and other tools that depend on the system code page can misread non-ASCII comments and string literals and show garbled text.\n\n## Comments\n\n- Write documentation comments in **XML format** (`/// <summary>`, `<param>`, `<returns>`), not in Doxygen format (`@brief`, `@param`, `\\brief`)\n",
+  "csharp/coding-style.md": "# C# Coding Style\n\n## File Encoding\n\n- Save source files as UTF-8 **with a BOM**. Without it, Visual Studio and other tools that depend on the system code page can misread non-ASCII text and show garbled text.\n\n## Formatting\n\n- Implement a method whose body is a single expression with `=>` (expression-bodied member)\n\n```csharp\npublic int Area() => width * height;\n```\n",
+  "go/coding-style.md": "# Go Coding Style\n\n## File Encoding\n\n- Save source files as UTF-8 **without** a BOM. The toolchain does not need one, and a BOM can break tools that read the file.\n",
+  "rust/coding-style.md": "# Rust Coding Style\n\n## File Encoding\n\n- Save source files as UTF-8 **without** a BOM. The toolchain does not need one, and a BOM can break tools that read the file.\n"
+};
+
+test('5 つの coding-style.md の本文は、残す規則の全文と一致する（FR-002。規則の内容を変えない）', () => {
+  for (const [file, expected] of Object.entries(KEPT_BODY)) assert.equal(body(file), expected, file);
+});

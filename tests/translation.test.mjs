@@ -1,6 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CLI, ROOT, PLUGIN_DIR, listFiles, runCli, makeProject, cleanup } from './helpers.mjs';
@@ -41,5 +42,14 @@ test('日本語訳は、導入先に入らない（導入される集合は、ru
   for (const a of r.json.actions) {
     assert.ok(!a.path.startsWith('docs') && !a.path.includes('rules-ja'), a.path);
     assert.ok(english.includes(a.path), `rules/ にないファイルが入る: ${a.path}`);
+  }
+});
+
+test('1行目のハッシュは、CLI の hashContent と別の計算（LF にそろえた全文の SHA-256）でも一致する', () => {
+  for (const f of english) {
+    const lf = readFileSync(join(RULES_DIR, f), 'utf8').replace(/\r\n/g, '\n');
+    const sha = createHash('sha256').update(lf, 'utf8').digest('hex');
+    const first = readFileSync(join(JA_DIR, f), 'utf8').replace(/\r\n/g, '\n').split('\n')[0];
+    assert.equal(first, `<!-- source: rules/${f} · source-sha256: ${sha} -->`, f);
   }
 });

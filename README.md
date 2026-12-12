@@ -97,4 +97,4 @@ claude plugin validate .claude-plugin/marketplace.json --strict
 claude plugin validate plugins/ludas-harness --strict
 ```
 
-テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート）。
+テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート、003: 外部から取り込んだ rules の廃止と、OKF 化）。
