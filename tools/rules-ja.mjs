@@ -64,8 +64,10 @@ export function stamp(root, target) {
   const p = join(jaDir, rel);
   if (!existsSync(p)) throw new Error(`訳がない: docs/rules-ja/${rel}`);
   const raw = readFileSync(p, 'utf8');
-  const m = raw.match(/^[^\r\n]*/);
-  writeFileSync(p, expectedHeader(rulesDir, rel) + raw.slice(m[0].length));
+  const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : ''; // 先頭の BOM は保つ
+  const body = raw.slice(bom.length);
+  const m = body.match(/^[^\r\n]*/);
+  writeFileSync(p, bom + expectedHeader(rulesDir, rel) + body.slice(m[0].length));
 }
 
 function main(argv) {

@@ -130,6 +130,7 @@ test('stamp: 訳が CRLF で BOM つきでも、本文と改行の種類を保�
   assert.equal(run(['stamp', 'common/a.md'], root).status, 0);
   const after2 = read(root, p);
   assert.ok(after2.includes('\r\n'), '改行が CRLF でなくなった');
+  assert.ok(after2.startsWith('\uFEFF<!--'), 'BOM が消えた（先頭の BOM を保つ）');
   assert.equal(after2.split('\r\n').slice(1).join('\r\n'), crlf.split('\r\n').slice(1).join('\r\n'), '本文が変わった');
   assert.equal(run(['check'], root).status, 0);
 });

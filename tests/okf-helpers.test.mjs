@@ -80,7 +80,7 @@ const bad = {
 
 for (const [name, make] of Object.entries(bad)) {
   test(`契約違反を例外にする: ${name}`, () => {
-    assert.throws(() => parseFrontmatter(make()));
+    assert.throws(() => parseFrontmatter(make()), /フロントマターが固定の形でない/);
   });
 }
 

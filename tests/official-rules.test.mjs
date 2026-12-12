@@ -61,7 +61,7 @@ for (const o of OFFICIAL) {
     assert.deepEqual(bad.map((l) => l.trim().slice(0, 50)), []);
   });
 
-  test(`${o.file}: ECC を名指しする記述がない（FR-024）`, () => {
+  test(`${o.file}: ECC を名指しする記述がない（機能 003 の FR-004）`, () => {
     assert.doesNotMatch(text(o.file), ECC_PATTERN);
   });
 }
