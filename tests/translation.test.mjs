@@ -11,11 +11,11 @@ const { hashContent } = await import(pathToFileURL(CLI).href);
 const RULES_DIR = join(PLUGIN_DIR, 'rules');
 const JA_DIR = join(ROOT, 'docs', 'rules-ja');
 
-// 導入先に入る rules（SOURCE.md を除く、rules/<セット>/ の .md）すべてに、日本語訳がある（FR-015）
-const english = listFiles(RULES_DIR).filter((f) => f.endsWith('.md') && f !== 'SOURCE.md');
+// 導入先に入る rules（SOURCE.md と、バンドルルートの index.md を除く、rules/<セット>/ の .md）すべてに、日本語訳がある（FR-015、機能 003 の FR-014）
+const english = listFiles(RULES_DIR).filter((f) => f.endsWith('.md') && f !== 'SOURCE.md' && f !== 'index.md');
 
-test('rules は、33ファイルである（ECC 由来26 ＋ 公式規約の要約7）', () => {
-  assert.equal(english.length, 33);
+test('rules は、12ファイルである（公式規約の要約7 ＋ coding-style.md 5）（SC-006）', () => {
+  assert.equal(english.length, 12);
 });
 
 for (const f of english) {

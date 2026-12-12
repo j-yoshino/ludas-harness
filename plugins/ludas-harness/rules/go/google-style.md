@@ -1,7 +1,13 @@
 ---
+type: Guideline Summary
+description: "Condensed rules from the Google Go Style Guide."
 paths:
   - "**/*.go"
   - "**/go.mod"
+sources:
+  - resource: "https://google.github.io/styleguide/go/"
+    title: "Google Go Style Guide"
+    x-ludas-license: "CC BY 3.0"
 ---
 # Go — Google Style Guide (condensed)
 

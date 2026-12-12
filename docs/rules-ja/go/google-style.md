@@ -1,4 +1,4 @@
-<!-- source: rules/go/google-style.md · source-sha256: ec90ed0b57811fa341b94e02c38ef6afb45bbb0d1efe455eeb7ab7ff9eceb901 -->
+<!-- source: rules/go/google-style.md · source-sha256: f170c705e0988092817083d94329c16ed7d5d387e5ebcac41cdba0ca2d9db3a6 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.go`、`**/go.mod`

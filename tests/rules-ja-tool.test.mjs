@@ -48,6 +48,21 @@ test('check: 対応する英語版がない訳があれば、終了コード 1',
   assert.equal(run(['check'], root).status, 1);
 });
 
+test('check: rules/ 直下の index.md（OKF のバンドルルート）は、訳がなくても、対象外である（機能 003 の FR-014）', () => {
+  const root = repo();
+  write(root, 'plugins/ludas-harness/rules/index.md', '---\nokf_version: "0.3"\n---\n# index\n');
+  const r = run(['check'], root);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('check: サブディレクトリの index.md は、対象外にしない（rules/ 直下だけが対象外）', () => {
+  const root = repo();
+  write(root, 'plugins/ludas-harness/rules/common/index.md', '# not the bundle root\n');
+  const r = run(['check'], root);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /common\/index\.md/);
+});
+
 test('stamp: 1行目のハッシュだけを書き換え、本文は変えない。その後、check が通る', () => {
   const root = repo({ ja: 'stale' });
   const before = read(root, 'docs/rules-ja/common/a.md').split('\n').slice(1).join('\n');

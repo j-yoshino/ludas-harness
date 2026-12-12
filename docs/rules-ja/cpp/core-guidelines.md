@@ -1,4 +1,4 @@
-<!-- source: rules/cpp/core-guidelines.md · source-sha256: 8ca99fcbc8d0b98e5047d51c3d854d07231438fe83f3d0a404daf5d20b1a4cac -->
+<!-- source: rules/cpp/core-guidelines.md · source-sha256: 69ee763778c90b7d943ae200042f99bdff4d89d43f5d54306f75528cec440e22 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.hpp`、`**/*.cc`、`**/*.hh`、`**/*.cxx`、`**/*.h`、`**/CMakeLists.txt`

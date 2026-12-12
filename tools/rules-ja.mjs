@@ -30,7 +30,7 @@ function expectedHeader(rulesDir, rel) {
 /** 問題の一覧を返す。空なら、すべて最新。 */
 export function check(root) {
   const { rulesDir, jaDir } = paths(root);
-  const english = listMarkdown(rulesDir).filter((f) => f !== 'SOURCE.md').sort();
+  const english = listMarkdown(rulesDir).filter((f) => f !== 'SOURCE.md' && f !== 'index.md').sort(); // rules/ 直下の出どころ記録と OKF のバンドルルートは訳の対象外（サブディレクトリの同名ファイルは対象）
   // root が違う、または rules が1つもないときに、「最新」と言わない（誤った成功を防ぐ）
   if (english.length === 0) return { problems: [`rules が見つからない: ${rulesDir}（--root が違うおそれがある）`], count: 0 };
   const problems = [];

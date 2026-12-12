@@ -1,4 +1,6 @@
 ---
+type: Guideline Summary
+description: "Condensed rules from the C++ Core Guidelines."
 paths:
   - "**/*.cpp"
   - "**/*.hpp"
@@ -7,6 +9,10 @@ paths:
   - "**/*.cxx"
   - "**/*.h"
   - "**/CMakeLists.txt"
+sources:
+  - resource: "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+    title: "C++ Core Guidelines"
+    x-ludas-license: "Standard C++ Foundation license"
 ---
 # C++ — C++ Core Guidelines (condensed)
 

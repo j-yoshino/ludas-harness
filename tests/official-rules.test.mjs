@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLUGIN_DIR } from './helpers.mjs';
+import { ECC_PATTERN, parseFrontmatter } from './okf-helpers.mjs';
 
 // 公式規約の要約 7ファイル（research R4、contracts/rules-file-formats.md）
 const OFFICIAL = [
@@ -26,7 +27,7 @@ for (const o of OFFICIAL) {
 
   test(`${o.file}: 先頭に paths: と、読み込み条件の glob がある（FR-011）`, () => {
     const t = text(o.file);
-    assert.match(t, /^---\npaths:\n(  - ".+"\n)+---\n/);
+    assert.ok(parseFrontmatter(t).paths.length > 0, 'paths がない');
     for (const g of o.paths) assert.ok(t.includes(`"${g}"`), `glob がない: ${g}`);
   });
 
@@ -61,7 +62,7 @@ for (const o of OFFICIAL) {
   });
 
   test(`${o.file}: ECC を名指しする記述がない（FR-024）`, () => {
-    assert.doesNotMatch(text(o.file), /\bECC\b|\becc:|\bsee skill\b/i);
+    assert.doesNotMatch(text(o.file), ECC_PATTERN);
   });
 }
 

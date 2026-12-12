@@ -1,4 +1,4 @@
-<!-- source: rules/unity/unity-style.md · source-sha256: 9554ff9b0e2ec00991075c83cc5b0eea3a69a20d9b928c8459e2618ff329bfff -->
+<!-- source: rules/unity/unity-style.md · source-sha256: 71e40dc22644cfed0fd232434c508f09e71eba9b9c442bd63a6bed2362b30640 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`

@@ -1,6 +1,12 @@
 ---
+type: Guideline Summary
+description: "Condensed naming and style rules from Unity's C# scripting tips."
 paths:
   - "**/*.cs"
+sources:
+  - resource: "https://unity.com/ja/how-to/naming-and-code-style-tips-c-scripting-unity"
+    title: "Unity: Naming and code style tips for C# scripting in Unity"
+    x-ludas-license: "No licence permitting reproduction was found"
 ---
 # Unity — C# naming and style tips (condensed)
 

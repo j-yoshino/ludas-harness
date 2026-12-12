@@ -1,4 +1,4 @@
-<!-- source: rules/unreal/epic-coding-standard.md · source-sha256: cf4946227d9aabd3f55ecb78c49be689f384520a1c521e0adddeeca9d96ce052 -->
+<!-- source: rules/unreal/epic-coding-standard.md · source-sha256: eda34140bbee0f474ba4c358d629f7bd51092a136dde6bbea6822e9a64e222d5 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.h`、`**/*.hpp`、`**/*.Build.cs`、`**/*.Target.cs`

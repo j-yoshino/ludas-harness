@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.2.1 である（版が上がらないと、導入済みの環境に新しい rules が届かない: FR-020）', () => {
-  assert.equal(plugin().version, '0.2.1');
+test('プラグインの版は 0.3.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: FR-020、機能 003 の FR-016）', () => {
+  assert.equal(plugin().version, '0.3.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -41,4 +41,11 @@ test('Codex と Antigravity 用のマニフェストを持たない（FR-014）'
     assert.equal(existsSync(join(ROOT, dir)), false, `ルートの ${dir}`);
     assert.equal(existsSync(join(PLUGIN_DIR, dir)), false, `プラグインの ${dir}`);
   }
+});
+
+test('README が、0.3.0 での rules の廃止と、更新時の旧ファイルの扱いを伝えている（機能 003 の FR-016）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.3\.0/);
+  assert.match(readme, /廃止/);
+  assert.match(readme, /確認のうえ/);
 });

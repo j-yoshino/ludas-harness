@@ -1,7 +1,13 @@
 ---
+type: Guideline Summary
+description: "Condensed rules from the Microsoft C# identifier naming guidelines."
 paths:
   - "**/*.cs"
   - "**/*.csx"
+sources:
+  - resource: "https://learn.microsoft.com/ja-jp/dotnet/csharp/fundamentals/coding-style/identifier-names"
+    title: "Microsoft: C# identifier naming rules and conventions"
+    x-ludas-license: "CC BY 4.0"
 ---
 # C# — Microsoft identifier naming (condensed)
 
