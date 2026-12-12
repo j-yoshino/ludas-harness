@@ -28,7 +28,7 @@
 
 ### rules の中身
 
-- **ECC 由来の rules**: [ECC](https://github.com/affaan-m/ECC)（MIT License）の rules を元に、このハーネスが持っています。出どころ、除外したファイル、手直しは [SOURCE.md](plugins/ludas-harness/rules/SOURCE.md) にあります。ECC のプラグインは入れません。
+- **このプロジェクト独自の規則**: 各言語の `coding-style.md` に、ファイルのエンコーディング（C++ と C# は BOM つき、Go と Rust は BOM なし）、C++ の XML 形式のコメント、C# の `=>` の書き方などを、ユーザーの要望で持っています。テスト、セキュリティ、パターン、性能、git ワークフロー、言語別フックの rules は、まだありません（内容を見直す別の機能で、入れ直します）。
 - **公式規約の要約**: 言語やエンジンの公式規約（C++ Core Guidelines、Microsoft の C# の規約、Unity、Epic、Rust API Guidelines、Google の Go スタイルガイド）を、**転記せず、自分の言葉で要約**しています。各ファイルの冒頭に、出典、ライセンス、取得した日、優先順位があります。優先順位は、エンジン固有の規約、言語の公式規約、そのセットの `coding-style.md` の順で、同じ事柄で食い違うときだけ働きます。要約の正確さは、出典と見比べて確かめてください。判断の経緯は [ADR-0003](docs/adr/0003-official-guidelines-as-summaries.md) です。
 - **日本語訳**: `rules/` 以下のすべての rules の日本語訳が、[docs/rules-ja/](docs/rules-ja/) にあります。**英語の rules が正で、訳は参考**です。訳は、導入先には入りません。英語の rules を変えて、訳を直していないと、テストが失敗します（`node tools/rules-ja.mjs check` でも確かめられます）。
 
@@ -69,6 +69,8 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 プラグインの版（`plugin.json` の `version`）が変わらないと、更新は届きません。機能 002 で版は `0.1.0` から `0.2.0` に上がり、rules の書式の追加（ファイルの形式、区切りコメント、BOM、コメント形式、式形式メンバー）で `0.2.1` に上がりました。
 
+`0.3.0` では、外部から取り込んでいた rules（テスト、セキュリティ、パターン、性能、git ワークフロー、言語別フック）を**廃止**しました。残るのは、公式規約の要約と、このプロジェクト独自の規則だけです。rules のディレクトリは、OKF（Open Knowledge Format）v0.3 のバンドルになり、各ファイルに種別（`type`）と説明（`description`）が付きました。旧い版から更新すると、廃止した rules のうち、**変更していないファイルは、確認のうえで削除**されます。変更したファイルは、残ります（残したことが知らされます）。
+
 ### 再実行したとき
 
 - 導入先で変更した rules は、変更も削除もされません（残したことが知らされます）。変更していない rules だけが、最新版へ更新されます。
@@ -95,4 +97,4 @@ claude plugin validate .claude-plugin/marketplace.json --strict
 claude plugin validate plugins/ludas-harness --strict
 ```
 
-テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート）。
+テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート、003: 外部から取り込んだ rules の廃止と、OKF 化）。

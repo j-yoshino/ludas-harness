@@ -1,5 +1,7 @@
 # ECC は rules だけを取り込み、`ecc@ecc` プラグインは入れない
 
+> 置き換え済み: ECC 由来の rules は廃止した（[ADR-0004](0004-drop-ecc-rules-adopt-okf.md)）。
+
 ECC のプラグイン `ecc@ecc` は、全言語のスキル・エージェント・コマンド・フックをまとめて入れる。plan・tdd・review 系のものは、anvil-harness の開発フロー（工程ごとに使うスキルを固定している）と重なる。言語で絞れるのは rules（`common`、`cpp`、`csharp`、`rust`）だけなので、rules だけをコピーして取り込む。言語別スキルが必要になったら、個別に追加する。また、rules は今後このハーネス側で変えていく前提なので、ECC の更新に自動で追従するプラグインの形は取らない。
 
 ## Considered Options

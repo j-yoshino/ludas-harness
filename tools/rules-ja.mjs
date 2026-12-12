@@ -30,7 +30,7 @@ function expectedHeader(rulesDir, rel) {
 /** 問題の一覧を返す。空なら、すべて最新。 */
 export function check(root) {
   const { rulesDir, jaDir } = paths(root);
-  const english = listMarkdown(rulesDir).filter((f) => f !== 'SOURCE.md').sort();
+  const english = listMarkdown(rulesDir).filter((f) => f !== 'SOURCE.md' && f !== 'index.md').sort(); // rules/ 直下の出どころ記録と OKF のバンドルルートは訳の対象外（サブディレクトリの同名ファイルは対象）
   // root が違う、または rules が1つもないときに、「最新」と言わない（誤った成功を防ぐ）
   if (english.length === 0) return { problems: [`rules が見つからない: ${rulesDir}（--root が違うおそれがある）`], count: 0 };
   const problems = [];
@@ -40,7 +40,7 @@ export function check(root) {
       problems.push(`訳がない: docs/rules-ja/${f}`);
       continue;
     }
-    const lines = readFileSync(p, 'utf8').replace(/\r\n/g, '\n').split('\n');
+    const lines = readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n'); // stamp は BOM を保つので、check も受け入れる
     const expected = expectedHeader(rulesDir, f);
     if (lines[0] !== expected) problems.push(`訳が古い、または1行目の形が違う: docs/rules-ja/${f}\n    期待する1行目: ${expected}`);
     else if (!(lines[1] ?? '').includes(NOTE)) problems.push(`2行目に注記がない: docs/rules-ja/${f}`);
@@ -64,8 +64,10 @@ export function stamp(root, target) {
   const p = join(jaDir, rel);
   if (!existsSync(p)) throw new Error(`訳がない: docs/rules-ja/${rel}`);
   const raw = readFileSync(p, 'utf8');
-  const m = raw.match(/^[^\r\n]*/);
-  writeFileSync(p, expectedHeader(rulesDir, rel) + raw.slice(m[0].length));
+  const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : ''; // 先頭の BOM は保つ
+  const body = raw.slice(bom.length);
+  const m = body.match(/^[^\r\n]*/);
+  writeFileSync(p, bom + expectedHeader(rulesDir, rel) + body.slice(m[0].length));
 }
 
 function main(argv) {

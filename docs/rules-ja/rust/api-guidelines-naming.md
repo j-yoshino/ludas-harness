@@ -1,4 +1,4 @@
-<!-- source: rules/rust/api-guidelines-naming.md · source-sha256: b8954ce83d15e3b78cfe6fa2aa7f64f2eaafd142a7bddf4ceb4e8ae25c70e1ae -->
+<!-- source: rules/rust/api-guidelines-naming.md · source-sha256: 725eb6b76723455e728d1c20e4d3373ec893954023de294553c16c79639073f4 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.rs`

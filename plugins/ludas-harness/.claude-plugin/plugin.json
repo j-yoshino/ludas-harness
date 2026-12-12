@@ -1,6 +1,6 @@
 {
   "name": "ludas-harness",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": { "name": "j-yoshino" },
   "description": "ゲーム開発用の rules と導入手順を、anvil-harness の開発フローに加えるプラグイン（Claude Code のみ検証）",
   "dependencies": [

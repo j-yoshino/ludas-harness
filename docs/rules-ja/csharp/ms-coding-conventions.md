@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/ms-coding-conventions.md · source-sha256: 3b5cb0c40909ff13f9dc1b7825164c61ccf85cf970bccfb07facc1529e392301 -->
+<!-- source: rules/csharp/ms-coding-conventions.md · source-sha256: ff88b0a7a5c69122c12aa775f031e3d41a9ea1505447a99ce59222e73102ea93 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`

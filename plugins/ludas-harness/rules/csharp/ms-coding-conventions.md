@@ -1,7 +1,13 @@
 ---
+type: Guideline Summary
+description: "Condensed rules from the Microsoft C# code conventions."
 paths:
   - "**/*.cs"
   - "**/*.csx"
+sources:
+  - resource: "https://learn.microsoft.com/ja-jp/dotnet/csharp/fundamentals/coding-style/coding-conventions"
+    title: "Microsoft: Common C# code conventions"
+    x-ludas-license: "CC BY 4.0"
 ---
 # C# — Microsoft code conventions (condensed)
 

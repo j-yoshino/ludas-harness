@@ -48,6 +48,29 @@ test('check: 対応する英語版がない訳があれば、終了コード 1',
   assert.equal(run(['check'], root).status, 1);
 });
 
+test('check: rules/ 直下の index.md（OKF のバンドルルート）は、訳がなくても、対象外である（機能 003 の FR-014）', () => {
+  const root = repo();
+  write(root, 'plugins/ludas-harness/rules/index.md', '---\nokf_version: "0.3"\n---\n# index\n');
+  const r = run(['check'], root);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('check: サブディレクトリの index.md は、対象外にしない（rules/ 直下だけが対象外）', () => {
+  const root = repo();
+  write(root, 'plugins/ludas-harness/rules/common/index.md', '# not the bundle root\n');
+  const r = run(['check'], root);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /common\/index\.md/);
+});
+
+test('check: 訳の先頭に BOM があっても、ハッシュが合っていれば、最新と報告する（stamp は BOM を保つので、check も受け入れる）', () => {
+  const root = repo();
+  const english = '# a\n本文\n';
+  write(root, 'docs/rules-ja/common/a.md', `\uFEFF<!-- source: rules/common/a.md · source-sha256: ${hashContent(english)} -->\n> 英語の rules が正で、これは参考訳です。\n\n# a（訳）\n`);
+  const r = run(['check'], root);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('stamp: 1行目のハッシュだけを書き換え、本文は変えない。その後、check が通る', () => {
   const root = repo({ ja: 'stale' });
   const before = read(root, 'docs/rules-ja/common/a.md').split('\n').slice(1).join('\n');
@@ -107,6 +130,7 @@ test('stamp: 訳が CRLF で BOM つきでも、本文と改行の種類を保�
   assert.equal(run(['stamp', 'common/a.md'], root).status, 0);
   const after2 = read(root, p);
   assert.ok(after2.includes('\r\n'), '改行が CRLF でなくなった');
+  assert.ok(after2.startsWith('\uFEFF<!--'), 'BOM が消えた（先頭の BOM を保つ）');
   assert.equal(after2.split('\r\n').slice(1).join('\r\n'), crlf.split('\r\n').slice(1).join('\r\n'), '本文が変わった');
   assert.equal(run(['check'], root).status, 0);
 });

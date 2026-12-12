@@ -1,10 +1,16 @@
 ---
+type: Guideline Summary
+description: "Condensed rules from the Epic C++ Coding Standard for Unreal Engine."
 paths:
   - "**/*.cpp"
   - "**/*.h"
   - "**/*.hpp"
   - "**/*.Build.cs"
   - "**/*.Target.cs"
+sources:
+  - resource: "https://dev.epicgames.com/documentation/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine"
+    title: "Epic Games: Epic C++ Coding Standard for Unreal Engine"
+    x-ludas-license: "No licence permitting reproduction was found"
 ---
 # Unreal Engine — Epic C++ coding standard (condensed)
 

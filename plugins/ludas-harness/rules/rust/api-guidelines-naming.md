@@ -1,6 +1,12 @@
 ---
+type: Guideline Summary
+description: "Condensed naming rules from the Rust API Guidelines."
 paths:
   - "**/*.rs"
+sources:
+  - resource: "https://rust-lang.github.io/api-guidelines/naming.html"
+    title: "Rust API Guidelines: Naming"
+    x-ludas-license: "Apache-2.0 OR MIT"
 ---
 # Rust — API Guidelines: naming (condensed)
 
