@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific C# rules: UTF-8 with BOM and expression-bodied methods."
+description: "Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, and line breaks."
 paths:
   - "**/*.cs"
   - "**/*.csx"
@@ -18,3 +18,29 @@ paths:
 ```csharp
 public int Area() => width * height;
 ```
+
+## Parameters
+
+- Make a parameter that the function does not modify an `in` parameter. `ref` and `out` parameters are not covered; if a value is passed by `ref` but never modified, change it to `in`.
+
+## Overriding
+
+- Mark every member that overrides a base member with `override`.
+
+## Algorithms
+
+- Use LINQ in place of a hand-written loop when it fits.
+
+## Numeric Literals
+
+- Write the suffix `f` on every `float` literal: `1.0f`, not `1.0`. A `double` literal has no suffix.
+
+## Control Statements
+
+- Always write braces after `if`, `else`, `for`, `while` and `do`, even for a single statement.
+- When a `switch` branches on an `enum`, write a `case` for every enumerator.
+- Make the `default` case handle the error: log or assert the unexpected value. Leave it empty only on purpose, with a comment that says why.
+
+## Line Breaks in Conditions
+
+- When a condition spans several lines, break before `||` and `&&`, so that the operator starts the new line.

@@ -1,4 +1,4 @@
-<!-- source: rules/cpp/coding-style.md · source-sha256: 36be6d641b9a6962cee58459ef17839987a81b722f2510a8c78dab77b4b4f285 -->
+<!-- source: rules/cpp/coding-style.md · source-sha256: 7239fcf0cc0517d144acf3ac09c5f06ee2cfeb540b57c850cb55f02361e691e8 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.hpp`、`**/*.cc`、`**/*.hh`、`**/*.cxx`、`**/*.h`、`**/CMakeLists.txt`
@@ -12,3 +12,25 @@
 ## コメント
 
 - ドキュメントコメントは、Doxygen 形式（`@brief`、`@param`、`\brief`）ではなく、**XML 形式**（`/// <summary>`、`<param>`、`<returns>`）で書く
+
+## 引数
+
+- 関数が変更しない引数は、`const` にする。大きなオブジェクトは、`const` 参照で渡す。
+
+## オーバーライド
+
+- 仮想関数をオーバーライドする関数には、すべて `override` をつける。`virtual` は、重ねて書かない。
+
+## アルゴリズム
+
+- 手書きのループの代わりに、合うものがあれば、`<algorithm>` の関数を使う。Unreal Engine のプロジェクトは例外で、代わりに `Algo::` を使う（`unreal/coding-style.md` を見る）。
+
+## 数値リテラル
+
+- `float` のリテラルには、すべて接尾辞 `f` をつける。`1.0` ではなく `1.0f` と書く。`double` のリテラルには、接尾辞をつけない。
+
+## 制御構文
+
+- `if`、`else`、`for`、`while`、`do` には、文が 1 つでも、必ず波括弧をつける。
+- `enum` で `switch` を分岐させるときは、すべての列挙子の `case` を書く。
+- `default` ケースは、エラーを扱う。想定外の値を、ログに出すか、アサートする。空にしてよいのは、意図があるときだけで、理由をコメントに書く。

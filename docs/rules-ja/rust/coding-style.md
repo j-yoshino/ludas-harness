@@ -1,4 +1,4 @@
-<!-- source: rules/rust/coding-style.md · source-sha256: c26cae5942425c3e6b6e10ae100827c46c277f5ff6db3c4f046f5cfc3b17ab22 -->
+<!-- source: rules/rust/coding-style.md · source-sha256: f7f168a563b7210068fcedf89d2a20afa5fc47b0ea8df442c1058a856a940b67 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.rs`
@@ -8,3 +8,7 @@
 ## ファイルのエンコーディング
 
 - ソースファイルは、BOM **なし**の UTF-8 で保存する。ツールチェーンは BOM を必要とせず、BOM はファイルを読むツールを壊すことがある。
+
+## 条件式の改行
+
+- 条件式を複数行に分けるときは、`||` と `&&` の前で改行し、演算子が新しい行の先頭になるようにする。

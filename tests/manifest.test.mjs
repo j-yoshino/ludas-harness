@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.3.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016）', () => {
-  assert.equal(plugin().version, '0.3.0');
+test('プラグインの版は 0.4.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014）', () => {
+  assert.equal(plugin().version, '0.4.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -48,4 +48,12 @@ test('README が、0.3.0 での rules の廃止と、更新時の旧ファイル
   assert.match(readme, /0\.3\.0/);
   assert.match(readme, /廃止/);
   assert.match(readme, /確認のうえ/);
+});
+
+test('README が、0.4.0 での独自のコーディング規則の追加を伝えている（機能 004 の FR-014）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.4\.0/);
+  assert.match(readme, /コーディング規則/);
+  assert.match(readme, /004/);
+  assert.doesNotMatch(readme, /\bECC\b/);
 });

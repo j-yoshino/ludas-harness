@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { PLUGIN_DIR } from './helpers.mjs';
 import { KEPT_FILES, parseFrontmatter, bodyOf } from './okf-helpers.mjs';
 
-// rules/ は OKF v0.3 のバンドル。残る 12 ファイルのフロントマターは、固定の形で書く（spec FR-008〜FR-011、FR-021、SC-003、SC-008）。
+// rules/ は OKF v0.3 のバンドル。残る 13 ファイルのフロントマターは、固定の形で書く（spec FR-008〜FR-011、FR-021、SC-003、SC-008）。
 const read = (f) => readFileSync(join(PLUGIN_DIR, 'rules', f), 'utf8');
 const bodyLine = (f, label) => bodyOf(read(f)).split('\n').find((l) => l.startsWith(`> **${label}**:`));
 
@@ -45,13 +45,13 @@ test('common/coding-style.md は paths を持たない（常に読み込まれ�
   assert.equal(parseFrontmatter(read('common/coding-style.md')).paths, undefined);
 });
 
-test('type の値は、Rule が 5 つ、Guideline Summary が 7 つである（FR-008）', () => {
+test('type の値は、Rule が 6 つ、Guideline Summary が 7 つである（FR-008）', () => {
   const types = KEPT_FILES.map((k) => parseFrontmatter(read(k.file)).type);
-  assert.equal(types.filter((t) => t === 'Rule').length, 5);
+  assert.equal(types.filter((t) => t === 'Rule').length, 6);
   assert.equal(types.filter((t) => t === 'Guideline Summary').length, 7);
 });
 
-test('12 ファイルの description に、重複がない', () => {
+test('13 ファイルの description に、重複がない', () => {
   const d = KEPT_FILES.map((k) => parseFrontmatter(read(k.file)).description);
-  assert.equal(new Set(d).size, 12);
+  assert.equal(new Set(d).size, 13);
 });
