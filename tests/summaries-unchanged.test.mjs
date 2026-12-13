@@ -15,7 +15,6 @@ const SNAPSHOT = {
   'rust/api-guidelines-naming.md': '725eb6b76723455e728d1c20e4d3373ec893954023de294553c16c79639073f4',
   'unity/unity-style.md': '71e40dc22644cfed0fd232434c508f09e71eba9b9c442bd63a6bed2362b30640',
   'unreal/epic-coding-standard.md': 'eda34140bbee0f474ba4c358d629f7bd51092a136dde6bbea6822e9a64e222d5',
-  'go/coding-style.md': 'db4e335dde8bd084729140cf0f13c35ddfacd023e94db51297c8348f8ca5541c',
   'rust/coding-style.md': 'f7f168a563b7210068fcedf89d2a20afa5fc47b0ea8df442c1058a856a940b67'
 };
 
@@ -29,6 +28,7 @@ for (const [file, sha] of Object.entries(SNAPSHOT)) {
 // 機能 004 の完了時点の、4 つの coding-style.md の本文（フロントマターを除く、LF にそろえた全文）。
 // 機能 005 は、節を後ろに足すだけなので、先頭の N 文字は変わらない（spec FR-009）。値は [長さ, SHA-256]。
 const BODY_PREFIX = {
+  'go/coding-style.md': [164, 'a3240fefc3d269043ffa5b7197bf79bf7894e751c1c13bccd1d21ef5ca8296ac'],
   'common/coding-style.md': [2970, 'd33f233a74429e5ac47afa60e965041f2a7daa7cc8047e3e0cf2faec9ea28025'],
   'cpp/coding-style.md': [1295, 'e76a57d283fb3fd868dfabf19f01f0920a58fe8caee2eb3d9463fd09f619522f'],
   'csharp/coding-style.md': [1331, 'ce36cd726b715e14aba320ec10ee5ed9440bf36c5d1c3412f368730fb34e66c5'],

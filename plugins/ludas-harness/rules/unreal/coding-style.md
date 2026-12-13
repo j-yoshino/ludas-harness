@@ -22,6 +22,8 @@ paths:
 ## Comments
 
 - Write documentation comments in the JavaDoc style that `unreal/epic-coding-standard.md` asks for. In Unreal Engine code this takes precedence over the XML format of `cpp/coding-style.md`.
+- Write a summary comment on every declaration, private ones included, as `common/coding-style.md` (Comments) asks, and not only on the public declaration; this takes precedence over the Epic standard. Do not repeat it on the definition.
+- When you omit `@return` because the purpose line states the result, write both meanings of a `bool` result in the purpose line (`true = ...`, `false = ...`), as `common/coding-style.md` (Comments) asks.
 - Japanese comments are allowed in Unreal Engine code too: the project rule in `common/coding-style.md` (Comments) takes precedence over the US English that the Epic standard asks for.
 
 ## Class Layout
@@ -56,13 +58,13 @@ paths:
 
 ## Parameters
 
-- Pass a `UObject`-derived type by pointer, not by reference. When the function does not modify the object, pass a `const` pointer (`const AActor*`), as the Epic standard asks for const correctness.
-- Pass a value type as described in `cpp/coding-style.md` (Parameter Passing): by value, `const` when the function does not modify it. Pass any other non-`UObject` type as `const T&` when the function does not modify it, and as `T&` when it does.
+- Pass a `UObject`-derived type by pointer, not by reference. When the function does not modify the object, pass a pointer to `const` (`const AActor*`), as the Epic standard asks for const correctness.
+- Pass any non-`UObject` type, a value type included, as `const T&` when the function does not modify it, and as `T&` when it modifies it for the caller, as the Epic standard asks. This is the exception to the by-value rule of `cpp/coding-style.md` (Parameter Passing). A parameter that is moved into storage is passed by value, as in `cpp/coding-style.md` (Parameter Passing).
 
 ## Integer Types
 
 - A value that is compared with `TArray::Num()` or used as an index is `int32`, so that the comparison needs no cast. Use `int32` also when `-1` (`INDEX_NONE`) means "none" or when the value is a signed movement.
-- For any other value, choose the smallest unsigned type that holds it. A count that the design fixes (tabs, nodes, cursor positions, slots) fits in 255, so use `uint8`; use `uint16` when it can exceed 255. Use a wider type only for a value that grows or shrinks at run time with no small upper limit, such as a chat message count or a player count that comes from the server.
+- For any other value, choose the smallest unsigned type that holds it. A count that the design fixes (tabs, nodes, cursor positions, slots) fits in 255, so use `uint8`; use `uint16` when it can exceed 255. Use `uint8` for a constant or a value that the design sets: a value that comes from `Num()` stays `int32`, so that no narrowing conversion happens. A tab index that is compared with `Num()` is `int32`, while the number of tabs that the design fixes is `uint8`. Use a wider type only for a value that grows or shrinks at run time with no small upper limit, such as a chat message count or a player count that comes from the server.
 - `int8` is signed: use it only for a signed value whose range surely fits.
 - Give a loop variable over `Num()` the return type of `Num()` (`int32` for `TArray`), so that the comparison needs no cast. Do not narrow it to `uint8` because the container is small.
 

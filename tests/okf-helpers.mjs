@@ -52,10 +52,10 @@ export const ECC_PATTERN = /\bECC\b|Everything Claude Code|affaan|ecc:|See skill
 
 // 5 つの coding-style.md に残す `##` の見出し（FR-002、contracts §4a）
 export const CODING_STYLE_HEADINGS = {
-  'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines', 'Comments', 'Import Order', 'Declaration Order', 'Local Variables'],
-  'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Initialization', 'Enumerations', 'Parameter Passing', 'Includes', 'Class Layout', 'Feature Groups'],
-  'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Using Directives', 'Protected Members'],
-  'go/coding-style.md': ['File Encoding'],
+  'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines', 'Comments', 'Import Order', 'Declaration Order', 'Local Variables', 'Names Fixed by Official Guidelines', 'Separator Format'],
+  'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Initialization', 'Enumerations', 'Parameter Passing', 'Includes', 'Class Layout', 'Feature Groups', 'Naming'],
+  'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Using Directives', 'Protected Members', 'Unity Prefixes', 'Comments', 'Expression-Bodied Members'],
+  'go/coding-style.md': ['File Encoding', 'Flag Names'],
   'rust/coding-style.md': ['File Encoding', 'Line Breaks in Conditions'],
   'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Parameters', 'Integer Types', 'Local Variables'],
 };
@@ -225,7 +225,7 @@ export const ADDED_ITEMS_005 = {
   UE2: { file: 'unreal/coding-style.md', heading: 'Containers and Strings', words: [/TArray/, /FString/, /FName/, /FText/] },
   UE3: { file: 'unreal/coding-style.md', heading: 'Headers', words: [/generated\.h/, /last/i] },
   UE4: { file: 'unreal/coding-style.md', heading: 'Object Creation', words: [/NewObject/, /delete/] },
-  UE5: { file: 'unreal/coding-style.md', heading: 'Parameters', words: [/UObject/, /`const` pointer/i] },
+  UE5: { file: 'unreal/coding-style.md', heading: 'Parameters', words: [/UObject/, /pointer to `const`/i] },
   UE6: { file: 'unreal/coding-style.md', heading: 'Integer Types', words: [/`uint8`/, /smallest/i] },
   UE7: { file: 'unreal/coding-style.md', heading: 'Local Variables', words: [/`const` intermediate/i, /Epic/] },
 };

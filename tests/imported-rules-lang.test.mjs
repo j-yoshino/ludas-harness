@@ -29,8 +29,10 @@ test('CP1: 既定値は {}、既定値以外は =、() は = で書けないと�
 test('CP3: 値型は const の値渡し、宣言と定義で const をそろえる。ムーブする引数は例外（変更される引数）', () => {
   const s = sectionOf(read(CPP), 'Parameter Passing');
   assert.match(s, /`const` on the declaration match the `const` on the definition/);
-  assert.match(s, /moved into a container/i);
-  assert.match(s, /value type that the function modifies is a non-`const` by-value parameter/);
+  assert.match(s, /modifies for the caller[^.]*`T&`/);
+  assert.match(s, /moves into storage[^.]*by value[^.]*non-`const`/);
+  assert.doesNotMatch(s, /value type that the function modifies is a non-`const` by-value/);
+  assert.match(s, /void Store\(std::unique_ptr<Widget> widget\);/);
 });
 
 test('CP3: 機能 004 の「Parameters」の節は、そのまま残っている', () => {
@@ -71,6 +73,45 @@ test('CP2: MAX は、ループなどの個数にだけ使う。switch では cas
   assert.match(s, /only as a count/i);
   assert.match(s, /no `case`[^.]*handled like any other unexpected value in `default`/i);
   assert.match(s, /exception to the `case` rule of Control Statements/);
+});
+
+test('C++ の名前は、PascalCase（型・関数）と camelCase（変数・メンバー・引数）で、NL.10 より優先する', () => {
+  const s = sectionOf(read(CPP), 'Naming');
+  assert.match(s, /PascalCase/);
+  assert.match(s, /camelCase/);
+  assert.match(s, /takes precedence over the official guideline/i);
+});
+
+test('C++ の例は、宣言の間に空行があり、クラスの例の宣言には概要コメントがある', () => {
+  const s = sectionOf(read(CPP), 'Class Layout');
+  assert.doesNotMatch(s, /\n    void Open\(\);\n    void Close\(\);/);
+  assert.match(s, /\/\/ Opens the window\./);
+  assert.doesNotMatch(sectionOf(read(CPP), 'Parameter Passing'), /void SetHitPoint\(int hitPoint\);\nvoid AddPlayer/);
+});
+
+test('C++: 機能グループもグループで、コンストラクターはアクセス区分の先頭（最初の機能グループの前）', () => {
+  const s = sectionOf(read(CPP), 'Feature Groups');
+  assert.match(s, /also a group for Declaration Order/i);
+  assert.match(s, /before the first feature group/i);
+});
+
+test('C++: 公開変数のうち、データだけの struct は除く。例は std:: と空白で、Unreal はエンジンの型とタブ', () => {
+  assert.match(sectionOf(read(CPP), 'Class Layout'), /plain-data `struct`/);
+  assert.match(sectionOf(read(CPP), 'Parameter Passing'), /`std::` types and spaces[^.]*engine types and tabs/);
+});
+
+test('C#: Unity の経路では、_ と s_ の接頭辞は任意（Unity の要約が優先）', () => {
+  assert.match(sectionOf(read(CS), 'Unity Prefixes'), /`_`[^.]*`s_`[^.]*optional/);
+});
+
+test('C#: MS の「大文字で始め、最後にピリオド」は、英語のコメントだけ', () => {
+  assert.match(sectionOf(read(CS), 'Comments'), /English comments only/);
+});
+
+test('C#: 式形式のメンバーは、void も含め、式 1 つの本文。if は含まない', () => {
+  const s = sectionOf(read(CS), 'Expression-Bodied Members');
+  assert.match(s, /`void`/);
+  assert.match(s, /`if`/);
 });
 
 test('CS2: protected は、原則使わない。理由（継承先で設計から外れて使える）が書かれている', () => {

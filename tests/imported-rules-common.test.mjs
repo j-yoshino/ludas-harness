@@ -62,6 +62,22 @@ test('LA1: 公式の要約がグループの順序を決めているとき（例
   assert.match(sectionOf(text, 'Import Order'), /official summary orders[^.]*that order decides[^.]*within each group/i);
 });
 
+test('公式の要約やエンジンが定める名前は、略語の禁止から除く（Algo::、UMETA、PTRINT、TEXT、Ptr）', () => {
+  const s = sectionOf(text, 'Names Fixed by Official Guidelines');
+  assert.ok(s);
+  for (const w of [/Algo::/, /UMETA/, /PTRINT/, /TEXT/, /`Ptr`/, /abbreviation/i]) assert.match(s, w);
+});
+
+test('Go の慣習の短い名前（i、err、ctx）は、略語の禁止から除く', () => {
+  assert.match(sectionOf(text, 'Names Fixed by Official Guidelines'), /`i`[^.]*`err`[^.]*`ctx`/);
+});
+
+test('区切りコメントの形式は、全言語で //--- 名前 --- である', () => {
+  const s = sectionOf(text, 'Separator Format');
+  assert.match(s, /\/\/--- <name> ---/);
+  assert.match(s, /every language/i);
+});
+
 test('グループの定義（C++ のアクセス区分）は、共通の規則に書かない', () => {
   assert.doesNotMatch(sectionOf(text, 'Declaration Order'), /`public:`|private functions/i);
 });

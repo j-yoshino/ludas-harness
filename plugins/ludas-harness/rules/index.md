@@ -21,7 +21,7 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # go
 
-* [Go Coding Style](go/coding-style.md) - Project-specific Go rules: UTF-8 without BOM.
+* [Go Coding Style](go/coding-style.md) - Project-specific Go rules: UTF-8 without BOM, and flag names.
 * [Go — Google Style Guide (condensed)](go/google-style.md) - Condensed rules from the Google Go Style Guide.
 
 # rust
