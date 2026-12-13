@@ -1,9 +1,9 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-import { rmSync } from 'node:fs';
+import { rmSync, readFileSync } from 'node:fs';
 import { relative, join } from 'node:path';
-import { CLI, RULES, MANIFEST, makeProject, makePluginRoot, runCli, write, read, readJson, exists, plan, apply, actionsOf, cleanup } from './helpers.mjs';
+import { PLUGIN_DIR, CLI, RULES, MANIFEST, makeProject, makePluginRoot, runCli, write, read, readJson, exists, plan, apply, actionsOf, cleanup } from './helpers.mjs';
 
 after(cleanup);
 const { hashContent } = await import(pathToFileURL(CLI).href);
@@ -89,7 +89,7 @@ test('BOM つきの settings.json でも、merge-deny は成功し、他の設�
   assert.equal(r.code, 0, r.stdout + r.stderr);
   const s = readJson(project, SETTINGS);
   assert.deepEqual(s.enabledPlugins, { a: true });
-  assert.equal(s.permissions.deny.length, 11);
+  assert.equal(s.permissions.deny.length, JSON.parse(readFileSync(join(PLUGIN_DIR, 'config', 'deny.json'), 'utf8')).deny.length);
 });
 
 test('BOM つきの正しい settings.json でも、check-anvil は不足と誤報しない（I4）', () => {
