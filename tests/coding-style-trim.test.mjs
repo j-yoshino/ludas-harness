@@ -64,6 +64,6 @@ const KEPT_BODY = {
   "rust/coding-style.md": "# Rust Coding Style\n\n## File Encoding\n\n- Save source files as UTF-8 **without** a BOM. The toolchain does not need one, and a BOM can break tools that read the file.\n"
 };
 
-test('5 つの coding-style.md の本文は、残す規則の全文と一致する（FR-002。規則の内容を変えない）', () => {
-  for (const [file, expected] of Object.entries(KEPT_BODY)) assert.equal(body(file), expected, file);
+test('5 つの coding-style.md は、残す規則の全文を、足した節のまえに、そのまま先頭に持つ（FR-002、機能 004 の FR-008。規則の内容を変えない）', () => {
+  for (const [file, expected] of Object.entries(KEPT_BODY)) assert.ok(body(file).startsWith(expected), `${file}: 元の本文が先頭にそのままない`);
 });

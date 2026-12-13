@@ -71,6 +71,8 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 `0.3.0` では、外部から取り込んでいた rules（テスト、セキュリティ、パターン、性能、git ワークフロー、言語別フック）を**廃止**しました。残るのは、公式規約の要約と、このプロジェクト独自の規則だけです。rules のディレクトリは、OKF（Open Knowledge Format）v0.3 のバンドルになり、各ファイルに種別（`type`）と説明（`description`）が付きました。旧い版から更新すると、廃止した rules のうち、**変更していないファイルは、確認のうえで削除**されます。変更したファイルは、残ります（残したことが知らされます）。
 
+`0.4.0` では、このプロジェクト独自のコーディング規則を追加しました。共通の `common/coding-style.md` に、1 ファイル 1 責務、エラーの報告、命名、空行の規則を足しました。C++ と C# には、引数、`override`、アルゴリズム、`float` のリテラル、制御構文の規則を、それぞれの言語の書き方で足し、C# と Rust には、条件式の改行の規則を足しました。Unreal Engine には、新しい `unreal/coding-style.md` で、Unity ビルドを無効にしたチェックと、`-stompmalloc` と、`Algo::` の規則を足しました。公式規約の要約は、変えていません。版を上げたので、導入済みの環境にも、更新で届きます。
+
 ### 再実行したとき
 
 - 導入先で変更した rules は、変更も削除もされません（残したことが知らされます）。変更していない rules だけが、最新版へ更新されます。
@@ -97,4 +99,4 @@ claude plugin validate .claude-plugin/marketplace.json --strict
 claude plugin validate plugins/ludas-harness --strict
 ```
 
-テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート、003: 外部から取り込んだ rules の廃止と、OKF 化）。
+テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート、003: 外部から取り込んだ rules の廃止と、OKF 化、004: 独自のコーディング規則の追加）。

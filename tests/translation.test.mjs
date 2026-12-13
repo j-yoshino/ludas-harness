@@ -15,8 +15,8 @@ const JA_DIR = join(ROOT, 'docs', 'rules-ja');
 // 導入先に入る rules（SOURCE.md と、バンドルルートの index.md を除く、rules/<セット>/ の .md）すべてに、日本語訳がある（FR-015、機能 003 の FR-014）
 const english = listFiles(RULES_DIR).filter((f) => f.endsWith('.md') && f !== 'SOURCE.md' && f !== 'index.md');
 
-test('rules は、12ファイルである（公式規約の要約7 ＋ coding-style.md 5）（SC-006）', () => {
-  assert.equal(english.length, 12);
+test('rules は、13ファイルである（公式規約の要約7 ＋ coding-style.md 6）（SC-006）', () => {
+  assert.equal(english.length, 13);
 });
 
 for (const f of english) {
@@ -53,3 +53,17 @@ test('1行目のハッシュは、CLI の hashContent と別の計算（LF に�
     assert.equal(first, `<!-- source: rules/${f} · source-sha256: ${sha} -->`, f);
   }
 });
+
+// 訳は、英語と同じ構造で書く（見出しの数、箇条書きの数、コードブロックの数が同じ）。
+import { readFileSync as rf } from 'node:fs';
+import { join as pj } from 'node:path';
+import { ROOT as TROOT, PLUGIN_DIR as TPLUGIN } from './helpers.mjs';
+
+for (const set of ['common', 'cpp', 'csharp', 'rust', 'unreal']) {
+  test(`${set}/coding-style.md: 訳は、英語と、見出し・箇条書き・コードブロックの数が同じである`, () => {
+    const en = rf(pj(TPLUGIN, 'rules', set, 'coding-style.md'), 'utf8');
+    const ja = rf(pj(TROOT, 'docs', 'rules-ja', set, 'coding-style.md'), 'utf8');
+    const count = (t, re) => (t.match(re) || []).length;
+    for (const re of [/^## /gm, /^- /gm, /^```/gm]) assert.equal(count(ja, re), count(en, re), String(re));
+  });
+}
