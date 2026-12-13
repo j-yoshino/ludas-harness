@@ -1,5 +1,5 @@
 {
-  "basedOn": "0.3.0",
+  "basedOn": "0.5.0",
   "deny": [
     "Skill(superpowers:brainstorming)",
     "Skill(superpowers:writing-plans)",
@@ -11,6 +11,8 @@
     "Skill(mattpocock-skills:to-tickets)",
     "Skill(mattpocock-skills:implement)",
     "Skill(mattpocock-skills:implement-spec)",
+    "Skill(mattpocock-skills:pr)",
+    "Skill(mattpocock-skills:wayfinder)",
     "Skill(speckit-taskstoissues)"
   ]
 }

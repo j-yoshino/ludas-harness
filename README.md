@@ -77,6 +77,8 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 `0.5.1` では、規則どうしの矛盾を直しました。引数の渡し方（変更する引数は `T&`、ムーブして保存する引数は値渡し）、Unreal の引数と整数型、公式規約が定める名前の例外、C++ の名前、Go のフラグ名、`bool` のコメントを整理し、規則ファイルの例を、自分の規則に合わせました。
 
+`0.5.2` では、止めるスキルの基準にする anvil-harness の版を 0.5.0 に更新し、`mattpocock-skills:pr` と `mattpocock-skills:wayfinder` を、止める一覧に足しました。
+
 ### 再実行したとき
 
 - 導入先で変更した rules は、変更も削除もされません（残したことが知らされます）。変更していない rules だけが、最新版へ更新されます。
