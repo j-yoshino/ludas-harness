@@ -6,7 +6,7 @@ import { PLUGIN_DIR, makeProject, runCli, read, readJson, listFiles, cleanup } f
 
 after(cleanup);
 
-// anvil-harness の setup が追加する11件（anvil-harness 0.2.0）
+// anvil-harness の setup が追加する13件（anvil-harness 0.5.0）
 const ANVIL_DENY = [
   'Skill(superpowers:brainstorming)',
   'Skill(superpowers:writing-plans)',
@@ -18,18 +18,20 @@ const ANVIL_DENY = [
   'Skill(mattpocock-skills:to-tickets)',
   'Skill(mattpocock-skills:implement)',
   'Skill(mattpocock-skills:implement-spec)',
+  'Skill(mattpocock-skills:pr)',
+  'Skill(mattpocock-skills:wayfinder)',
   'Skill(speckit-taskstoissues)',
 ];
 const SETTINGS = '.claude/settings.json';
 const run = (project) => runCli(['merge-deny', '--project', project]);
 
-test('止めるスキルの一覧は、anvil-harness の setup が追加する11件と一致する（SC-003）', () => {
+test('止めるスキルの一覧は、anvil-harness の setup が追加する13件と一致する（SC-003）', () => {
   const deny = JSON.parse(readFileSync(join(PLUGIN_DIR, 'config', 'deny.json'), 'utf8'));
   assert.deepEqual([...deny.deny].sort(), [...ANVIL_DENY].sort());
-  assert.equal(deny.basedOn, '0.3.0');
+  assert.equal(deny.basedOn, '0.5.0');
 });
 
-test('settings.json がなければ、新しく作って11件すべてを書く（FR-009）', () => {
+test('settings.json がなければ、新しく作って13件すべてを書く（FR-009）', () => {
   const project = makeProject();
   const r = run(project);
   assert.equal(r.code, 0);
@@ -60,8 +62,8 @@ test('足りない項目だけを足し、added と alreadyPresent を返す', (
   const project = makeProject({ settings: { permissions: { deny: ANVIL_DENY.slice(0, 3) } } });
   const r = run(project);
   assert.equal(r.json.alreadyPresent, 3);
-  assert.equal(r.json.added.length, 8);
-  assert.equal(readJson(project, SETTINGS).permissions.deny.length, 11, '重複して入らない（FR-012）');
+  assert.equal(r.json.added.length, ANVIL_DENY.length - 3);
+  assert.equal(readJson(project, SETTINGS).permissions.deny.length, ANVIL_DENY.length, '重複して入らない（FR-012）');
 });
 
 test('足す項目がなければ、ファイルを書き換えない（FR-012）', () => {
@@ -70,7 +72,7 @@ test('足す項目がなければ、ファイルを書き換えない（FR-012�
   const r = run(project);
   assert.equal(r.code, 0);
   assert.deepEqual(r.json.added, []);
-  assert.equal(r.json.alreadyPresent, 11);
+  assert.equal(r.json.alreadyPresent, ANVIL_DENY.length);
   assert.equal(read(project, SETTINGS), compact);
 });
 
