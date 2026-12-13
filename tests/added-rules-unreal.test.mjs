@@ -34,7 +34,7 @@ test('コメント: Unreal Engine は、Epic の JavaDoc 形式に従い、C++ �
 test('フロントマターは、契約のとおりである（type: Rule、description、paths の 5 つ）（FR-006、FR-012）', () => {
   const fm = parseFrontmatter(read(FILE));
   assert.equal(fm.type, 'Rule');
-  assert.equal(fm.description, 'Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, and documentation comments.');
+  assert.equal(fm.description, 'Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, and local variables.');
   assert.deepEqual(fm.paths, KEPT_FILES.find((k) => k.file === FILE).paths);
   assert.equal(fm.sources, undefined);
 });

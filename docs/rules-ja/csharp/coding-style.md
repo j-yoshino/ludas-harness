@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/coding-style.md · source-sha256: ad324d66e5d756ef7d7ed84a5252a53d9a8925defd1c97c1af33c00eb56f6cc8 -->
+<!-- source: rules/csharp/coding-style.md · source-sha256: f0ae54b37b898e7c3e3431fb2642797cb94c0216bac2f6f6d9c1be3b718b9dc4 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`
@@ -42,3 +42,11 @@ public int Area() => width * height;
 ## 条件式の改行
 
 - 条件式を複数行に分けるときは、`||` と `&&` の前で改行し、演算子が新しい行の先頭になるようにする。
+
+## using ディレクティブ
+
+- `using` ディレクティブは、`common/coding-style.md`（インポートの順序）のとおりに並べる。
+
+## protected メンバー
+
+- `protected` は、原則使わない。継承先で、設計から外れた使い方ができてしまい、バグの温床になるためである。この規則は、`protected` を許す公式規約より優先する。

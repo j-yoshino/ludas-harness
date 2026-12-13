@@ -54,7 +54,7 @@ test('条件式の改行（演算子の位置）の規則は、共通の規則�
 });
 
 test('description が、契約の案と一致する（FR-012）', () => {
-  assert.equal(parseFrontmatter(text).description, 'Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, and layout.');
+  assert.equal(parseFrontmatter(text).description, 'Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, and local variables.');
 });
 
 test('paths を持たない（全ルートに届く。FR-012、003 の FR-010）', () => {
