@@ -28,6 +28,10 @@ test('UE1: 取り込んでいない cpp/coding-style.md のスマートポイン
   assert.doesNotMatch(sectionOf(text, 'Memory Management'), /cpp\/coding-style\.md/);
 });
 
+test('UE5: ムーブして保存する引数は、値渡し（cpp の規則）', () => {
+  assert.match(sectionOf(text, 'Parameters'), /moved into storage[^.]*by value/i);
+});
+
 test('UE5: UObject はポインタで渡す（参照ではない）。それ以外は const T& / T&。F1 は Epic を採用', () => {
   const s = sectionOf(text, 'Parameters');
   assert.match(s, /not by reference/i);
@@ -49,7 +53,8 @@ test('UE6: 矛盾が無い。Num() と突き合わせる値・添字は int32、
 });
 
 test('UE5: 値型は値渡し（cpp の引数の渡し方に従う）', () => {
-  assert.match(sectionOf(text, 'Parameters'), /value type as described[\s\S]*by value/i);
+  assert.match(sectionOf(text, 'Parameters'), /value type included[^.]*`const T&`/i);
+  assert.match(sectionOf(text, 'Parameters'), /exception to the by-value rule/i);
 });
 
 test('UE1: エンジンの型で、UObject は UPROPERTY と TObjectPtr、それ以外はエンジンのスマートポインタ、と置き換え先を書く', () => {
@@ -67,6 +72,26 @@ test('UE3: generated.h は、cpp の Includes の規則（階層とアルファ�
 
 test('UE: UENUM の MAX は UMETA(Hidden) にする', () => {
   assert.match(sectionOf(text, 'Enumerations'), /`MAX`[^.]*`UMETA\(Hidden\)`/);
+});
+
+test('UE6: uint8 は定数と設計の値だけ。Num() から来る値は int32 のまま（縮小変換を避ける）', () => {
+  assert.match(sectionOf(text, 'Integer Types'), /a value that comes from `Num\(\)` stays `int32`/);
+});
+
+test('UE: bool の両方の意味は、@return を省くとき、目的の行に書く', () => {
+  assert.match(sectionOf(text, 'Comments'), /`@return`[^.]*purpose line[^.]*`true = \.\.\.`/);
+});
+
+test('UE: すべての宣言（private も）に概要コメントを書く。Epic より共通の規則が優先', () => {
+  assert.match(sectionOf(text, 'Comments'), /every declaration, private ones included[\s\S]*takes precedence over the Epic standard/i);
+});
+
+test('UE5: const のポインタではなく、const を指すポインタ、と書く', () => {
+  assert.match(sectionOf(text, 'Parameters'), /pointer to `const`/);
+});
+
+test('UE6: タブの添字は int32、設計で決まるタブの数は uint8', () => {
+  assert.match(sectionOf(text, 'Integer Types'), /tab index[^.]*`int32`[^.]*number of tabs[^.]*`uint8`/i);
 });
 
 test('UE7: 共通の「1 回しか使わない変数」の例外。Epic に従う', () => {

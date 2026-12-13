@@ -1,4 +1,4 @@
-<!-- source: rules/go/coding-style.md · source-sha256: db4e335dde8bd084729140cf0f13c35ddfacd023e94db51297c8348f8ca5541c -->
+<!-- source: rules/go/coding-style.md · source-sha256: 9dcc4310e2cc3d7d16ad4ed3fc588f5e18d7e7165c9f6fe65a7b87f43b86c23e -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.go`、`**/go.mod`、`**/go.sum`
@@ -8,3 +8,7 @@
 ## ファイルのエンコーディング
 
 - ソースファイルは、BOM **なし**の UTF-8 で保存する。ツールチェーンは BOM を必要とせず、BOM はファイルを読むツールを壊すことがある。
+
+## フラグ名
+
+- コマンドラインのフラグは、Google のスタイルガイドのとおり、snake_case で名付ける。これは、同じガイドが別の箇所で述べる、名前のアンダースコア禁止の例外である。

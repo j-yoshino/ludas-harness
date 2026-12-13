@@ -52,3 +52,15 @@ public int Area() => width * height;
 ## Protected Members
 
 - Do not use `protected` in principle. A subclass can then use the member in a way the design did not intend, and that is a source of bugs. This rule takes precedence over the official guideline that allows `protected` members.
+
+## Unity Prefixes
+
+- On the Unity route, the `_` prefix of a private field and the `s_` prefix of a private static field are optional, as `unity/unity-style.md` says. That summary takes precedence over `csharp/ms-identifier-names.md` here.
+
+## Comments
+
+- The capital letter and the final period that `csharp/ms-coding-conventions.md` asks for apply to English comments only. Japanese comments follow `common/coding-style.md` (Comments).
+
+## Expression-Bodied Members
+
+- A body that is a single expression statement counts as a single expression, a `void` method included. A body that is an `if` statement or any other block does not.
