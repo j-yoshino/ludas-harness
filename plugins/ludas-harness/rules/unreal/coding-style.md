@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, and documentation comments."
+description: "Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, and local variables."
 paths:
   - "**/*.cpp"
   - "**/*.h"
@@ -22,3 +22,50 @@ paths:
 ## Comments
 
 - Write documentation comments in the JavaDoc style that `unreal/epic-coding-standard.md` asks for. In Unreal Engine code this takes precedence over the XML format of `cpp/coding-style.md`.
+- Japanese comments are allowed in Unreal Engine code too: the project rule in `common/coding-style.md` (Comments) takes precedence over the US English that the Epic standard asks for.
+
+## Class Layout
+
+- Do not use `protected` in Unreal Engine code either: the project rule in `cpp/coding-style.md` (Class Layout) takes precedence over the Epic standard that adds `protected` accessors.
+
+## Enumerations
+
+- Mark `MAX` of a `UENUM` with `UMETA(Hidden)`, so that it does not show in the editor.
+
+## Memory Management
+
+- The C++ Core Guidelines advice to hold ownership with `std::unique_ptr` and `std::shared_ptr` does not apply to engine types: use `UPROPERTY` and `TObjectPtr` for `UObject` types, and the engine smart pointers below for other types.
+- Hold a `UObject`-derived type in a `UPROPERTY()` field or in a `TObjectPtr<T>`. A raw pointer without `UPROPERTY` dangles after garbage collection.
+- Use `TWeakObjectPtr<T>` for a non-owning reference that can outlive the object.
+- For a type that is not a `UObject`, use `TUniquePtr`, `TSharedPtr` or `TSharedRef` (engine containers). Do not use `std::` smart pointers.
+
+## Containers and Strings
+
+- In code that faces the engine, use `TArray`, `TMap` and `TSet` in place of `std::vector` and `std::map`.
+- Choose the string type by its use: `FString` for a mutable string, `FName` for an identifier that is compared often, `FText` for text the user sees and that is localized. Do not hard-code a string the user sees in an `FString`.
+
+## Headers
+
+- Follow include-what-you-use: keep headers small with forward declarations.
+- Put `#include "X.generated.h"` last among the includes of a `UCLASS` or `USTRUCT` header. This takes priority over the order of `cpp/coding-style.md` (Includes).
+
+## Object Creation
+
+- Do not use `new` or `delete`. Create objects with `NewObject`, `CreateDefaultSubobject` or `SpawnActor`.
+- Leave destruction to the garbage collector. Do not `delete` a `UObject`.
+
+## Parameters
+
+- Pass a `UObject`-derived type by pointer, not by reference. When the function does not modify the object, pass a `const` pointer (`const AActor*`), as the Epic standard asks for const correctness.
+- Pass a value type as described in `cpp/coding-style.md` (Parameter Passing): by value, `const` when the function does not modify it. Pass any other non-`UObject` type as `const T&` when the function does not modify it, and as `T&` when it does.
+
+## Integer Types
+
+- A value that is compared with `TArray::Num()` or used as an index is `int32`, so that the comparison needs no cast. Use `int32` also when `-1` (`INDEX_NONE`) means "none" or when the value is a signed movement.
+- For any other value, choose the smallest unsigned type that holds it. A count that the design fixes (tabs, nodes, cursor positions, slots) fits in 255, so use `uint8`; use `uint16` when it can exceed 255. Use a wider type only for a value that grows or shrinks at run time with no small upper limit, such as a chat message count or a player count that comes from the server.
+- `int8` is signed: use it only for a signed value whose range surely fits.
+- Give a loop variable over `Num()` the return type of `Num()` (`int32` for `TArray`), so that the comparison needs no cast. Do not narrow it to `uint8` because the container is small.
+
+## Local Variables
+
+- In Unreal Engine code, follow the Epic standard: name a complex sub-expression with a `const` intermediate variable. This is the exception to the rule of `common/coding-style.md` (Local Variables).

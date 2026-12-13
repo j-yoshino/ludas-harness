@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, and line breaks."
+description: "Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, using directives, and protected members."
 paths:
   - "**/*.cs"
   - "**/*.csx"
@@ -44,3 +44,11 @@ public int Area() => width * height;
 ## Line Breaks in Conditions
 
 - When a condition spans several lines, break before `||` and `&&`, so that the operator starts the new line.
+
+## Using Directives
+
+- Sort the `using` directives as described in `common/coding-style.md` (Import Order).
+
+## Protected Members
+
+- Do not use `protected` in principle. A subclass can then use the member in a way the design did not intend, and that is a source of bugs. This rule takes precedence over the official guideline that allows `protected` members.

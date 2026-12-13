@@ -1,4 +1,4 @@
-<!-- source: rules/cpp/coding-style.md · source-sha256: 7239fcf0cc0517d144acf3ac09c5f06ee2cfeb540b57c850cb55f02361e691e8 -->
+<!-- source: rules/cpp/coding-style.md · source-sha256: 311fbb6a14c21adf7c766063732d75845c28a04d6943f60b9ae201ba0f1a4712 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.hpp`、`**/*.cc`、`**/*.hh`、`**/*.cxx`、`**/*.h`、`**/CMakeLists.txt`
@@ -34,3 +34,103 @@
 - `if`、`else`、`for`、`while`、`do` には、文が 1 つでも、必ず波括弧をつける。
 - `enum` で `switch` を分岐させるときは、すべての列挙子の `case` を書く。
 - `default` ケースは、エラーを扱う。想定外の値を、ログに出すか、アサートする。空にしてよいのは、意図があるときだけで、理由をコメントに書く。
+
+## 初期化
+
+- 型の既定値での初期化は、ブレースで書く。`int tmp{};` は 0、`MyClass* node{};` は nullptr。
+- 既定値以外の値での初期化は、`=` で書く。`int hitPoint = 100;`、`std::string label = "Player";`。宣言に直接続くブレースへ値を入れない（`int hitPoint{100};` は不可）。`=` の後ろのブレースは、要素を与えるものなので可（`std::vector<int> indices = { 1, 2, 3 };`）。
+- `()` を使うのは、`=` で書けないときだけ。コンストラクターが `explicit` のとき、またはブレースだと別のオーバーロードが選ばれるとき。`std::lock_guard<std::mutex> lock(mutex);` は `explicit`、`std::vector<int> buffer(5);` はゼロ初期化された要素 5 個で、`{5}` だと値 5 が 1 個になる。
+- この規則は、どこでも `{}` での初期化を優先する、という公式規約より優先する。
+
+## 列挙体
+
+- `enum class` の最後の列挙子として、必ず `MAX` を定義する。`enum class SceneType { Title, MainGame, MAX };`。
+- `MAX` は、`for` 文の終端など、個数としてだけ使う。値ではない。これは「制御文」の `case` の規則の例外で、`switch` に `case` は書かず、`default` の、想定外の値と同じ扱いにする。
+
+## 引数の渡し方
+
+- 関数が変更しない値型（基本型やコピーの軽い型）は、`const T` の値渡しにする。変更しない、それ以外の型は、`const T&` で渡す。変更する値型は、非 `const` の値渡しにし、変更する、それ以外の型は、`T&` で渡す。
+- 宣言の `const` と、定義の `const` を、一致させる。
+- コンテナへムーブする値渡しの引数は、変更されるので、非 `const` のままにする。
+
+```cpp
+// Bad: the parameters are not modified, but they are not const.
+void SetHitPoint(int hitPoint);
+void AddPlayer(std::string name);
+
+// Good: const by value for a value type, const reference for any other type.
+void SetHitPoint(const int hitPoint);
+void AddPlayer(const std::string& name);
+
+// Good: a parameter that is modified is a non-const reference.
+void Damage(int& hitPoint);
+```
+
+## インクルード
+
+- ファイル自身のヘッダーを先頭に置き、1 行空けてから、他の include を並べる。
+- 他の include は、パスの `/` の数が少ない（階層が浅い）ものを先にする。同じ階層の中は、アルファベット順にする。相対パス（`../`）は、絶対パスの後に置く。
+
+## クラスの並び
+
+- クラスのメンバーは、4 つのグループに分けて並べる。public 関数、public 変数（やむを得ない場合のみ）、private 関数、private 変数。グループごとに、アクセス修飾子を書き直す。直前と同じでも省略しない。繰り返し書かれた `public:` と `private:` が、今どのグループを読んでいるかを示す。
+- `protected` は、原則使わない。継承先で、設計から外れた使い方ができてしまい、バグの温床になるためである。この規則は、`protected` を許す公式規約より優先する。
+- グループの中は、`common/coding-style.md`（宣言の順序）のとおりに並べる。コンストラクタとデストラクタは、グループの先頭に並べて置く。
+
+```cpp
+class InventoryWindow
+{
+public:
+    InventoryWindow();
+    ~InventoryWindow();
+
+    void Open();
+    void Close();
+
+    void Update();
+    void Draw() const;
+
+    bool IsOpen() const;
+    int GetSelectedIndex() const;
+
+private:
+    void RebuildItemList();
+    void ApplyFilter();
+
+private:
+    bool isOpen{};
+    int selectedIndex{};
+};
+```
+
+## 機能グループ
+
+- 複数のサブシステムを駆動するクラスでは、メンバーが機能グループに分かれる。各機能グループの先頭メンバーの上に、区切りコメント `//--- <名前> ---` を、そのメンバーと同じインデントで置く。直後に空行を 1 行入れ、そのメンバー自身の 1 行コメントを書く。
+- C++ のクラスのメンバーには、`common/coding-style.md`（グルーピング）の区切りの規則に代えて、この規則を適用する。
+- 機能グループは、1 つのアクセス区分の内側に収まり、2 つの区分に跨らない。4 つのアクセス区分の順序は変えず、機能グループに `public:` を付け直さない。
+- ハイフンは、左右にちょうど 3 本ずつ、名前の前後に半角スペースを 1 つずつ入れる。桁を揃えるための埋め草は入れない。
+- 名前が指すのは、メンバーではなくグループである。3 語以内の名詞で、動詞は使わない。機能グループが 1 つだけのクラスには、区切り線を置かない。
+- 区切り線は、ヘッダーだけに書く。`.cpp` は、ヘッダーの並びを、メンバー単位でそのまま繰り返す。
+- 新しいメンバーは、所属する機能の区切り線の直下に入れ、アクセス区分の末尾に足さない。問い合わせ・述語は、その機能グループの末尾に置く。機能グループの最後のメンバーが居なくなったら、同じ変更で区切り線も消す。機能名を変えたら、区切り線も変える。
+
+```cpp
+class LobbyScene
+{
+public:
+    //--- Screen ---
+
+    // Enters the lobby. All child windows start closed.
+    void Enter();
+
+    // Leaves the lobby. Open child windows are closed here.
+    void Exit();
+
+    //--- Inventory ---
+
+    // Opens the inventory. Does nothing when it is already open.
+    void OpenInventory();
+
+    // Number of the selected item. -1 when nothing is selected.
+    int GetSelectedItemIndex() const;
+};
+```
