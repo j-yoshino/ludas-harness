@@ -52,12 +52,12 @@ export const ECC_PATTERN = /\bECC\b|Everything Claude Code|affaan|ecc:|See skill
 
 // 5 つの coding-style.md に残す `##` の見出し（FR-002、contracts §4a）
 export const CODING_STYLE_HEADINGS = {
-  'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines'],
-  'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements'],
-  'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions'],
+  'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines', 'Comments', 'Import Order', 'Declaration Order', 'Local Variables'],
+  'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Initialization', 'Enumerations', 'Parameter Passing', 'Includes', 'Class Layout', 'Feature Groups'],
+  'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Using Directives', 'Protected Members'],
   'go/coding-style.md': ['File Encoding'],
   'rust/coding-style.md': ['File Encoding', 'Line Breaks in Conditions'],
-  'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments'],
+  'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Parameters', 'Integer Types', 'Local Variables'],
 };
 
 export const ALLOWED_TYPES = ['Rule', 'Guideline Summary'];
@@ -201,3 +201,31 @@ export function sectionOf(text, heading) {
   const next = rest.slice(3).search(/\n## /);
   return next === -1 ? rest : rest.slice(0, next + 3);
 }
+
+// 機能 005 で足す項目の置き場所と、自動の検査が探す語（data-model §1）。語は、大文字小文字を区別しない正規表現。
+export const ADDED_ITEMS_005 = {
+  CM1: { file: 'common/coding-style.md', heading: 'Comments', words: [/plain/i, /\bwhy\b/i] },
+  CM2: { file: 'common/coding-style.md', heading: 'Comments', words: [/one-line summary/i, /callers/i, /declaration/i] },
+  CM3: { file: 'common/coding-style.md', heading: 'Comments', words: [/TODO:/, /NOTE:/] },
+  CM4: { file: 'common/coding-style.md', heading: 'Comments', words: [/true = /, /false = /] },
+  CM5: { file: 'common/coding-style.md', heading: 'Comments', words: [/change history/i, /commented-out/i] },
+  CM6: { file: 'common/coding-style.md', heading: 'Comments', words: [/Japanese/, /takes precedence over the official/i] },
+  LA1: { file: 'common/coding-style.md', heading: 'Import Order', words: [/alphabetical/i] },
+  LA2: { file: 'common/coding-style.md', heading: 'Declaration Order', words: [/abstraction/i, /pair/i, /insert/i] },
+  LA3: { file: 'common/coding-style.md', heading: 'Local Variables', words: [/used once/i, /Unreal Engine/] },
+  CP1: { file: 'cpp/coding-style.md', heading: 'Initialization', words: [/`\{\}`/, /`=`/, /takes precedence over the official/i] },
+  CP2: { file: 'cpp/coding-style.md', heading: 'Enumerations', words: [/`MAX`/] },
+  CP3: { file: 'cpp/coding-style.md', heading: 'Parameter Passing', words: [/`const T`/, /`const T&`/, /moved/i] },
+  CP4: { file: 'cpp/coding-style.md', heading: 'Includes', words: [/own header/i, /shallow/i] },
+  CP5: { file: 'cpp/coding-style.md', heading: 'Class Layout', words: [/`public:`/, /`protected`/, /takes precedence over the official/i] },
+  CP6: { file: 'cpp/coding-style.md', heading: 'Feature Groups', words: [/\/\/---/] },
+  CS1: { file: 'csharp/coding-style.md', heading: 'Using Directives', words: [/Import Order/, /`using`/] },
+  CS2: { file: 'csharp/coding-style.md', heading: 'Protected Members', words: [/`protected`/, /takes precedence over the official/i] },
+  UE1: { file: 'unreal/coding-style.md', heading: 'Memory Management', words: [/TObjectPtr/, /TWeakObjectPtr/, /TUniquePtr/] },
+  UE2: { file: 'unreal/coding-style.md', heading: 'Containers and Strings', words: [/TArray/, /FString/, /FName/, /FText/] },
+  UE3: { file: 'unreal/coding-style.md', heading: 'Headers', words: [/generated\.h/, /last/i] },
+  UE4: { file: 'unreal/coding-style.md', heading: 'Object Creation', words: [/NewObject/, /delete/] },
+  UE5: { file: 'unreal/coding-style.md', heading: 'Parameters', words: [/UObject/, /`const` pointer/i] },
+  UE6: { file: 'unreal/coding-style.md', heading: 'Integer Types', words: [/`uint8`/, /smallest/i] },
+  UE7: { file: 'unreal/coding-style.md', heading: 'Local Variables', words: [/`const` intermediate/i, /Epic/] },
+};

@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, and layout."
+description: "Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, and local variables."
 ---
 # Coding Style
 
@@ -37,3 +37,50 @@ Applies to every source file, in every language:
 - Put one blank line before and after each declaration or definition of a function, a type or a member, even when similar declarations follow one another. Local variables, `enum` enumerators and parameters are not covered.
 - Imports (`import`, `using`, `#include`, `use`) are grouped: separate the groups with one blank line, not each line.
 - Leave no extra blank line at the end of a Go or Rust file (gofmt and rustfmt remove it). In Unreal Engine `.cpp` and `.h` files, keep the one trailing blank line that the Epic standard requires.
+
+## Comments
+
+- Write comments in plain words that a beginner can follow, and say why the code is written that way, not what it does.
+- Put a one-line summary comment directly above each declaration of a function, a type or a member, and add what callers need to know. Local variables, parameters or enumerators are not covered. Write the comment once, on the declaration; do not repeat it on the definition.
+- Write `// TODO:` for work that still has to be done and `// NOTE:` for a memo or a caution. When the text takes two or more lines, break the line right after the tag and start the text on the next line.
+
+```cpp
+// TODO: Move the damage calculation to the server
+
+// NOTE:
+// Without the server calculation the game is open to cheating.
+// Remove this branch after the move to the server.
+```
+
+- Document both meanings of a `bool` parameter or return value, as `true = ...` and `false = ...`. A name alone does not say what `false` means. This includes the bool types of a language or API (`VkBool32`, `BOOL`), written with literals of that type.
+
+```cpp
+// Bad: it is not clear what happens when the value is false.
+/// <param name="isVisible">Whether to show it</param>
+
+// Good: both meanings are written.
+/// <param name="isVisible">true = show it, false = hide it</param>
+```
+
+- Write only why the code has to be as it is now. Do not leave change history in comments: what was changed, what it was before, which option was not chosen, the date of an edit, or a ticket number without a reason. Do not leave commented-out code or a change-history block at the top of a file. Version control keeps all of them.
+- Judge a comment by one question: can someone who reads the file for the first time understand it without knowing the past? If it only makes sense as a record of an edit, delete it.
+- When you write comments in Japanese, put a half-width space between full-width and half-width characters (`プレイヤー ID`), and write the endings `-er`, `-or` and `-ar` with a long vowel mark (Player becomes プレイヤー). The Unreal Engine standard asks for US English comments; this rule takes precedence over the official guideline, so Japanese comments are allowed in every route.
+
+## Import Order
+
+- Sort imports in alphabetical order (`#include`, `using`, `import`, `use`). Where an official summary orders the import groups (for example Go: the standard library first), that order decides, and the imports are sorted alphabetically within each group. For `#include`, put the path with fewer directory levels first (see `cpp/coding-style.md`). Separate groups with one blank line, as in Blank Lines.
+
+## Declaration Order
+
+- The language-specific rule decides which group a declaration belongs to (for C++, see `cpp/coding-style.md`). Do not change the order of the groups.
+- Inside a group, order the declarations by abstraction, from high to low: the caller above, the callee below. The reason the type exists comes first (`Open` and `Close` of a window), the processing that runs in that state comes next (`Update` and `Draw`), and queries and predicates come last (`IsOpen`), because every member above can use them.
+- Put a pair next to each other, in its natural order: `Open` and `Close`, `Acquire` and `Release`, `Begin` and `End`, a getter and a setter, overloads, a constructor and a destructor. A pair comes before the order of abstraction.
+- When the abstraction is the same, order the declarations in the order in which they are called (`Initialize` before `Update`).
+- Insert a new member at the position the principle shows; do not append it to the end of the group. Where the principle says nothing, keep the existing order; do not reorder members of the same rank.
+- Abstraction descends only inside a group, never across groups. A private helper called from a public function stays in the private group.
+- Define members in the source file in the same order as the header declares them.
+- In a review, point out the order only when a position is clearly wrong by the principle or the pair rule.
+
+## Local Variables
+
+- Do not create a local variable that is used once in its scope; return the value directly. When the expression is complex, extract it into a function. Unreal Engine projects are the exception: see `unreal/coding-style.md`.

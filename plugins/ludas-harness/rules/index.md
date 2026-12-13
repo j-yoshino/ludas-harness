@@ -6,16 +6,16 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # common
 
-* [Coding Style](common/coding-style.md) - Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, and layout.
+* [Coding Style](common/coding-style.md) - Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, and local variables.
 
 # cpp
 
-* [C++ Coding Style](cpp/coding-style.md) - Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, and control statements.
+* [C++ Coding Style](cpp/coding-style.md) - Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, initialization, enumerations, parameter passing, includes, and class layout.
 * [C++ — C++ Core Guidelines (condensed)](cpp/core-guidelines.md) - Condensed rules from the C++ Core Guidelines.
 
 # csharp
 
-* [C# Coding Style](csharp/coding-style.md) - Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, and line breaks.
+* [C# Coding Style](csharp/coding-style.md) - Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, using directives, and protected members.
 * [C# — Microsoft code conventions (condensed)](csharp/ms-coding-conventions.md) - Condensed rules from the Microsoft C# code conventions.
 * [C# — Microsoft identifier naming (condensed)](csharp/ms-identifier-names.md) - Condensed rules from the Microsoft C# identifier naming guidelines.
 
@@ -35,5 +35,5 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # unreal
 
-* [Unreal Engine Coding Style](unreal/coding-style.md) - Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, and documentation comments.
+* [Unreal Engine Coding Style](unreal/coding-style.md) - Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, and local variables.
 * [Unreal Engine — Epic C++ coding standard (condensed)](unreal/epic-coding-standard.md) - Condensed rules from the Epic C++ Coding Standard for Unreal Engine.
