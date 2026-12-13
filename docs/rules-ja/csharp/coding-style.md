@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/coding-style.md · source-sha256: f0ae54b37b898e7c3e3431fb2642797cb94c0216bac2f6f6d9c1be3b718b9dc4 -->
+<!-- source: rules/csharp/coding-style.md · source-sha256: dfeee957b00f28b1a286a6e2c3e69eeedba87f5ff24c550bdbb79686af5d2cb2 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`
@@ -50,3 +50,15 @@ public int Area() => width * height;
 ## protected メンバー
 
 - `protected` は、原則使わない。継承先で、設計から外れた使い方ができてしまい、バグの温床になるためである。この規則は、`protected` を許す公式規約より優先する。
+
+## Unity の接頭辞
+
+- Unity のルートでは、private フィールドの `_` と、private の static フィールドの `s_` の接頭辞は、`unity/unity-style.md` が言うとおり、任意である。ここでは、この要約が `csharp/ms-identifier-names.md` より優先する。
+
+## コメント
+
+- `csharp/ms-coding-conventions.md` が求める、大文字で始めることと、最後のピリオドは、英語のコメントだけに適用する。日本語のコメントは、`common/coding-style.md`（コメント）に従う。
+
+## 式形式のメンバー
+
+- 本文が式 1 つの文であるものは、式 1 つとして数え、`void` のメソッドも含む。本文が `if` 文や、ほかのブロックであるものは、数えない。

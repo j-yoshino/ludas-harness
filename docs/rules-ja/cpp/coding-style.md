@@ -1,4 +1,4 @@
-<!-- source: rules/cpp/coding-style.md · source-sha256: 311fbb6a14c21adf7c766063732d75845c28a04d6943f60b9ae201ba0f1a4712 -->
+<!-- source: rules/cpp/coding-style.md · source-sha256: eb3df0be5f97ae33392c9d1b7e4c27fb305593674bfabaad143ea4d3747a52e6 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.hpp`、`**/*.cc`、`**/*.hh`、`**/*.cxx`、`**/*.h`、`**/CMakeLists.txt`
@@ -49,22 +49,29 @@
 
 ## 引数の渡し方
 
-- 関数が変更しない値型（基本型やコピーの軽い型）は、`const T` の値渡しにする。変更しない、それ以外の型は、`const T&` で渡す。変更する値型は、非 `const` の値渡しにし、変更する、それ以外の型は、`T&` で渡す。
+- 関数が変更しない値型（基本型やコピーの軽い型）は、`const T` の値渡しにする。変更しない、それ以外の型は、`const T&` で渡す。関数が呼び出し元のために変更する引数は、どの型でも `T&` で渡す。
 - 宣言の `const` と、定義の `const` を、一致させる。
-- コンテナへムーブする値渡しの引数は、変更されるので、非 `const` のままにする。
+- 保存先（コンテナ、メンバー、所有権を受け取る `std::unique_ptr`）へムーブする引数は、どの型でも値渡しにし、ムーブで変更されるので、非 `const` のままにする。
 
 ```cpp
 // Bad: the parameters are not modified, but they are not const.
 void SetHitPoint(int hitPoint);
+
 void AddPlayer(std::string name);
 
 // Good: const by value for a value type, const reference for any other type.
 void SetHitPoint(const int hitPoint);
+
 void AddPlayer(const std::string& name);
 
-// Good: a parameter that is modified is a non-const reference.
+// Good: a parameter that is modified for the caller is a non-const reference.
 void Damage(int& hitPoint);
+
+// Good: a parameter that is moved into storage is a non-const value.
+void Store(std::unique_ptr<Widget> widget);
 ```
+
+このファイルの例は、短くするために、要点でない箇所の概要コメントを省いている。例は、他のルートのコードと同じく、`std::` の型と空白を使う。Unreal Engine のコードでは、エンジンの型とタブを使う（`unreal/coding-style.md` と Epic の規約を見る）。
 
 ## インクルード
 
@@ -73,7 +80,7 @@ void Damage(int& hitPoint);
 
 ## クラスの並び
 
-- クラスのメンバーは、4 つのグループに分けて並べる。public 関数、public 変数（やむを得ない場合のみ）、private 関数、private 変数。グループごとに、アクセス修飾子を書き直す。直前と同じでも省略しない。繰り返し書かれた `public:` と `private:` が、今どのグループを読んでいるかを示す。
+- クラスのメンバーは、4 つのグループに分けて並べる。public 関数、public 変数（やむを得ない場合のみ。データだけの `struct` は除く）、private 関数、private 変数。グループごとに、アクセス修飾子を書き直す。直前と同じでも省略しない。繰り返し書かれた `public:` と `private:` が、今どのグループを読んでいるかを示す。
 - `protected` は、原則使わない。継承先で、設計から外れた使い方ができてしまい、バグの温床になるためである。この規則は、`protected` を許す公式規約より優先する。
 - グループの中は、`common/coding-style.md`（宣言の順序）のとおりに並べる。コンストラクタとデストラクタは、グループの先頭に並べて置く。
 
@@ -81,24 +88,42 @@ void Damage(int& hitPoint);
 class InventoryWindow
 {
 public:
+    // Creates the window in the closed state.
     InventoryWindow();
+
+    // Releases the item list.
     ~InventoryWindow();
 
+    // Opens the window.
     void Open();
+
+    // Closes the window.
     void Close();
 
+    // Updates the selection every frame.
     void Update();
+
+    // Draws the window.
     void Draw() const;
 
+    // Whether the window is open. true = open, false = closed.
     bool IsOpen() const;
+
+    // Index of the selected item. -1 when nothing is selected.
     int GetSelectedIndex() const;
 
 private:
+    // Rebuilds the item list from the inventory.
     void RebuildItemList();
+
+    // Applies the current filter to the item list.
     void ApplyFilter();
 
 private:
+    // true = open, false = closed.
     bool isOpen{};
+
+    // Index of the selected item. -1 when nothing is selected.
     int selectedIndex{};
 };
 ```
@@ -107,6 +132,7 @@ private:
 
 - 複数のサブシステムを駆動するクラスでは、メンバーが機能グループに分かれる。各機能グループの先頭メンバーの上に、区切りコメント `//--- <名前> ---` を、そのメンバーと同じインデントで置く。直後に空行を 1 行入れ、そのメンバー自身の 1 行コメントを書く。
 - C++ のクラスのメンバーには、`common/coding-style.md`（グルーピング）の区切りの規則に代えて、この規則を適用する。
+- 機能グループも、「宣言の順序」のグループである。メンバーは抽象度の順に並べ、対は隣接させる。コンストラクタとデストラクタは、アクセス区分の先頭、最初の機能グループの前に置く。
 - 機能グループは、1 つのアクセス区分の内側に収まり、2 つの区分に跨らない。4 つのアクセス区分の順序は変えず、機能グループに `public:` を付け直さない。
 - ハイフンは、左右にちょうど 3 本ずつ、名前の前後に半角スペースを 1 つずつ入れる。桁を揃えるための埋め草は入れない。
 - 名前が指すのは、メンバーではなくグループである。3 語以内の名詞で、動詞は使わない。機能グループが 1 つだけのクラスには、区切り線を置かない。
@@ -134,3 +160,7 @@ public:
     int GetSelectedItemIndex() const;
 };
 ```
+
+## 命名
+
+- 型と関数は PascalCase、変数・メンバー・引数は camelCase で名付ける。この規則は、`underscore_style` を好む公式規約より優先する。Unreal Engine のコードは、代わりに Epic の規約に従う（`unreal/coding-style.md` を見る）。

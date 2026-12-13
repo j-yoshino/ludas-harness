@@ -84,3 +84,11 @@ Applies to every source file, in every language:
 ## Local Variables
 
 - Do not create a local variable that is used once in its scope; return the value directly. When the expression is complex, extract it into a function. Unreal Engine projects are the exception: see `unreal/coding-style.md`.
+
+## Names Fixed by Official Guidelines
+
+- A name that an official summary or the engine fixes is exempt from the abbreviation ban of Naming, in every route: `Algo::`, `UMETA`, `PTRINT`, `TEXT` and `Ptr` in Unreal Engine are examples. Keep such a name as the official source writes it. In Go, the conventional short names `i` (a loop index), `err` and `ctx` are allowed too.
+
+## Separator Format
+
+- Write a group separator comment (Grouping) as `//--- <name> ---` in every language, with the same indent as the first member of the group, as described in `cpp/coding-style.md` (Feature Groups).

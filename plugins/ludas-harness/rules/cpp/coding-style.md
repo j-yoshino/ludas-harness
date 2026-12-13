@@ -56,22 +56,29 @@ paths:
 
 ## Parameter Passing
 
-- Pass a value type (a basic type or a type that is cheap to copy) that the function does not modify by value as `const T`. Pass any other type that it does not modify as `const T&`. A value type that the function modifies is a non-`const` by-value parameter; any other type that it modifies is passed as `T&`.
+- Pass a value type (a basic type or a type that is cheap to copy) that the function does not modify by value as `const T`. Pass any other type that it does not modify as `const T&`. Pass a parameter that the function modifies for the caller, of any type, as `T&`.
 - Make the `const` on the declaration match the `const` on the definition.
-- A by-value parameter that is moved into a container is modified, so it stays non-`const`.
+- A parameter that the function moves into storage (a container, a member, or a `std::unique_ptr` that takes ownership) is passed by value, of any type, and stays non-`const`, because the move modifies it.
 
 ```cpp
 // Bad: the parameters are not modified, but they are not const.
 void SetHitPoint(int hitPoint);
+
 void AddPlayer(std::string name);
 
 // Good: const by value for a value type, const reference for any other type.
 void SetHitPoint(const int hitPoint);
+
 void AddPlayer(const std::string& name);
 
-// Good: a parameter that is modified is a non-const reference.
+// Good: a parameter that is modified for the caller is a non-const reference.
 void Damage(int& hitPoint);
+
+// Good: a parameter that is moved into storage is a non-const value.
+void Store(std::unique_ptr<Widget> widget);
 ```
+
+The examples of this file leave out the summary comments where they are not the point, to stay short. They use `std::` types and spaces, as in code for other routes; in Unreal Engine code use the engine types and tabs (see `unreal/coding-style.md` and the Epic standard).
 
 ## Includes
 
@@ -80,7 +87,7 @@ void Damage(int& hitPoint);
 
 ## Class Layout
 
-- Order the members of a class in four groups: public functions, public variables (only when unavoidable), private functions, private variables. Write the access specifier again for each group, even when it is the same as the one before; the repeated `public:` and `private:` mark which group is being read.
+- Order the members of a class in four groups: public functions, public variables (only when unavoidable; a plain-data `struct` is exempt), private functions, private variables. Write the access specifier again for each group, even when it is the same as the one before; the repeated `public:` and `private:` mark which group is being read.
 - Do not use `protected` in principle. A subclass can then use the member in a way the design did not intend, and that is a source of bugs. This rule takes precedence over the official guideline that allows `protected` members.
 - Order the members inside a group as described in `common/coding-style.md` (Declaration Order). Put the constructor and the destructor together at the start of the group.
 
@@ -88,24 +95,42 @@ void Damage(int& hitPoint);
 class InventoryWindow
 {
 public:
+    // Creates the window in the closed state.
     InventoryWindow();
+
+    // Releases the item list.
     ~InventoryWindow();
 
+    // Opens the window.
     void Open();
+
+    // Closes the window.
     void Close();
 
+    // Updates the selection every frame.
     void Update();
+
+    // Draws the window.
     void Draw() const;
 
+    // Whether the window is open. true = open, false = closed.
     bool IsOpen() const;
+
+    // Index of the selected item. -1 when nothing is selected.
     int GetSelectedIndex() const;
 
 private:
+    // Rebuilds the item list from the inventory.
     void RebuildItemList();
+
+    // Applies the current filter to the item list.
     void ApplyFilter();
 
 private:
+    // true = open, false = closed.
     bool isOpen{};
+
+    // Index of the selected item. -1 when nothing is selected.
     int selectedIndex{};
 };
 ```
@@ -114,6 +139,7 @@ private:
 
 - When a class drives several subsystems, its members fall into feature groups. Put a separator comment `//--- <name> ---` above the first member of each feature group, with the same indent as the member, and one blank line after it, then the one-line comment of the member.
 - For members of a C++ class this rule applies in place of the separator rule of `common/coding-style.md` (Grouping).
+- A feature group is also a group for Declaration Order: order its members by abstraction, with pairs next to each other. The constructor and the destructor stay at the start of the access group, before the first feature group.
 - A feature group stays inside one access group; it never spans two. The order of the four access groups does not change, and the feature group does not repeat `public:`.
 - Write exactly three hyphens on each side, and one half-width space on each side of the name. Do not pad the line to align columns.
 - Name the group, not a member, with a noun of up to three words and no verb. Do not put a separator in a class that has only one feature group.
@@ -141,3 +167,7 @@ public:
     int GetSelectedItemIndex() const;
 };
 ```
+
+## Naming
+
+- Name types and functions in PascalCase, and variables, members and parameters in camelCase. This rule takes precedence over the official guideline that prefers `underscore_style`. Unreal Engine code follows the Epic standard instead (see `unreal/coding-style.md`).
