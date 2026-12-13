@@ -1,0 +1,8 @@
+{
+  "name": "ludas-harness-repo",
+  "private": true,
+  "description": "ludas-harness のテストを実行するための設定（外部パッケージなし）",
+  "scripts": {
+    "test": "node --test"
+  }
+}

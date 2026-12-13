@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, PLUGIN_DIR } from './helpers.mjs';
+
+const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const marketplace = () => readJson(join(ROOT, '.claude-plugin', 'marketplace.json'));
+const plugin = () => readJson(join(PLUGIN_DIR, '.claude-plugin', 'plugin.json'));
+
+test('マーケットプレイスの名前と、プラグインの場所が正しい', () => {
+  const m = marketplace();
+  assert.equal(m.name, 'ludas-marketplace');
+  const entry = m.plugins.find((p) => p.name === 'ludas-harness');
+  assert.ok(entry);
+  assert.equal(entry.source, './plugins/ludas-harness');
+  assert.ok(existsSync(join(ROOT, entry.source, '.claude-plugin', 'plugin.json')));
+});
+
+test('別マーケットプレイスの依存の許可は、anvil・公式・i-have-adhd だけで、Unity を含まない（FR-003）', () => {
+  const allow = marketplace().allowCrossMarketplaceDependenciesOn;
+  assert.deepEqual([...allow].sort(), ['anvil-marketplace', 'claude-plugins-official', 'i-have-adhd']);
+});
+
+test('プラグインの依存は anvil-harness だけで、Unity・Unreal・ECC を含まない（FR-002・FR-003・FR-007）', () => {
+  assert.deepEqual(plugin().dependencies, ['anvil-harness@anvil-marketplace']);
+});
+
+test('プラグインの名前と版が決まっている', () => {
+  const p = plugin();
+  assert.equal(p.name, 'ludas-harness');
+  assert.match(p.version, /^\d+\.\d+\.\d+$/);
+});
+
+test('プラグインの版は 0.4.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014）', () => {
+  assert.equal(plugin().version, '0.4.0');
+});
+
+test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
+  for (const dir of ['.codex-plugin', '.antigravity-plugin']) {
+    assert.equal(existsSync(join(ROOT, dir)), false, `ルートの ${dir}`);
+    assert.equal(existsSync(join(PLUGIN_DIR, dir)), false, `プラグインの ${dir}`);
+  }
+});
+
+test('README が、0.3.0 での rules の廃止と、更新時の旧ファイルの扱いを伝えている（機能 003 の FR-016）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.3\.0/);
+  assert.match(readme, /廃止/);
+  assert.match(readme, /確認のうえ/);
+});
+
+test('README が、0.4.0 での独自のコーディング規則の追加を伝えている（機能 004 の FR-014）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.4\.0/);
+  assert.match(readme, /コーディング規則/);
+  assert.match(readme, /004/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});

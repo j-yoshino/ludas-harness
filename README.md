@@ -1,1 +1,102 @@
 # ludas-harness
+
+ゲーム開発用の rules・フロー・プラグインを、複数の対象プロジェクトへ届けるハーネスです。
+[anvil-harness](https://github.com/j-yoshino/anvil-harness) の開発フロー（要件定義 → DDD → SDD → TDD → レビュー）に、ゲーム開発用の rules と導入手順を加えます。工程は増やしません。
+
+用語は [GLOSSARY.md](GLOSSARY.md)、判断の経緯は [docs/adr/](docs/adr/) にあります。
+
+> **対応しているエージェント**: Claude Code のみ動作を確認しています。Codex と Antigravity への対応は将来の目標で、検証していません。
+
+## ルート
+
+導入するときに、対象プロジェクトの作り方（ルート）を、種別と言語の2段階で選びます。ルートに合う rules だけが入ります。
+
+| 種別 | 言語 | ルートの id | 導入される rules | エンジンのプラグイン |
+|------|------|-------------|------------------|----------------------|
+| Unity | C#（固定） | `unity` | 共通、C#、Unity | `unity@unity-agent-plugin` |
+| Unreal Engine | C++（固定） | `unreal` | 共通、C++、Unreal | `unreal-engine-skills-for-claude-code@claude-plugins-official` |
+| 自作ゲーム | C++ | `custom-cpp` | 共通、C++ | なし |
+| 自作ゲーム | Rust | `custom-rust` | 共通、Rust | なし |
+| ゲームサーバー | Go | `server-go` | 共通、Go | なし |
+| ゲームサーバー | C# | `server-csharp` | 共通、C# | なし |
+| ゲームサーバー | C++ | `server-cpp` | 共通、C++ | なし |
+| ゲームサーバー | Rust | `server-rust` | 共通、Rust | なし |
+
+- **ゲームサーバー**は、ゲームのクライアントとは別のリポジトリで開発する、サーバー側のプロジェクトです。言語は Go、C#、C++、Rust から選べます。**Unity や Unreal Engine の専用サーバー（Dedicated Server）は、新しいルートを作らず、それぞれのエンジンのルートで扱います。**
+- エンジンのプラグインは、ルートに合うものだけを、確認のうえで導入します。Unity のプラグインのライセンスが、Unity を使うプロジェクトに限るためです。
+- **自作ゲームの Vulkan 向けの指針は、含まれていません。** 必要になったら、別の機能として足します。ゲームサーバーのルートには、この告知は出ません。
+
+### rules の中身
+
+- **このプロジェクト独自の規則**: 各言語の `coding-style.md` に、ファイルのエンコーディング（C++ と C# は BOM つき、Go と Rust は BOM なし）、C++ の XML 形式のコメント、C# の `=>` の書き方などを、ユーザーの要望で持っています。テスト、セキュリティ、パターン、性能、git ワークフロー、言語別フックの rules は、まだありません（内容を見直す別の機能で、入れ直します）。
+- **公式規約の要約**: 言語やエンジンの公式規約（C++ Core Guidelines、Microsoft の C# の規約、Unity、Epic、Rust API Guidelines、Google の Go スタイルガイド）を、**転記せず、自分の言葉で要約**しています。各ファイルの冒頭に、出典、ライセンス、取得した日、優先順位があります。優先順位は、エンジン固有の規約、言語の公式規約、そのセットの `coding-style.md` の順で、同じ事柄で食い違うときだけ働きます。要約の正確さは、出典と見比べて確かめてください。判断の経緯は [ADR-0003](docs/adr/0003-official-guidelines-as-summaries.md) です。
+- **日本語訳**: `rules/` 以下のすべての rules の日本語訳が、[docs/rules-ja/](docs/rules-ja/) にあります。**英語の rules が正で、訳は参考**です。訳は、導入先には入りません。英語の rules を変えて、訳を直していないと、テストが失敗します（`node tools/rules-ja.mjs check` でも確かめられます）。
+
+## 導入（Claude Code）
+
+先に、anvil-harness を導入し、その導入手順を実行しておきます。
+
+```bash
+claude plugin marketplace add j-yoshino/anvil-harness
+claude plugin install anvil-harness@anvil-marketplace --scope project
+```
+
+プロジェクトで `/anvil-harness:setup` を実行したあと、ludas-harness を導入します。
+
+```bash
+claude plugin marketplace add j-yoshino/ludas-harness
+claude plugin install ludas-harness@ludas-marketplace --scope project
+```
+
+導入後、プロジェクトで `/ludas-harness:setup` を実行します。
+
+1. anvil-harness の導入手順が済んでいるかを確認します。未実行なら、先に実行するよう案内して止まります（代わりには実行しません）。確認するのは、プロジェクトの `.claude/settings.json` だけです（`settings.local.json` やユーザー設定は見ません）。
+2. 種別と言語を選びます（Unity と Unreal Engine は、言語を聞きません）。
+3. 選んだルートの rules を、`.claude/rules/ludas/` に導入します。
+4. 開発フローで使わないスキルを止める設定を、`.claude/settings.json` に足します（実際に止まるかは確認していません）。
+5. ルートに合うエンジンのプラグインを、確認のうえで導入します。
+
+### 新しい版に更新するとき
+
+旧い版で導入した対象プロジェクトが、新しい rules を受け取るには、プラグインを更新して、導入手順を再実行します。
+
+```bash
+claude plugin marketplace update ludas-marketplace
+claude plugin update ludas-harness@ludas-marketplace --scope project
+```
+
+更新したあと、Claude Code を再起動し、プロジェクトで `/ludas-harness:setup` を、前と同じルートで実行します。新しい rules は追加され、変更していない rules は新しい版に更新されます。**変更した rules は、そのまま残ります。**
+
+プラグインの版（`plugin.json` の `version`）が変わらないと、更新は届きません。機能 002 で版は `0.1.0` から `0.2.0` に上がり、rules の書式の追加（ファイルの形式、区切りコメント、BOM、コメント形式、式形式メンバー）で `0.2.1` に上がりました。
+
+`0.3.0` では、外部から取り込んでいた rules（テスト、セキュリティ、パターン、性能、git ワークフロー、言語別フック）を**廃止**しました。残るのは、公式規約の要約と、このプロジェクト独自の規則だけです。rules のディレクトリは、OKF（Open Knowledge Format）v0.3 のバンドルになり、各ファイルに種別（`type`）と説明（`description`）が付きました。旧い版から更新すると、廃止した rules のうち、**変更していないファイルは、確認のうえで削除**されます。変更したファイルは、残ります（残したことが知らされます）。
+
+`0.4.0` では、このプロジェクト独自のコーディング規則を追加しました。共通の `common/coding-style.md` に、1 ファイル 1 責務、エラーの報告、命名、空行の規則を足しました。C++ と C# には、引数、`override`、アルゴリズム、`float` のリテラル、制御構文の規則を、それぞれの言語の書き方で足し、C# と Rust には、条件式の改行の規則を足しました。Unreal Engine には、新しい `unreal/coding-style.md` で、Unity ビルドを無効にしたチェックと、`-stompmalloc` と、`Algo::` の規則を足しました。公式規約の要約は、変えていません。版を上げたので、導入済みの環境にも、更新で届きます。
+
+### 再実行したとき
+
+- 導入先で変更した rules は、変更も削除もされません（残したことが知らされます）。変更していない rules だけが、最新版へ更新されます。
+- 「変更した」とは、改行コード（CRLF と LF）を除いて、導入時の内容と違うことです。変更の有無を判定できないとき（導入記録がない、壊れている、そのファイルの記録がない、知らない新しい形式）は、変更したものとして扱います。
+- ルートを選び直すと、前のルートの未変更の rules が取り除かれます。取り除く前に、一覧が示され、確認を求められます。断ると、何も変わりません。前のルートのエンジンのプラグインは、取り除きません。
+
+## 開発フロー
+
+anvil-harness の開発フローに従います。各工程と使うスキルは、[anvil-harness の README](https://github.com/j-yoshino/anvil-harness#readme) と、[憲法](.specify/memory/constitution.md)の「開発フローの制約」にあります。
+
+実装の不備を直すときは、anvil-harness の[不具合修正のフロー](https://github.com/j-yoshino/anvil-harness#%E4%B8%8D%E5%85%B7%E5%90%88%E4%BF%AE%E6%AD%A3%E3%81%AE%E3%83%95%E3%83%AD%E3%83%BC)（`systematic-debugging` → `test-driven-development` → `requesting-code-review`）に従います。
+
+## 必要なもの
+
+- Node.js 18 以上（導入手順のスクリプトとテストに使います）
+- Windows では、Unreal Engine のプラグインのセッション開始フックに bash（Git Bash か WSL）が要る場合があります。bash がなくても、ハーネスの導入手順は完了します（フックだけが動きません）。
+
+## 開発（このリポジトリ）
+
+```bash
+npm test
+node tools/rules-ja.mjs check
+claude plugin validate .claude-plugin/marketplace.json --strict
+claude plugin validate plugins/ludas-harness --strict
+```
+
+テストは Node.js の標準のテストランナー（`node --test`）で、外部パッケージは使いません。仕様と計画は [specs/](specs/) にあります（001: ゲーム開発用ハーネス、002: 公式規約の取り込みと、ゲームサーバーのルート、003: 外部から取り込んだ rules の廃止と、OKF 化、004: 独自のコーディング規則の追加）。
