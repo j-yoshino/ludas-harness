@@ -17,9 +17,9 @@ test('検査の関数は、接頭辞を含む文字列を検知し、含まな�
   }
 });
 
-for (const set of ['common', 'cpp', 'csharp', 'go', 'rust', 'unreal']) {
-  test(`${set}/coding-style.md と訳に、名前の接頭辞を使った例が無い`, () => {
-    for (const p of [join(PLUGIN_DIR, 'rules', set, 'coding-style.md'), join(ROOT, 'docs', 'rules-ja', set, 'coding-style.md')]) {
+for (const file of ['common', 'cpp', 'csharp', 'go', 'rust', 'unreal'].map((s) => `${s}/coding-style.md`).concat('unity/folder-layout.md')) {
+  test(`${file} と訳に、名前の接頭辞を使った例が無い`, () => {
+    for (const p of [join(PLUGIN_DIR, 'rules', file), join(ROOT, 'docs', 'rules-ja', file)]) {
       assert.deepEqual(findPrefixes(readFileSync(p, 'utf8')), [], p);
     }
   });
