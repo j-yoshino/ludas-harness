@@ -1,6 +1,6 @@
 # rules の出どころ
 
-このディレクトリの rules は、OKF（Open Knowledge Format）v0.3 のバンドルである（`index.md` が一覧）。2種類のものがある。(1) 言語やエンジンの公式規約を要約した7ファイル（種別 `Guideline Summary`）、(2) このプロジェクト独自の規則を持つ、7つのファイル（6つの `coding-style.md` と、Unity の `folder-layout.md`。種別 `Rule`）。rules の正は、このハーネス側にあり、公式規約の更新には、自動では追従しない（ADR-0003、ADR-0004）。
+このディレクトリの rules は、OKF（Open Knowledge Format）v0.3 のバンドルである（`index.md` が一覧）。2種類のものがある。(1) 言語やエンジンの公式規約を要約した7ファイル（種別 `Guideline Summary`）、(2) このプロジェクト独自の規則を持つ、8つのファイル（6つの `coding-style.md` と、Unity の `folder-layout.md`、日本語で書く文章の `japanese-writing.md`。種別 `Rule`）。rules の正は、このハーネス側にあり、公式規約の更新には、自動では追従しない（ADR-0003、ADR-0004）。
 
 `index.md` と、この `SOURCE.md` は、導入先（対象プロジェクト）に入らない。導入は、`rules/` 直下のサブディレクトリ（`common`、`cpp` など）の `.md` だけを入れるためである。
 

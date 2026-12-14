@@ -83,6 +83,8 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 `0.7.0` では、Unreal Engine のルートに、UMG ウィジェットの規則（`unreal/coding-style.md` の「Widgets」節、機能 007）を追加しました。画面によってあるウィジェットは `BindWidgetOptional` にして、使う前に `nullptr` を確認すること、`BindWidget` せずに取得して持つメンバーには `UPROPERTY(Transient)` を付けることを定めます。
 
+`0.8.0` では、日本語で書く文章の表記規則（`common/japanese-writing.md`、機能 008）を追加しました。語尾が `-er`、`-or`、`-ar` の語に長音符を付けることと、全角と半角の間に半角スペースを入れることを、コメントだけでなく、ドキュメント、コミットメッセージ、PR の本文、issue、チャットにも適用します。「日本語のコメントも全ルートで許す」という規則も、このファイルに移しました。全ルートに届きます。
+
 ### 再実行したとき
 
 - 導入先で変更した rules は、変更も削除もされません（残したことが知らされます）。変更していない rules だけが、最新版へ更新されます。

@@ -5,10 +5,11 @@ const CPP_PATHS = ['**/*.cpp', '**/*.hpp', '**/*.cc', '**/*.hh', '**/*.cxx', '**
 const CS_PATHS = ['**/*.cs', '**/*.csx'];
 const UNREAL_PATHS = ['**/*.cpp', '**/*.h', '**/*.hpp', '**/*.Build.cs', '**/*.Target.cs'];
 
-// 残る 14 ファイル（機能 004 で unreal/coding-style.md、機能 006 で unity/folder-layout.md を足した）（data-model §1）。paths は、この機能で変えない元の値（FR-010）。
+// 残る 15 ファイル（機能 008 で common/japanese-writing.md を足した）（機能 004 で unreal/coding-style.md、機能 006 で unity/folder-layout.md を足した）（data-model §1）。paths は、この機能で変えない元の値（FR-010）。
 // license は、公式規約の要約の x-ludas-license（contracts のライセンスの値の表）。
 export const KEPT_FILES = [
   { file: 'common/coding-style.md', type: 'Rule', paths: undefined },
+  { file: 'common/japanese-writing.md', type: 'Rule', paths: undefined },
   { file: 'cpp/coding-style.md', type: 'Rule', paths: CPP_PATHS },
   { file: 'cpp/core-guidelines.md', type: 'Guideline Summary', paths: CPP_PATHS, license: 'Standard C++ Foundation license' },
   { file: 'csharp/coding-style.md', type: 'Rule', paths: CS_PATHS },
@@ -32,20 +33,20 @@ export const DELETED_FILES = [
 
 // 8 ルートごとに入るファイル（FR-005 の表）
 const f = (...names) => names;
-const COMMON = 'common/coding-style.md';
+const COMMON = f('common/coding-style.md', 'common/japanese-writing.md');
 const CPP = f('cpp/coding-style.md', 'cpp/core-guidelines.md');
 const CSHARP = f('csharp/coding-style.md', 'csharp/ms-coding-conventions.md', 'csharp/ms-identifier-names.md');
 const RUST = f('rust/coding-style.md', 'rust/api-guidelines-naming.md');
 const GO = f('go/coding-style.md', 'go/google-style.md');
 export const ROUTE_FILES = {
-  unity: [COMMON, ...CSHARP, 'unity/folder-layout.md', 'unity/unity-style.md'],
-  unreal: [COMMON, ...CPP, 'unreal/coding-style.md', 'unreal/epic-coding-standard.md'],
-  'custom-cpp': [COMMON, ...CPP],
-  'server-cpp': [COMMON, ...CPP],
-  'custom-rust': [COMMON, ...RUST],
-  'server-rust': [COMMON, ...RUST],
-  'server-go': [COMMON, ...GO],
-  'server-csharp': [COMMON, ...CSHARP],
+  unity: [...COMMON, ...CSHARP, 'unity/folder-layout.md', 'unity/unity-style.md'],
+  unreal: [...COMMON, ...CPP, 'unreal/coding-style.md', 'unreal/epic-coding-standard.md'],
+  'custom-cpp': [...COMMON, ...CPP],
+  'server-cpp': [...COMMON, ...CPP],
+  'custom-rust': [...COMMON, ...RUST],
+  'server-rust': [...COMMON, ...RUST],
+  'server-go': [...COMMON, ...GO],
+  'server-csharp': [...COMMON, ...CSHARP],
 };
 
 // ECC を名指しする記述（FR-004）。大文字小文字を区別しない。
@@ -199,6 +200,16 @@ export const ADDED_ITEMS = {
   W7: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/serialize/] },
   W8: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/does not apply/, /BindWidgetOptional/] },
   W10: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/must match the name of the member/] },
+  // 機能 008: 日本語で書く文章の表記規則（data-model §1）。ファイルは common/japanese-writing.md。
+  JW1: { files: ['common/japanese-writing.md'], heading: 'Scope', words: [/comments/, /documents/, /commit messages/, /pull request/, /issues/, /chat/] },
+  JW2: { files: ['common/japanese-writing.md'], heading: 'Long Vowel Marks', words: [/`-er`, `-or` or `-ar`/] },
+  JW3: { files: ['common/japanese-writing.md'], heading: 'Long Vowel Marks', words: [/コンピューター/, /コンストラクター/] },
+  JW4: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/half-width space/] },
+  JW5: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/12 時 00 分 00 秒/, /NuGet パッケージ/] },
+  JW6: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/punctuation/, /bracket/] },
+  JW7: { files: ['common/japanese-writing.md'], heading: 'Exceptions', words: [/code blocks/, /identifiers/, /URLs/, /paths/] },
+  JW8: { files: ['common/japanese-writing.md'], heading: 'Exceptions', words: [/proper nouns/, /quotations/, /as written/] },
+  JW9: { files: ['common/japanese-writing.md'], heading: 'Japanese Comments', words: [/every route/, /takes precedence over the official/, /US English/] },
   W9: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/UPROPERTY\(Transient\)/, /naming rules/] },
 };
 
@@ -221,7 +232,7 @@ export const ADDED_ITEMS_005 = {
   CM3: { file: 'common/coding-style.md', heading: 'Comments', words: [/TODO:/, /NOTE:/] },
   CM4: { file: 'common/coding-style.md', heading: 'Comments', words: [/true = /, /false = /] },
   CM5: { file: 'common/coding-style.md', heading: 'Comments', words: [/change history/i, /commented-out/i] },
-  CM6: { file: 'common/coding-style.md', heading: 'Comments', words: [/Japanese/, /takes precedence over the official/i] },
+  // CM6（日本語のコメント）は、機能 008 で common/japanese-writing.md の JW9 に移した。
   LA1: { file: 'common/coding-style.md', heading: 'Import Order', words: [/alphabetical/i] },
   LA2: { file: 'common/coding-style.md', heading: 'Declaration Order', words: [/abstraction/i, /pair/i, /insert/i] },
   LA3: { file: 'common/coding-style.md', heading: 'Local Variables', words: [/used once/i, /Unreal Engine/] },

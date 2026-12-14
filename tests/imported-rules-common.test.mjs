@@ -8,7 +8,7 @@ import { ADDED_ITEMS_005, parseFrontmatter, sectionOf } from './okf-helpers.mjs'
 // 共通の規則（common/coding-style.md）に、旧 rules から取り込んだ項目が入っている（機能 005 の FR-001、FR-002）。
 const FILE = 'common/coding-style.md';
 const text = readFileSync(join(PLUGIN_DIR, 'rules', FILE), 'utf8').replace(/\r\n/g, '\n');
-const IDS = ['CM1', 'CM2', 'CM3', 'CM4', 'CM5', 'CM6', 'LA1', 'LA2', 'LA3'];
+const IDS = ['CM1', 'CM2', 'CM3', 'CM4', 'CM5', 'LA1', 'LA2', 'LA3'];
 
 for (const id of IDS) {
   const item = ADDED_ITEMS_005[id];
@@ -37,13 +37,6 @@ test('CM5: コメントに書くのは「なぜ今のコードがこうなって
   const s = sectionOf(text, 'Comments');
   assert.match(s, /why the code has to be as it is now/i);
   assert.match(s, /ticket number/i);
-});
-
-test('CM6: 日本語のコメントは、全角と半角の間に半角スペース、-er・-or・-ar に長音符。Unreal でも許す', () => {
-  const s = sectionOf(text, 'Comments');
-  assert.match(s, /half-width space/i);
-  assert.match(s, /`-er`, `-or` and `-ar`/);
-  assert.match(s, /Unreal Engine/);
 });
 
 test('LA2: 対は、抽象度より優先する。抽象度が同じなら、呼ばれる順。グループを跨がない。グループの定義は言語の規則に任せる', () => {

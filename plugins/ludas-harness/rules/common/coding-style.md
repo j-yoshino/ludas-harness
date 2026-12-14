@@ -64,7 +64,6 @@ Applies to every source file, in every language:
 
 - Write only why the code has to be as it is now. Do not leave change history in comments: what was changed, what it was before, which option was not chosen, the date of an edit, or a ticket number without a reason. Do not leave commented-out code or a change-history block at the top of a file. Version control keeps all of them.
 - Judge a comment by one question: can someone who reads the file for the first time understand it without knowing the past? If it only makes sense as a record of an edit, delete it.
-- When you write comments in Japanese, put a half-width space between full-width and half-width characters (`プレイヤー ID`), and write the endings `-er`, `-or` and `-ar` with a long vowel mark (Player becomes プレイヤー). The Unreal Engine standard asks for US English comments; this rule takes precedence over the official guideline, so Japanese comments are allowed in every route.
 
 ## Import Order
 

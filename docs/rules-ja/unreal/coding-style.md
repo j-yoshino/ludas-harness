@@ -1,4 +1,4 @@
-<!-- source: rules/unreal/coding-style.md · source-sha256: 89223425c0a9b34eb521300c586385321398e79097f4e43edc4328872e4a82b8 -->
+<!-- source: rules/unreal/coding-style.md · source-sha256: ac5d3efd12c789d21f965bcb320ec6c3c185a93a471296f5ca2b640d71e744f9 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.h`、`**/*.hpp`、`**/*.Build.cs`、`**/*.Target.cs`
@@ -19,7 +19,7 @@
 - ドキュメントコメントは、`unreal/epic-coding-standard.md` が求める JavaDoc 形式で書く。Unreal Engine のコードでは、`cpp/coding-style.md` の XML 形式より、これが優先する。
 - すべての宣言に、private も含めて、`common/coding-style.md`（コメント）が求める概要コメントを書く。公開宣言だけには書かない。これは、Epic の規約より優先する。定義側にはくり返さない。
 - `@return` を、目的の行が結果を述べているために省くときは、`bool` の結果の両方の意味（`true = ...`、`false = ...`）を、目的の行に書く。`common/coding-style.md`（コメント）が求めるとおりである。
-- Unreal Engine のコードでも、日本語のコメントを許す。`common/coding-style.md`（コメント）のプロジェクトの規則が、Epic の規約が求める US English より優先する。
+- Unreal Engine のコードでも、日本語のコメントを許す。`common/japanese-writing.md` のプロジェクトの規則が、Epic の規約が求める US English より優先する。
 
 ## クラスの並び
 
