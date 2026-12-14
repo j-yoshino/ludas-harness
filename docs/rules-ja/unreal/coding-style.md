@@ -1,4 +1,4 @@
-<!-- source: rules/unreal/coding-style.md · source-sha256: 01baa8ce38eb7d9ca28ae63c8dc58b000df8e96cf00934a7a42b42932a37d300 -->
+<!-- source: rules/unreal/coding-style.md · source-sha256: 3e386899cd4f5e665564d6f04dec4e8effd4fb61ad4eeb54c63e4c8d2bf912d3 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.h`、`**/*.hpp`、`**/*.Build.cs`、`**/*.Target.cs`
@@ -62,6 +62,28 @@
 - それ以外の値は、収まる最小の符号なしの型を選ぶ。設計で個数が決まっているもの（タブ、ノード、カーソル位置、スロットなど）は、255 に収まるので `uint8`、255 を超えうるなら `uint16` にする。`uint8` を使うのは、定数と、設計で決まる値である。`Num()` から来る値は、縮小変換が起きないように、`int32` のままにする。`Num()` と比べるタブの添字は `int32`、設計で決まるタブの数は `uint8` である。広い型にするのは、実行時に増減して、小さな上限が無い値（チャットの件数、サーバーから来るプレイヤー数など）だけである。
 - `int8` は符号付きである。範囲が確実に収まる、符号付きの値にだけ使う。
 - `Num()` を回すループ変数は、`Num()` の戻り型（`TArray` なら `int32`）にして、比較にキャストを要らなくする。コンテナの中身が少ないからといって、`uint8` に絞らない。
+
+## ウィジェット
+
+- 複数の画面が使いまわす、ウィジェットブループリント（WBP）の親クラスでは、画面によってある、ないウィジェットを、`meta = (BindWidgetOptional)` で結び付ける。`meta = (BindWidget)` は、その名前のウィジェットがない画面の WBP のコンパイルを失敗させ、その画面は、親クラスを使えなくなる。
+- `BindWidgetOptional` のメンバーは、そのウィジェットがない画面では `nullptr` になる。使う前に `nullptr` を確認する。`ensureAlways` や `check` で止めない。
+- どの画面にも必ずあるウィジェットには、`meta = (BindWidget)` を使い続ける。
+- `GetWidgetFromName` などで自分で取得して、フィールドに持つメンバーには、`UPROPERTY(Transient)` を付ける。実行時に自分で入れる値なので、アセットに保存してはいけない。`BindWidget` や `BindWidgetOptional` で結び付けたメンバーは、エンジンが入れるので、この規則の対象外。
+- 下のメンバー名は、規則を示すためだけのもの。各プロジェクトの命名規則に従う。
+
+```cpp
+// Every screen has it. A screen without it fails to compile.
+UPROPERTY(meta = (BindWidget))
+TObjectPtr<UTextBlock> TitleText;
+
+// Some screens have it. It is nullptr on a screen without it.
+UPROPERTY(meta = (BindWidgetOptional))
+TObjectPtr<UButton> CloseButton;
+
+// Fetched with GetWidgetFromName. Not saved.
+UPROPERTY(Transient)
+TObjectPtr<UWidget> CachedWidget;
+```
 
 ## ローカル変数
 
