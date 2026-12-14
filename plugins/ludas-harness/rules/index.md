@@ -31,6 +31,7 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # unity
 
+* [Unity Folder Layout](unity/folder-layout.md) - Project-specific Unity rules: where assets and scripts go, the folder layout by asset type and by screen, and namespaces that follow the script folders.
 * [Unity — C# naming and style tips (condensed)](unity/unity-style.md) - Condensed naming and style rules from Unity's C# scripting tips.
 
 # unreal
