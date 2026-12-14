@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLUGIN_DIR } from './helpers.mjs';
 import { ADDED_ITEMS, parseFrontmatter, sectionOf } from './okf-helpers.mjs';
@@ -90,4 +90,21 @@ test('訳: 長音符と半角スペースの規則の主要な語を、そのま
   assert.match(ja, /長音符を付けて書く/);
   assert.match(ja, /日本語の文字（かなと漢字）と、半角の英数字の間に、半角スペースを入れる/);
   assert.doesNotMatch(ja, /長音符を付けない/);
+});
+
+// レビュー指摘 6: 既存の訳（docs/rules-ja）にも、同じ規則を適用する。語尾が -er、-or、-ar の語は、長音符を付けて書く。
+const NO_LONG_MARK = ['アクセサ', 'イテレータ', 'コンストラクタ', 'デストラクタ', 'コンテナ', 'コンパイラ', 'ポインタ', 'パラメータ', 'フォルダ', 'レシーバ'];
+function jaFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? jaFiles(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : []));
+}
+
+test('訳（docs/rules-ja）に、長音符のない -er、-or、-ar の語が残っていない（レビュー指摘 6）', () => {
+  const root = join(PLUGIN_DIR, '..', '..', 'docs', 'rules-ja');
+  const re = new RegExp(`(${NO_LONG_MARK.join('|')})(?!ー)`, 'g');
+  const bad = [];
+  for (const file of jaFiles(root)) {
+    const t = readFileSync(file, 'utf8');
+    for (const m of t.matchAll(re)) bad.push(`${file.slice(root.length + 1)}: ${m[0]}`);
+  }
+  assert.deepEqual(bad, []);
 });
