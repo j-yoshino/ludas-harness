@@ -25,7 +25,7 @@ test('フロントマターは okf_version "0.3"、title、description だけで
   assert.match(lines[2], /^description: "[^"\\]+"$/);
 });
 
-test('本文の見出しは、ディレクトリ名の順で、リンクの一覧が 13 ファイルと過不足なく一致する（FR-007）', () => {
+test('本文の見出しは、ディレクトリ名の順で、リンクの一覧が 14 ファイルと過不足なく一致する（FR-007）', () => {
   const t = text();
   const body = t.slice(t.indexOf('\n---\n', 3) + 5);
   const sections = body.split(/^# /m).slice(1);

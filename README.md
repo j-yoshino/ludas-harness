@@ -79,6 +79,8 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 `0.5.2` では、止めるスキルの基準にする anvil-harness の版を 0.5.0 に更新し、`mattpocock-skills:pr` と `mattpocock-skills:wayfinder` を、止める一覧に足しました。
 
+`0.6.0` では、Unity のルートに、プロジェクトのフォルダ構成の規則（`unity/folder-layout.md`、機能 006）を追加しました。制作物は `Assets/@プロジェクト名/` の下だけに置き、取り込んだものは `Assets/` の直下に残して手を入れません。`@プロジェクト名` の中は、種類別の 14 種のフォルダに分けます。`Scripts` は `Core`（Unity に依存しない）と `Presentation` に分け、その下は、何に変化を与えるかで決めた機能名のフォルダにします。Scene は `Scenes/<buildIndex>_<名前>/` の形にし、`Scripts` と `Scenes` 以外の種類別フォルダも、同じ番号で画面ごとに分けます。名前空間は、プロジェクト名で始め、`Scripts` の下のフォルダに従います（`csharp/ms-identifier-names.md` の逆ドメイン名表記より優先します）。`Resources`、`Plugins`、`Editor` など、Unity が特別扱いするフォルダは、この版では扱いません。
+
 ### 再実行したとき
 
 - 導入先で変更した rules は、変更も削除もされません（残したことが知らされます）。変更していない rules だけが、最新版へ更新されます。

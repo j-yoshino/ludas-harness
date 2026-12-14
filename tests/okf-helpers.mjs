@@ -5,7 +5,7 @@ const CPP_PATHS = ['**/*.cpp', '**/*.hpp', '**/*.cc', '**/*.hh', '**/*.cxx', '**
 const CS_PATHS = ['**/*.cs', '**/*.csx'];
 const UNREAL_PATHS = ['**/*.cpp', '**/*.h', '**/*.hpp', '**/*.Build.cs', '**/*.Target.cs'];
 
-// 残る 13 ファイル（機能 004 で unreal/coding-style.md を足した）（data-model §1）。paths は、この機能で変えない元の値（FR-010）。
+// 残る 14 ファイル（機能 004 で unreal/coding-style.md、機能 006 で unity/folder-layout.md を足した）（data-model §1）。paths は、この機能で変えない元の値（FR-010）。
 // license は、公式規約の要約の x-ludas-license（contracts のライセンスの値の表）。
 export const KEPT_FILES = [
   { file: 'common/coding-style.md', type: 'Rule', paths: undefined },
@@ -18,6 +18,7 @@ export const KEPT_FILES = [
   { file: 'go/google-style.md', type: 'Guideline Summary', paths: ['**/*.go', '**/go.mod'], license: 'CC BY 3.0' },
   { file: 'rust/coding-style.md', type: 'Rule', paths: ['**/*.rs'] },
   { file: 'rust/api-guidelines-naming.md', type: 'Guideline Summary', paths: ['**/*.rs'], license: 'Apache-2.0 OR MIT' },
+  { file: 'unity/folder-layout.md', type: 'Rule', paths: ['Assets/**'] },
   { file: 'unity/unity-style.md', type: 'Guideline Summary', paths: ['**/*.cs'], license: 'No licence permitting reproduction was found' },
   { file: 'unreal/coding-style.md', type: 'Rule', paths: UNREAL_PATHS },
   { file: 'unreal/epic-coding-standard.md', type: 'Guideline Summary', paths: ['**/*.cpp', '**/*.h', '**/*.hpp', '**/*.Build.cs', '**/*.Target.cs'], license: 'No licence permitting reproduction was found' },
@@ -37,7 +38,7 @@ const CSHARP = f('csharp/coding-style.md', 'csharp/ms-coding-conventions.md', 'c
 const RUST = f('rust/coding-style.md', 'rust/api-guidelines-naming.md');
 const GO = f('go/coding-style.md', 'go/google-style.md');
 export const ROUTE_FILES = {
-  unity: [COMMON, ...CSHARP, 'unity/unity-style.md'],
+  unity: [COMMON, ...CSHARP, 'unity/folder-layout.md', 'unity/unity-style.md'],
   unreal: [COMMON, ...CPP, 'unreal/coding-style.md', 'unreal/epic-coding-standard.md'],
   'custom-cpp': [COMMON, ...CPP],
   'server-cpp': [COMMON, ...CPP],
@@ -229,3 +230,31 @@ export const ADDED_ITEMS_005 = {
   UE6: { file: 'unreal/coding-style.md', heading: 'Integer Types', words: [/`uint8`/, /smallest/i] },
   UE7: { file: 'unreal/coding-style.md', heading: 'Local Variables', words: [/`const` intermediate/i, /Epic/] },
 };
+
+// 機能 006 で足す unity/folder-layout.md の、`##` の見出しと順序（contracts §2）。
+export const FOLDER_LAYOUT_HEADINGS = ['Own and Imported Assets', 'Asset Type Folders', 'Scripts', 'Feature Folders', 'Screens', 'Namespaces'];
+
+// 機能 006 で足す項目の、節の見出しと、自動の検査が探す語（data-model §1）。語は、大文字小文字を区別しない正規表現。
+export const FOLDER_LAYOUT_ITEMS = {
+  FL1: { heading: 'Own and Imported Assets', words: [/Assets\/@<ProjectName>\//, /nothing else/i] },
+  FL2: { heading: 'Own and Imported Assets', words: [/ask the user/i, /<ProjectName>/] },
+  FL3: { heading: 'Own and Imported Assets', words: [/imported/i, /do not edit/i] },
+  FL4: { heading: 'Own and Imported Assets', words: [/sorts/i, /licence/i] },
+  FL6: { heading: 'Asset Type Folders', words: [/choose one/i, /ask the user/i] },
+  FL7: { heading: 'Asset Type Folders', words: [/only when you first need it/i] },
+  FL8: { heading: 'Scripts', words: [/`Core`/, /`Presentation`/, /noEngineReferences/] },
+  FL9: { heading: 'Scripts', words: [/may reference/i, /must not reference/i] },
+  FL10: { heading: 'Scripts', words: [/by feature/i, /child folder/i] },
+  FL11: { heading: 'Scripts', words: [/do not number/i, /digit/i] },
+  FL12: { heading: 'Feature Folders', words: [/what the code changes/i, /UI\//, /Manager/, /disappear/i] },
+  FL13: { heading: 'Feature Folders', words: [/Replace/, /common to every game/i] },
+  FL14: { heading: 'Screens', words: [/Scenes\/<buildIndex>_<Name>\//, /buildIndex/] },
+  FL15: { heading: 'Screens', words: [/Prefabs\/3_InGame\//] },
+  FL16: { heading: 'Screens', words: [/100_Common/] },
+  FL17: { heading: 'Namespaces', words: [/MyGame\.Core\.Player/, /without the/i] },
+  FL18: { heading: 'Namespaces', words: [/unity\/unity-style\.md/] },
+  FL19: { heading: 'Namespaces', words: [/takes precedence over the official/i, /reverse domain/i] },
+};
+
+// 種類別フォルダ 14 種（FL5。data-model §1）。`Asset Type Folders` に、`Name`: の形で、1 回ずつ出る。
+export const ASSET_TYPE_FOLDERS = ['Scenes', 'Scripts', 'Prefabs', 'Animations', 'Materials', 'Physics Materials', 'Fonts', 'Textures', 'Models', 'Meshes', 'Particles', 'Audio', 'Shaders', 'Data'];
