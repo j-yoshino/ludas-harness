@@ -93,18 +93,19 @@ test('訳: 長音符と半角スペースの規則の主要な語を、そのま
 });
 
 // レビュー指摘 6: 既存の訳（docs/rules-ja）にも、同じ規則を適用する。語尾が -er、-or、-ar の語は、長音符を付けて書く。
-const NO_LONG_MARK = ['アクセサ', 'イテレータ', 'コンストラクタ', 'デストラクタ', 'コンテナ', 'コンパイラ', 'ポインタ', 'パラメータ', 'フォルダ', 'レシーバ'];
+const NO_LONG_MARK = ['アクセサ', 'イテレータ', 'コンストラクタ', 'デストラクタ', 'コンテナ', 'コンパイラ', 'ポインタ', 'パラメータ', 'フォルダ', 'レシーバ', 'ユーザ', 'サーバ', 'ヘッダ', 'ハンドラ', 'ビルダ', 'ワーカ', 'ブラウザ', 'マネージャ', 'カウンタ', 'フィルタ', 'ローダ', 'エディタ'];
 function jaFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? jaFiles(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : []));
 }
 
-test('訳（docs/rules-ja）に、長音符のない -er、-or、-ar の語が残っていない（レビュー指摘 6）', () => {
-  const root = join(PLUGIN_DIR, '..', '..', 'docs', 'rules-ja');
-  const re = new RegExp(`(${NO_LONG_MARK.join('|')})(?!ー)`, 'g');
+test('訳（docs/rules-ja）と README に、長音符のない -er、-or、-ar の語が残っていない（レビュー指摘 6）', () => {
+  const repo = join(PLUGIN_DIR, '..', '..');
+  const root = join(repo, 'docs', 'rules-ja');
+  const re = new RegExp(`(${NO_LONG_MARK.join('|')})(?![ァ-ヶー])`, 'g');
   const bad = [];
-  for (const file of jaFiles(root)) {
+  for (const file of [...jaFiles(root), join(repo, 'README.md')]) {
     const t = readFileSync(file, 'utf8');
-    for (const m of t.matchAll(re)) bad.push(`${file.slice(root.length + 1)}: ${m[0]}`);
+    for (const m of t.matchAll(re)) bad.push(`${file.slice(repo.length + 1)}: ${m[0]}`);
   }
   assert.deepEqual(bad, []);
 });

@@ -69,7 +69,7 @@ test('README が、0.5.0 での旧 rules の取り込みを伝えている（機
 test('README が、0.6.0 での Unity のフォルダ構成の規則の追加を伝えている（機能 006 の FR-016）', () => {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(readme, /0\.6\.0/);
-  assert.match(readme, /フォルダ構成/);
+  assert.match(readme, /フォルダー構成/);
   assert.match(readme, /006/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });
