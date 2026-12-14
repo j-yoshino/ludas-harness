@@ -59,7 +59,7 @@ public int Area() => width * height;
 
 ## Comments
 
-- The capital letter and the final period that `csharp/ms-coding-conventions.md` asks for apply to English comments only. Japanese comments follow `common/coding-style.md` (Comments).
+- The capital letter and the final period that `csharp/ms-coding-conventions.md` asks for apply to English comments only. Japanese comments follow `common/japanese-writing.md`.
 
 ## Expression-Bodied Members
 

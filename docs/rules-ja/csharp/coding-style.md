@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/coding-style.md · source-sha256: dfeee957b00f28b1a286a6e2c3e69eeedba87f5ff24c550bdbb79686af5d2cb2 -->
+<!-- source: rules/csharp/coding-style.md · source-sha256: f09f521d1cfa12fa0d8847eb88c9d0c0c504f40f5f6c00f2323a63fe7aba271e -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`
@@ -57,7 +57,7 @@ public int Area() => width * height;
 
 ## コメント
 
-- `csharp/ms-coding-conventions.md` が求める、大文字で始めることと、最後のピリオドは、英語のコメントだけに適用する。日本語のコメントは、`common/coding-style.md`（コメント）に従う。
+- `csharp/ms-coding-conventions.md` が求める、大文字で始めることと、最後のピリオドは、英語のコメントだけに適用する。日本語のコメントは、`common/japanese-writing.md` に従う。
 
 ## 式形式のメンバー
 

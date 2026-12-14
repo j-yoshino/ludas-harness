@@ -15,8 +15,8 @@ const JA_DIR = join(ROOT, 'docs', 'rules-ja');
 // 導入先に入る rules（SOURCE.md と、バンドルルートの index.md を除く、rules/<セット>/ の .md）すべてに、日本語訳がある（FR-015、機能 003 の FR-014）
 const english = listFiles(RULES_DIR).filter((f) => f.endsWith('.md') && f !== 'SOURCE.md' && f !== 'index.md');
 
-test('rules は、14ファイルである（公式規約の要約7 ＋ coding-style.md 6 ＋ フォルダ構成 1）（SC-006）', () => {
-  assert.equal(english.length, 14);
+test('rules は、15ファイルである（公式規約の要約7 ＋ coding-style.md 6 ＋ フォルダ構成 1 ＋ 日本語の表記 1）（SC-006）', () => {
+  assert.equal(english.length, 15);
 });
 
 for (const f of english) {
