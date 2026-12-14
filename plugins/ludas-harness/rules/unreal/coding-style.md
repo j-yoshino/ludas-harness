@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, and local variables."
+description: "Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, widgets, and local variables."
 paths:
   - "**/*.cpp"
   - "**/*.h"
@@ -67,6 +67,29 @@ paths:
 - For any other value, choose the smallest unsigned type that holds it. A count that the design fixes (tabs, nodes, cursor positions, slots) fits in 255, so use `uint8`; use `uint16` when it can exceed 255. Use `uint8` for a constant or a value that the design sets: a value that comes from `Num()` stays `int32`, so that no narrowing conversion happens. A tab index that is compared with `Num()` is `int32`, while the number of tabs that the design fixes is `uint8`. Use a wider type only for a value that grows or shrinks at run time with no small upper limit, such as a chat message count or a player count that comes from the server.
 - `int8` is signed: use it only for a signed value whose range surely fits.
 - Give a loop variable over `Num()` the return type of `Num()` (`int32` for `TArray`), so that the comparison needs no cast. Do not narrow it to `uint8` because the container is small.
+
+## Widgets
+
+- In a parent class of a widget blueprint (WBP) that several screens share, bind a widget with `meta = (BindWidgetOptional)` when some screens have it and others do not. `meta = (BindWidget)` fails to compile the WBP of any screen that has no widget of that name, and so that screen can no longer use the parent class.
+- A `BindWidgetOptional` member is `nullptr` on a screen that has no such widget. Check it for `nullptr` before you use it. Do not use `ensureAlways` or `check` for it: a missing widget is expected on those screens, so it is not an error.
+- Keep `meta = (BindWidget)` for a widget that every screen has.
+- With `BindWidget` and `BindWidgetOptional`, the name of the widget in the WBP must match the name of the member.
+- Mark a member that you fetch yourself (for example with `GetWidgetFromName`) and keep in a field with `UPROPERTY(Transient)`. You fill it at run time, so the engine must not serialize this reference. This follows the rule above to hold a `UObject` in a `UPROPERTY`. This does not apply to a member bound with `BindWidget` or `BindWidgetOptional`, because the engine fills those.
+- The member names below only show the rules: follow the naming rules of each project.
+
+```cpp
+// Every screen has it. A screen without it fails to compile.
+UPROPERTY(meta = (BindWidget))
+TObjectPtr<UTextBlock> TitleText;
+
+// Some screens have it. It is nullptr on a screen without it.
+UPROPERTY(meta = (BindWidgetOptional))
+TObjectPtr<UButton> CloseButton;
+
+// Fetched with GetWidgetFromName. Not serialized.
+UPROPERTY(Transient)
+TObjectPtr<UWidget> CachedWidget;
+```
 
 ## Local Variables
 

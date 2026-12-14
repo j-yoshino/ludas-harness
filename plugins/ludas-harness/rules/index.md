@@ -36,5 +36,5 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # unreal
 
-* [Unreal Engine Coding Style](unreal/coding-style.md) - Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, and local variables.
+* [Unreal Engine Coding Style](unreal/coding-style.md) - Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, widgets, and local variables.
 * [Unreal Engine — Epic C++ coding standard (condensed)](unreal/epic-coding-standard.md) - Condensed rules from the Epic C++ Coding Standard for Unreal Engine.
