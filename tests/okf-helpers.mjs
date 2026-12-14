@@ -202,9 +202,9 @@ export const ADDED_ITEMS = {
   W10: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/must match the name of the member/] },
   // 機能 008: 日本語で書く文章の表記規則（data-model §1）。ファイルは common/japanese-writing.md。
   JW1: { files: ['common/japanese-writing.md'], heading: 'Scope', words: [/comments/, /documents/, /commit messages/, /pull request/, /issues/, /chat/] },
-  JW2: { files: ['common/japanese-writing.md'], heading: 'Long Vowel Marks', words: [/`-er`, `-or` or `-ar`/] },
+  JW2: { files: ['common/japanese-writing.md'], heading: 'Long Vowel Marks', words: [/`-er`, `-or` or `-ar`/, /in katakana with a long vowel mark/] },
   JW3: { files: ['common/japanese-writing.md'], heading: 'Long Vowel Marks', words: [/コンピューター/, /コンストラクター/] },
-  JW4: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/half-width space/] },
+  JW4: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/Put a half-width space between Japanese text \(kana or kanji\) and a half-width letter or digit/] },
   JW5: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/12 時 00 分 00 秒/, /NuGet パッケージ/] },
   JW6: { files: ['common/japanese-writing.md'], heading: 'Half-Width Spaces', words: [/punctuation/, /bracket/] },
   JW7: { files: ['common/japanese-writing.md'], heading: 'Exceptions', words: [/code blocks/, /identifiers/, /URLs/, /paths/] },

@@ -26,7 +26,7 @@ description: "Project-specific rules for text written in Japanese, in comments, 
 
 ## Half-Width Spaces
 
-- Put a half-width space between a full-width character and a half-width character: `12 時 00 分 00 秒`, `私は NuGet パッケージをインストールした`, `プレイヤー ID`.
+- Put a half-width space between Japanese text (kana or kanji) and a half-width letter or digit: `12 時 00 分 00 秒`, `私は NuGet パッケージをインストールした`, `プレイヤー ID`.
 - Do not put a space next to a full-width punctuation mark or bracket (`、`, `。`, `（`, `）`).
 
 ## Exceptions

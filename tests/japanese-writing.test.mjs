@@ -78,3 +78,16 @@ test('訳: common/japanese-writing.md の訳が、英語と同じ構造（見出
   assert.equal(count(en, /^- /gm), 7);
   for (const w of ['コンピューター', 'コンストラクター', '12 時 00 分 00 秒', 'NuGet パッケージ', '-er', '-or', '-ar']) assert.ok(ja.includes(w), '訳に語がない: ' + w);
 });
+
+test('逆の形を禁じる: 長音符を付けない、半角スペースを入れない、とは書かれていない（レビュー指摘 3）', () => {
+  const t = text();
+  assert.doesNotMatch(t, /without a long vowel mark/);
+  assert.doesNotMatch(t, /Do not put a half-width space/);
+});
+
+test('訳: 長音符と半角スペースの規則の主要な語を、そのまま持つ（訳だけを逆に直すと失敗する。レビュー指摘 7）', () => {
+  const ja = readFileSync(join(PLUGIN_DIR, '..', '..', 'docs', 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(ja, /長音符を付けて書く/);
+  assert.match(ja, /日本語の文字（かなと漢字）と、半角の英数字の間に、半角スペースを入れる/);
+  assert.doesNotMatch(ja, /長音符を付けない/);
+});

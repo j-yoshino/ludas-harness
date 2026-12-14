@@ -9,11 +9,11 @@
 | JW1 | 規則の対象: コメント、ドキュメント、コミットメッセージ、PR の本文、issue、チャットの 6 種 | `## Scope` | `comments`、`documents`、`commit messages`、`pull request`、`issues`、`chat` |
 | JW2 | 語尾が `-er`、`-or`、`-ar` の語は、長音符を付けたカタカナで書く | `## Long Vowel Marks` | `-er`、`-or`、`-ar` |
 | JW3 | 長音の例: コンピューター、コンストラクター | 同上 | `コンピューター`、`コンストラクター` |
-| JW4 | 全角文字と半角文字の間に半角スペースを入れる | `## Half-Width Spaces` | `half-width space` |
+| JW4 | 日本語の文字（かなと漢字）と、半角の英数字の間に、半角スペースを入れる（全角の句読点とかっこは「全角文字」だが、JW6 で別に扱うので、この規則の対象にしない。レビュー指摘 1） | `Put a half-width space between Japanese text (kana or kanji) and a half-width letter or digit` |
 | JW5 | 半角スペースの例: `12 時 00 分 00 秒`、`私は NuGet パッケージをインストールした` | 同上 | `12 時 00 分 00 秒`、`NuGet パッケージ` |
 | JW6 | 全角の句読点とかっこの隣には、半角スペースを入れない | 同上 | `punctuation`、`brackets` |
 | JW7 | 例外: コードブロック、識別子、URL、パスは対象外 | `## Exceptions` | `code blocks`、`identifiers`、`URLs`、`paths` |
-| JW8 | 例外: 固有名詞、公式の用語、引用は、原文のまま | 同上 | `proper nouns`、`quotation`、`as written` |
+| JW8 | 例外: 固有名詞、公式の用語、引用は、原文のまま | 同上 | `proper nouns`、`quotations`、`as written` |
 | JW9 | 日本語のコメントは全ルートで許す。公式規約（Unreal Engine の US English）より優先する | `## Japanese Comments` | `every route`、`takes precedence over the official`、`US English` |
 
 ## 2. 変えるファイル
