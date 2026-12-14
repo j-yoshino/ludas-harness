@@ -21,13 +21,13 @@ test('廃止した 21 ファイルは、rules/ にない（FR-001）', () => {
   assert.deepEqual(left, []);
 });
 
-test('残る 14 ファイルが、rules/ にある（FR-001）', () => {
-  assert.equal(KEPT_FILES.length, 14);
+test('残る 15 ファイルが、rules/ にある（FR-001）', () => {
+  assert.equal(KEPT_FILES.length, 15);
   const missing = KEPT_FILES.map((k) => k.file).filter((f) => !existsSync(join(RULES_DIR, f)));
   assert.deepEqual(missing, []);
 });
 
-test('rules/ の .md は、残る 14 ファイルと、index.md、SOURCE.md の、計 16 ファイルである（SC-002）', () => {
+test('rules/ の .md は、残る 15 ファイルと、index.md、SOURCE.md の、計 17 ファイルである（SC-002）', () => {
   const mds = listFiles(RULES_DIR).filter((f) => f.endsWith('.md')).sort();
   assert.deepEqual(mds, [...KEPT_FILES.map((k) => k.file), 'index.md', 'SOURCE.md'].sort());
 });

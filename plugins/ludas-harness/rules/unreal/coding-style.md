@@ -24,7 +24,7 @@ paths:
 - Write documentation comments in the JavaDoc style that `unreal/epic-coding-standard.md` asks for. In Unreal Engine code this takes precedence over the XML format of `cpp/coding-style.md`.
 - Write a summary comment on every declaration, private ones included, as `common/coding-style.md` (Comments) asks, and not only on the public declaration; this takes precedence over the Epic standard. Do not repeat it on the definition.
 - When you omit `@return` because the purpose line states the result, write both meanings of a `bool` result in the purpose line (`true = ...`, `false = ...`), as `common/coding-style.md` (Comments) asks.
-- Japanese comments are allowed in Unreal Engine code too: the project rule in `common/coding-style.md` (Comments) takes precedence over the US English that the Epic standard asks for.
+- Japanese comments are allowed in Unreal Engine code too: the project rule in `common/japanese-writing.md` takes precedence over the US English that the Epic standard asks for.
 
 ## Class Layout
 

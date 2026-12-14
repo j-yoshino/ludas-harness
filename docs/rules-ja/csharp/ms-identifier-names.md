@@ -21,13 +21,13 @@
   - `@` は名前の一部ではないため、`@if` は `if` という名前のメンバーを宣言する (Naming rules)
 
 ## General conventions
-- 規約はコンパイラが強制しない一貫性の補助とみなし、プロジェクトに別の定めがない限り従う (Naming conventions)
+- 規約はコンパイラーが強制しない一貫性の補助とみなし、プロジェクトに別の定めがない限り従う (Naming conventions)
 - 型、名前空間、すべての public メンバーには PascalCase を使う (Naming conventions)
 - 変数、メソッド、クラスの名前は意味があり説明的にする (Naming conventions)
 - 短い名前より明確さを優先する (Naming conventions)
 - 広く理解されているものを除き、略語や頭字語は使わない (Naming conventions)
 - 単純なループカウンターを除き、1 文字の名前は避ける (Naming conventions)
-- 名前にアンダースコアを 2 つ連続させない。その形式はコンパイラが予約している (Naming conventions)
+- 名前にアンダースコアを 2 つ連続させない。その形式はコンパイラーが予約している (Naming conventions)
 - 名前空間は、逆ドメイン名表記を用いて説明的に命名する (Naming conventions)
 - アセンブリ名は、そのアセンブリの主な目的を反映したものにする (Naming conventions)
 - 大文字小文字、プレフィックス、サフィックス、区切り文字の規則は editorconfig の命名規則で強制する (Naming conventions)

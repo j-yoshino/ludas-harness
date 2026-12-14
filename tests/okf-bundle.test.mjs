@@ -45,13 +45,17 @@ test('common/coding-style.md は paths を持たない（常に読み込まれ�
   assert.equal(parseFrontmatter(read('common/coding-style.md')).paths, undefined);
 });
 
-test('type の値は、Rule が 7 つ、Guideline Summary が 7 つである（FR-008）', () => {
+test('common/japanese-writing.md も paths を持たない（常に読み込まれる。機能 008 の FR-007）', () => {
+  assert.equal(parseFrontmatter(read('common/japanese-writing.md')).paths, undefined);
+});
+
+test('type の値は、Rule が 8 つ、Guideline Summary が 7 つである（FR-008）', () => {
   const types = KEPT_FILES.map((k) => parseFrontmatter(read(k.file)).type);
-  assert.equal(types.filter((t) => t === 'Rule').length, 7);
+  assert.equal(types.filter((t) => t === 'Rule').length, 8);
   assert.equal(types.filter((t) => t === 'Guideline Summary').length, 7);
 });
 
-test('14 ファイルの description に、重複がない', () => {
+test('15 ファイルの description に、重複がない', () => {
   const d = KEPT_FILES.map((k) => parseFrontmatter(read(k.file)).description);
-  assert.equal(new Set(d).size, 14);
+  assert.equal(new Set(d).size, 15);
 });

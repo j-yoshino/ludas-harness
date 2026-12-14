@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.7.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016）', () => {
-  assert.equal(plugin().version, '0.7.0');
+test('プラグインの版は 0.8.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016）', () => {
+  assert.equal(plugin().version, '0.8.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -69,7 +69,7 @@ test('README が、0.5.0 での旧 rules の取り込みを伝えている（機
 test('README が、0.6.0 での Unity のフォルダ構成の規則の追加を伝えている（機能 006 の FR-016）', () => {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(readme, /0\.6\.0/);
-  assert.match(readme, /フォルダ構成/);
+  assert.match(readme, /フォルダー構成/);
   assert.match(readme, /006/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });
@@ -79,5 +79,13 @@ test('README が、0.7.0 での Unreal のウィジェットの規則の追加�
   assert.match(readme, /0\.7\.0/);
   assert.match(readme, /ウィジェット/);
   assert.match(readme, /007/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.8.0 での日本語の表記規則の追加を伝えている（機能 008 の FR-011）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.8\.0/);
+  assert.match(readme, /長音/);
+  assert.match(readme, /008/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });
