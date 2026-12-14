@@ -13,7 +13,7 @@ paths:
 - If you do not know `<ProjectName>`, ask the user before you create the folder. Do not invent it.
 - Leave imported assets (Asset Store packages, distributed assets, libraries, and plug-ins that are not UPM packages) directly under `Assets/`, in the hierarchy they arrive in, and do not edit them.
 - To change an imported asset, copy it under `Assets/@<ProjectName>/` and leave the original in place.
-- Keeping own and imported assets apart makes updates, deletions, licence checks and diffs easy. Unity's own guide on organising a project also asks you to separate your assets from third-party ones.
+- Keeping own and imported assets apart makes updates, deletions, licence checks and diffs easy.
 - The `@` sorts the folder to the top of `Assets/` and sets it apart from the imported folders.
 
 ## Asset Type Folders

@@ -98,6 +98,12 @@ test('FL12: 例のフォルダ構成が、コードブロックにあり、3 つ
 // US5: 画面ごとの番号
 checkItems(['FL14', 'FL15', 'FL16']);
 
+test('FL9: 参照の向きは、Presentation → Core の一方向で、文として書かれている', () => {
+  const sec = section('Scripts');
+  assert.match(sec, /`Presentation` may reference `Core`/);
+  assert.match(sec, /`Core` must not reference `Presentation`/);
+});
+
 test('FL15: Scripts と Scenes は、画面ごとに分けない対象として書かれている', () => {
   assert.match(section('Screens'), /except `Scripts` and `Scenes`/);
 });
