@@ -109,5 +109,5 @@ test('機能 004 の 3 つの節が、先頭に、そのままある', () => {
 });
 
 test('description が、契約の案と一致する（FR-010）', () => {
-  assert.equal(parseFrontmatter(text).description, 'Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, and local variables.');
+  assert.equal(parseFrontmatter(text).description, 'Project-specific Unreal Engine rules: checking builds with unity build disabled and -stompmalloc, using Algo::, documentation comments, memory management, containers and strings, headers, object creation, parameters, integer types, widgets, and local variables.');
 });

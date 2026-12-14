@@ -58,7 +58,7 @@ export const CODING_STYLE_HEADINGS = {
   'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Using Directives', 'Protected Members', 'Unity Prefixes', 'Comments', 'Expression-Bodied Members'],
   'go/coding-style.md': ['File Encoding', 'Flag Names'],
   'rust/coding-style.md': ['File Encoding', 'Line Breaks in Conditions'],
-  'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Parameters', 'Integer Types', 'Local Variables'],
+  'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Parameters', 'Integer Types', 'Widgets', 'Local Variables'],
 };
 
 export const ALLOWED_TYPES = ['Rule', 'Guideline Summary'];
@@ -189,6 +189,17 @@ export const ADDED_ITEMS = {
   O1: { files: ['csharp/coding-style.md', 'rust/coding-style.md'], heading: 'Line Breaks in Conditions', words: [/break before `\|\|` and `&&`/i, /operator starts the new line/i] },
   U1: { files: ['unreal/coding-style.md'], heading: 'Checking Builds', words: [/disable the unity build/i, /with `-stompmalloc`/i] },
   U2: { files: ['unreal/coding-style.md'], heading: 'Algorithms', words: [/Algo::[\s\S]*in place of a hand-written loop/] },
+  // 機能 007: Unreal のウィジェットの規則（data-model §1）。見出しはすべて Widgets。
+  W1: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/BindWidgetOptional/, /some screens/] },
+  W2: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/fails to compile/] },
+  W3: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/nullptr/, /Do not use `ensureAlways` or `check`/] },
+  W4: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/every screen/] },
+  W5: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/meta = \(BindWidget\)/, /meta = \(BindWidgetOptional\)/] },
+  W6: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/GetWidgetFromName/, /Transient/] },
+  W7: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/serialize/] },
+  W8: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/does not apply/, /BindWidgetOptional/] },
+  W10: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/must match the name of the member/] },
+  W9: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/UPROPERTY\(Transient\)/, /naming rules/] },
 };
 
 // 項目 ID ごとの、置き場所の期待値と、導入計画に入るルートは、ROUTE_FILES から求める。
