@@ -30,7 +30,7 @@
 |--------|------|
 | `tests/okf-helpers.mjs` の `CODING_STYLE_HEADINGS[unreal/coding-style.md]` | 見出しの一覧に `Widgets` を足す（順序つき） |
 | `unreal/coding-style.md` の `description` を比べるテスト | `description` を変えるので、期待値を直す。`rules/index.md` の 1 行も同じ文字列にする |
-| `tests/added-rules-unreal.test.mjs` | 新しい項目 W1〜W9 を足す |
+| `tests/added-rules-unreal.test.mjs` | 新しい項目 W1〜W10 を足す |
 | `tests/okf-bundle.test.mjs` ほか、ファイルの数を比べるテスト | ファイルを足さないので、変わらない（14） |
 | `tests/manifest.test.mjs` | 版 0.7.0、README の 0.7.0 の確認に直す |
 | `tests/summaries-unchanged.test.mjs` | 公式の要約は変えないので、そのまま通る |

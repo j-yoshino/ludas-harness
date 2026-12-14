@@ -8,13 +8,14 @@
 |---|------|--------|
 | W1 | 画面によってある、ないウィジェットは `BindWidgetOptional` にする | `BindWidgetOptional`、`some screens` |
 | W2 | 理由: `BindWidget` は、子の WBP にウィジェットがないと、WBP のコンパイルが失敗する | `fails to compile` |
-| W3 | `BindWidgetOptional` のメンバーは、使う前に `nullptr` を確認する。`ensureAlways` や `check` で止めない | `nullptr`、`ensureAlways`、`check` |
+| W3 | `BindWidgetOptional` のメンバーは、使う前に `nullptr` を確認する。ないのは正常なので、`ensureAlways` や `check` を使わない（エラーにしない） | `nullptr`、`Do not use \`ensureAlways\` or \`check\``（レビュー指摘 2） |
 | W4 | どの画面にも必ずあるウィジェットは `BindWidget` のままでよい | `every screen` |
 | W5 | コードの例（`BindWidget` と `BindWidgetOptional`） | `meta = (BindWidget)`、`meta = (BindWidgetOptional)` |
 | W6 | `GetWidgetFromName` などで取得して持つメンバーは `UPROPERTY(Transient)` | `GetWidgetFromName`、`Transient` |
-| W7 | 理由: 実行時に取得する値なので、アセットに保存しない | `saved`（アセットへの保存を指す語） |
+| W7 | 理由: 実行時に自分で入れる値なので、エンジンがこの参照をシリアライズしない（アセットに保存する、とは書かない。レビュー指摘 3） | `serialize` |
 | W8 | 対象外: `BindWidget` と `BindWidgetOptional` で結び付けたメンバー | `does not apply` |
 | W9 | コードの例（`UPROPERTY(Transient)`）と、例のメンバー名は各プロジェクトの命名規則に従う、という注意 | `UPROPERTY(Transient)`、`naming rules` |
+| W10 | `BindWidget` と `BindWidgetOptional` では、WBP の中のウィジェットの名前を、メンバーの名前と一致させる（レビュー指摘 6） | `must match the name of the member` |
 
 例のコードに、接頭辞（`arg`、`r_`、`p_`、`m_`）を使わない（FR-006）。
 

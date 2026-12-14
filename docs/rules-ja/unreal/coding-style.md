@@ -1,4 +1,4 @@
-<!-- source: rules/unreal/coding-style.md · source-sha256: 3e386899cd4f5e665564d6f04dec4e8effd4fb61ad4eeb54c63e4c8d2bf912d3 -->
+<!-- source: rules/unreal/coding-style.md · source-sha256: 89223425c0a9b34eb521300c586385321398e79097f4e43edc4328872e4a82b8 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.h`、`**/*.hpp`、`**/*.Build.cs`、`**/*.Target.cs`
@@ -66,9 +66,10 @@
 ## ウィジェット
 
 - 複数の画面が使いまわす、ウィジェットブループリント（WBP）の親クラスでは、画面によってある、ないウィジェットを、`meta = (BindWidgetOptional)` で結び付ける。`meta = (BindWidget)` は、その名前のウィジェットがない画面の WBP のコンパイルを失敗させ、その画面は、親クラスを使えなくなる。
-- `BindWidgetOptional` のメンバーは、そのウィジェットがない画面では `nullptr` になる。使う前に `nullptr` を確認する。`ensureAlways` や `check` で止めない。
+- `BindWidgetOptional` のメンバーは、そのウィジェットがない画面では `nullptr` になる。使う前に `nullptr` を確認する。`ensureAlways` や `check` は使わない。その画面では、ウィジェットがないのが正常で、エラーではないため。
 - どの画面にも必ずあるウィジェットには、`meta = (BindWidget)` を使い続ける。
-- `GetWidgetFromName` などで自分で取得して、フィールドに持つメンバーには、`UPROPERTY(Transient)` を付ける。実行時に自分で入れる値なので、アセットに保存してはいけない。`BindWidget` や `BindWidgetOptional` で結び付けたメンバーは、エンジンが入れるので、この規則の対象外。
+- `BindWidget` と `BindWidgetOptional` では、WBP の中のウィジェットの名前を、メンバーの名前と一致させる。
+- `GetWidgetFromName` などで自分で取得して、フィールドに持つメンバーには、`UPROPERTY(Transient)` を付ける。実行時に自分で入れる値なので、エンジンがこの参照をシリアライズしてはいけない。これは、上にある、`UObject` を `UPROPERTY` に持つ規則に沿っている。`BindWidget` や `BindWidgetOptional` で結び付けたメンバーは、エンジンが入れるので、この規則の対象外。
 - 下のメンバー名は、規則を示すためだけのもの。各プロジェクトの命名規則に従う。
 
 ```cpp
@@ -80,7 +81,7 @@ TObjectPtr<UTextBlock> TitleText;
 UPROPERTY(meta = (BindWidgetOptional))
 TObjectPtr<UButton> CloseButton;
 
-// Fetched with GetWidgetFromName. Not saved.
+// Fetched with GetWidgetFromName. Not serialized.
 UPROPERTY(Transient)
 TObjectPtr<UWidget> CachedWidget;
 ```

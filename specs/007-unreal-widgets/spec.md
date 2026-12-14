@@ -20,7 +20,7 @@
 
 ### User Story 1 - 画面によってあるウィジェットは、`BindWidgetOptional` にする (Priority: P1)
 
-Unreal のウィジェットを書く開発者や AI が、使いまわす WBP の親クラスで、画面によってある、ないウィジェットを、`meta = (BindWidgetOptional)` にする。`BindWidget` は、子の WBP にその名前のウィジェットがないと、WBP のコンパイルが失敗する。画面によってないウィジェットを `BindWidget` にすると、そのウィジェットを持たない画面が、親クラスを使えなくなる。`BindWidgetOptional` にしたメンバーは、ない画面では `nullptr` になるので、使う前に `nullptr` を確認する（`ensureAlways` や `check` で止めない）。どの画面にも必ずあるウィジェットは、これまでどおり `BindWidget` にしてよい。
+Unreal のウィジェットを書く開発者や AI が、使いまわす WBP の親クラスで、画面によってある、ないウィジェットを、`meta = (BindWidgetOptional)` にする。`BindWidget` は、子の WBP にその名前のウィジェットがないと、WBP のコンパイルが失敗する。画面によってないウィジェットを `BindWidget` にすると、そのウィジェットを持たない画面が、親クラスを使えなくなる。`BindWidgetOptional` にしたメンバーは、ない画面では `nullptr` になるので、使う前に `nullptr` を確認する（ないのは正常なので、`ensureAlways` や `check` を使わない）。どの画面にも必ずあるウィジェットは、これまでどおり `BindWidget` にしてよい。
 
 **Why this priority**: 親クラスを使いまわす構成で、新しい画面を足すたびに、コンパイルエラーの原因が増える。
 
@@ -30,7 +30,7 @@ Unreal のウィジェットを書く開発者や AI が、使いまわす WBP �
 
 1. **Given** `unreal/coding-style.md`、**When** ウィジェットの節を読む、**Then** 画面によってある、ないウィジェットは `BindWidgetOptional` にすると書かれている。
 2. **Given** その規則、**When** 読む、**Then** 理由（`BindWidget` は、子の WBP にウィジェットがないと、コンパイルが失敗する）が書かれている。
-3. **Given** その規則、**When** 読む、**Then** `BindWidgetOptional` のメンバーは、使う前に `nullptr` を確認し、`ensureAlways` や `check` で止めないと書かれている。
+3. **Given** その規則、**When** 読む、**Then** `BindWidgetOptional` のメンバーは、使う前に `nullptr` を確認し、`ensureAlways` や `check` を使わない（ないのは正常で、エラーではない）と書かれている。
 4. **Given** その規則、**When** 読む、**Then** どの画面にも必ずあるウィジェットは、`BindWidget` のままでよいと書かれている。
 5. **Given** その規則の例、**When** 読む、**Then** `BindWidget` の例と `BindWidgetOptional` の例の両方が、コードで書かれている。
 6. **Given** Unreal 以外のルート（`unity`、`custom-cpp`、`server-cpp`、ほか）、**When** 導入計画を作る、**Then** この規則は、届かない（`unreal/coding-style.md` が入らないため）。
@@ -39,7 +39,7 @@ Unreal のウィジェットを書く開発者や AI が、使いまわす WBP �
 
 ### User Story 2 - `BindWidget` せずに取得するメンバーは、`Transient` にする (Priority: P2)
 
-Unreal のウィジェットを書く開発者や AI が、`GetWidgetFromName` などで取得して、メンバー変数に持つときは、`UPROPERTY` に `Transient` を付ける。実行時に取得して入れる値なので、アセットに保存（シリアライズ）する必要がない。`Transient` を付けないと、取得したウィジェットへの参照が、アセットに保存される可能性がある。`BindWidget` や `BindWidgetOptional` で結び付けたメンバーは、エンジンが実行時に入れるので、この規則の対象外。
+Unreal のウィジェットを書く開発者や AI が、`GetWidgetFromName` などで取得して、メンバー変数に持つときは、`UPROPERTY` に `Transient` を付ける。実行時に取得して入れる値なので、シリアライズする必要がない。`Transient` を付けないと、取得したウィジェットへの参照が、シリアライズされる可能性がある（レビュー指摘 3: 実行時のウィジェットはアセットではないので、「アセットに保存」とは書かない）。`BindWidget` や `BindWidgetOptional` で結び付けたメンバーは、エンジンが実行時に入れるので、この規則の対象外。
 
 **Why this priority**: 保存される参照は、見つけにくい不具合の原因になる。ただし、`BindWidget` を使うのが基本で、この場面は少ないので、優先は下がる。
 
@@ -48,7 +48,7 @@ Unreal のウィジェットを書く開発者や AI が、`GetWidgetFromName` �
 **Acceptance Scenarios**:
 
 1. **Given** `unreal/coding-style.md`、**When** 読む、**Then** `GetWidgetFromName` などで取得して持つメンバー変数は、`UPROPERTY` に `Transient` を付けると書かれている。
-2. **Given** その規則、**When** 読む、**Then** 理由（実行時に取得する値なので、アセットに保存しない）が書かれている。
+2. **Given** その規則、**When** 読む、**Then** 理由（実行時に自分で入れる値なので、エンジンがこの参照をシリアライズしない）が書かれている。
 3. **Given** その規則、**When** 読む、**Then** `BindWidget` と `BindWidgetOptional` で結び付けたメンバーは、対象外と書かれている。
 4. **Given** その規則の例、**When** 読む、**Then** `UPROPERTY(Transient)` を使ったコードの例が書かれている。
 
@@ -58,7 +58,7 @@ Unreal のウィジェットを書く開発者や AI が、`GetWidgetFromName` �
 
 規則の保守者が、新しい規則と、公式規約の要約（`unreal/epic-coding-standard.md`、`cpp/core-guidelines.md` など）の食い違いを、実装の前に知り、どちらを採るかを決められる。公式の要約は、変えない。
 
-**Why this priority**: 機能 004、005、006 と同じ決まり。新しい規則の中に、`nullptr` の確認（`ensureAlways` や `check` で止めない）があり、既存の Unreal の規則や公式の要約と、食い違うかどうかを確かめる必要がある。
+**Why this priority**: 機能 004、005、006 と同じ決まり。新しい規則の中に、`nullptr` の確認（ないのは正常なので、`ensureAlways` や `check` を使わない）があり、既存の Unreal の規則や公式の要約と、食い違うかどうかを確かめる必要がある。
 
 **Independent Test**: 食い違いの洗い出しが、計画の段階で、一覧として利用者に報告されていること（食い違いがなければ、「なし」と記録されていること）を確認する。公式の要約 7 件のハッシュが、変わっていないことを確認する。
 
@@ -97,9 +97,9 @@ Unreal のウィジェットを書く開発者や AI が、`GetWidgetFromName` �
 
 ### Functional Requirements
 
-- **FR-001**: `unreal/coding-style.md` に、Unreal のウィジェットの規則を、新しい 1 つの節として足す（FR-003 も、同じ節に書く）。画面によってある、ないウィジェットは `meta = (BindWidgetOptional)` にすること、理由（`BindWidget` は、子の WBP にウィジェットがないと、WBP のコンパイルが失敗する）、`BindWidgetOptional` のメンバーは使う前に `nullptr` を確認すること（`ensureAlways` や `check` で止めない）、どの画面にも必ずあるウィジェットは `BindWidget` のままでよいことを、書く。
+- **FR-001**: `unreal/coding-style.md` に、Unreal のウィジェットの規則を、新しい 1 つの節として足す（FR-003 も、同じ節に書く）。画面によってある、ないウィジェットは `meta = (BindWidgetOptional)` にすること、理由（`BindWidget` は、子の WBP にウィジェットがないと、WBP のコンパイルが失敗する）、`BindWidgetOptional` のメンバーは使う前に `nullptr` を確認すること（ないのは正常なので、`ensureAlways` や `check` を使わない）、どの画面にも必ずあるウィジェットは `BindWidget` のままでよいことを、書く。
 - **FR-002**: FR-001 の規則に、`BindWidget` の例と `BindWidgetOptional` の例を、コードで書く。
-- **FR-003**: FR-001 の節に、`BindWidget` せずに `GetWidgetFromName` などで取得して持つメンバー変数は、`UPROPERTY` に `Transient` を付けることを、続けて書く。理由（実行時に取得する値なので、アセットに保存しない）と、対象外（`BindWidget` と `BindWidgetOptional` で結び付けたメンバー）と、コードの例を、書く。
+- **FR-003**: FR-001 の節に、`BindWidget` せずに `GetWidgetFromName` などで取得して持つメンバー変数は、`UPROPERTY` に `Transient` を付けることを、続けて書く。理由（実行時に自分で入れる値なので、エンジンがこの参照をシリアライズしない）と、対象外（`BindWidget` と `BindWidgetOptional` で結び付けたメンバー）と、コードの例を、書く。
 - **FR-004**: FR-001 の規則は、`unreal/coding-style.md` を受け取る `unreal` のルートにだけ届き、ほかのルートには届かない。ルートの定義（`routes.json`）は、変えない。
 - **FR-005**: 新しい規則が、公式の要約（`unreal/epic-coding-standard.md`、`cpp/core-guidelines.md`、ほか）と食い違うときは、実装の前に洗い出して利用者に報告し、利用者が採用を決める。優先する側に、「公式規約より優先する」の 1 行を書く。食い違いがなければ、なしと記録する。公式の要約 7 件は、変えない。
 - **FR-006**: 規則に、名前の接頭辞（`arg`、`r_`、`p_`、`m_`）を使った例を、書かない（機能 005 から続く決まり）。例のメンバー名は、規則を示すためのもので、各プロジェクトの命名規則に従う、と書く。

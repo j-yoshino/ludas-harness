@@ -192,12 +192,13 @@ export const ADDED_ITEMS = {
   // 機能 007: Unreal のウィジェットの規則（data-model §1）。見出しはすべて Widgets。
   W1: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/BindWidgetOptional/, /some screens/] },
   W2: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/fails to compile/] },
-  W3: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/nullptr/, /ensureAlways/, /`check`/] },
+  W3: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/nullptr/, /Do not use `ensureAlways` or `check`/] },
   W4: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/every screen/] },
   W5: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/meta = \(BindWidget\)/, /meta = \(BindWidgetOptional\)/] },
   W6: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/GetWidgetFromName/, /Transient/] },
-  W7: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/saved/] },
+  W7: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/serialize/] },
   W8: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/does not apply/, /BindWidgetOptional/] },
+  W10: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/must match the name of the member/] },
   W9: { files: ['unreal/coding-style.md'], heading: 'Widgets', words: [/UPROPERTY\(Transient\)/, /naming rules/] },
 };
 

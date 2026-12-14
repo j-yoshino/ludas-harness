@@ -57,7 +57,7 @@ Post-Design の再確認: 設計（data-model、contracts）で複雑さを足�
 specs/007-unreal-widgets/
 ├── plan.md
 ├── research.md          # Phase 0（食い違いの洗い出し、節の位置、影響するテスト）
-├── data-model.md        # Phase 1（項目 W1〜W9 と、変えるファイル）
+├── data-model.md        # Phase 1（項目 W1〜W10 と、変えるファイル）
 ├── quickstart.md        # Phase 1（検証の手順）
 ├── contracts/
 │   └── widgets.md       # 新しい節の本文の案
@@ -78,7 +78,7 @@ plugins/ludas-harness/
 docs/rules-ja/unreal/coding-style.md   # 訳（節を足し、スタンプし直す）
 
 tests/
-├── okf-helpers.mjs                # 見出しの一覧、項目 W1〜W9 を足す
+├── okf-helpers.mjs                # 見出しの一覧、項目 W1〜W10 を足す
 ├── added-rules-unreal.test.mjs    # 新しい項目の検査
 ├── (description の期待値を持つテスト) # research.md §4 で洗い出す
 └── manifest.test.mjs              # 版 0.7.0、README
