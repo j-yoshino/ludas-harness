@@ -1,4 +1,4 @@
-<!-- source: rules/unity/folder-layout.md · source-sha256: 7224917b51c49e3c2a5dbe58b7912075cc13b8103d72672bcb63a687caffc6ea -->
+<!-- source: rules/unity/folder-layout.md · source-sha256: 0a05fedbf4d9b62dda0c1a14646fc19419df5cf935d38e33ae24f4413c15fe0a -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `Assets/**`
@@ -41,6 +41,7 @@
 - `Core` は、Unity に依存しない。assembly definition は、エンジンへの参照を持たない設定（`noEngineReferences`）にする。
 - `Presentation` は、Unity と、ライブラリに依存する。
 - `Presentation` は `Core` を参照してよい。`Core` は `Presentation` を参照しない。`Core` を、Unity なしでテストできる状態に保つため。
+- `Core` か `Presentation` かは、コードが何に依存するかで決める。Unity が必要なコード（MonoBehaviour、入力、UI、シーン）は `Presentation` に置き、必要ないコードは `Core` に置く。同じ機能名のフォルダが、両方にあってよい。
 - その下は、Scene 名や、`InGame`、`Run` のようなゲームの用語ではなく、機能名のフォルダにする。assembly definition は 1 つのフォルダの下にしか置けないので、最上位を Scene ごとに分けると、`Core` を 1 つのアセンブリにできなくなる。
 - `UI` の下は、画面や部品ごとに子フォルダを作る。
 - `Scripts` の下のフォルダには、番号をつけない。名前空間はフォルダに従い、名前空間は数字で始められない。

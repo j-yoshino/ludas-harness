@@ -73,6 +73,7 @@ paths:
 - `Core` does not depend on Unity: its assembly definition has no engine references (`noEngineReferences`).
 - `Presentation` depends on Unity and on libraries.
 - `Presentation` may reference `Core`. `Core` must not reference `Presentation`, so that `Core` stays testable without Unity.
+- Choose between `Core` and `Presentation` by what the code depends on: code that needs Unity (MonoBehaviours, input, UI, scenes) goes in `Presentation`, and code that does not need Unity goes in `Core`. The same feature folder may exist under both.
 - Below them, name the folders by feature, not by scene or by game term such as `InGame` or `Run`. An assembly definition can sit under only one folder, so splitting by scene at the top would stop `Core` from being a single assembly.
 - Under `UI`, use one child folder per screen or part.
 - Do not number the folders under `Scripts`. Namespaces follow the folders, and a namespace cannot start with a digit.

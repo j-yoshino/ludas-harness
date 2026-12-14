@@ -102,6 +102,7 @@ test('FL9: 参照の向きは、Presentation → Core の一方向で、文と�
   const sec = section('Scripts');
   assert.match(sec, /`Presentation` may reference `Core`/);
   assert.match(sec, /`Core` must not reference `Presentation`/);
+  assert.match(sec, /needs Unity[^\n]*goes in `Presentation`[^\n]*does not need Unity goes in `Core`/);
 });
 
 test('FL15: Scripts と Scenes は、画面ごとに分けない対象として書かれている', () => {
