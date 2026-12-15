@@ -7,7 +7,11 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const MANIFEST_SCHEMA_VERSION = 1;
-const COMMANDS = new Set(['check-anvil', 'check-translations', 'plan', 'apply', 'merge-deny']);
+const COMMANDS = new Set(['check-anvil', 'check-translations', 'check-update', 'plan', 'apply', 'merge-deny']);
+const UPDATE_RAW_BASE = 'https://raw.githubusercontent.com/j-yoshino/ludas-harness/main';
+const UPDATE_TREE_URL = 'https://api.github.com/repos/j-yoshino/ludas-harness/git/trees/main?recursive=1';
+const UPDATE_TIMEOUT_MS = 10000;
+const PLUGIN_PATH = 'plugins/ludas-harness';
 const TRANSLATIONS_DIR_NAME = 'docs/ludas-rules-ja';
 
 /** 利用者に伝えるエラー。extra は、JSON の出力にそのまま足す（例: completed）。 */
@@ -391,6 +395,135 @@ export function checkAnvil(project, root = pluginRoot()) {
   return { ok: missing.length === 0, missing };
 }
 
+/** x.y.z を [x, y, z]（数）にする。この形でなければ null。 */
+function parseVersion(v) {
+  const m = typeof v === 'string' ? /^(\d+)\.(\d+)\.(\d+)$/.exec(v) : null;
+  return m ? m.slice(1).map(Number) : null;
+}
+
+/** 版を数として比べる（0.10.0 は 0.9.0 より新しい）。どちらかが x.y.z でなければ null。 */
+export function compareVersions(a, b) {
+  const pa = parseVersion(a);
+  const pb = parseVersion(b);
+  if (!pa || !pb) return null;
+  for (let i = 0; i < 3; i++) if (pa[i] !== pb[i]) return pa[i] > pb[i] ? 1 : -1;
+  return 0;
+}
+
+/** 配布元から本文を読む。10 秒で打ち切る。200 以外は失敗。 */
+async function fetchText(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(UPDATE_TIMEOUT_MS), headers: { 'User-Agent': 'ludas-harness-check-update' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
+  return res.text();
+}
+
+const TRANSLATIONS_NOTE = '日本語訳は、setup で希望すれば導入できます';
+
+/** README から、「`x.y.z` では、」で始まる行を { 版: 行 } で取り出す。 */
+function readmeSummaries(readme) {
+  const out = new Map();
+  for (const line of readme.replace(/\r\n/g, '\n').split('\n')) {
+    const m = /^`(\d+\.\d+\.\d+)` では、/.exec(line);
+    if (m) out.set(m[1], line);
+  }
+  return out;
+}
+
+/** 導入先の版より新しく、最新の版以下の版の要約を、新しい順に返す。最新の版に段落がなければ、text は null。 */
+function summariesBetween(readme, installedVersion, latestVersion) {
+  const found = readmeSummaries(readme);
+  const versions = [...found.keys()].filter((v) => compareVersions(v, installedVersion) > 0 && compareVersions(v, latestVersion) <= 0);
+  if (!found.has(latestVersion)) versions.push(latestVersion);
+  return versions.sort((a, b) => compareVersions(b, a)).map((version) => ({ version, text: found.get(version) ?? null }));
+}
+
+/** 最新のファイルの一覧（tree）から、ルートのセットに入る .md を { 相対パス: 本文 } で取得する。 */
+async function fetchLatestFiles(rawBase, treePaths, subdir, ruleSets) {
+  const prefix = `${PLUGIN_PATH}/${subdir}/`;
+  const keys = treePaths
+    .filter((p) => p.startsWith(prefix) && p.endsWith('.md'))
+    .map((p) => p.slice(prefix.length))
+    .filter((k) => isSafeRuleKey(k) && ruleSets.includes(k.split('/')[0]))
+    .sort();
+  const texts = await Promise.all(keys.map((k) => fetchText(`${rawBase}/${prefix}${k.split('/').map(encodeURIComponent).join('/')}`)));
+  return new Map(keys.map((k, i) => [k, texts[i]]));
+}
+
+/** 導入記録の指紋と、最新のファイルを比べ、変わるもの（add / update / remove）と、導入先で変更済みかを返す。 */
+function diffAgainstLatest(manifest, dir, latest) {
+  const changes = [];
+  for (const [path, text] of latest) {
+    const recorded = manifest.files[path];
+    const newHash = hashContent(text);
+    const file = join(dir, path);
+    const kind = kindOf(file);
+    const localHash = kind === 'file' ? hashContent(readFileSync(file)) : null;
+    if (recorded === undefined) {
+      if (localHash === newHash) continue; // すでに最新と同じ内容
+      changes.push({ path, change: 'add', modified: kind !== 'absent' });
+    } else if (recorded !== newHash) {
+      changes.push({ path, change: 'update', modified: kind === 'other' || (kind === 'file' && localHash !== recorded) });
+    }
+  }
+  for (const [path, recorded] of Object.entries(manifest.files)) {
+    if (latest.has(path)) continue;
+    const file = join(dir, path);
+    const kind = kindOf(file);
+    if (kind === 'absent') continue; // もう導入先にない
+    changes.push({ path, change: 'remove', modified: kind === 'other' || hashContent(readFileSync(file)) !== recorded });
+  }
+  return changes.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+
+/**
+ * 導入先の版と、配布元の最新の版を比べる。何も書き込まない（FR-006）。
+ * 取得できないときは、手元の別の版を代わりに使わず、unavailable と理由を返す（FR-012）。
+ */
+export async function checkUpdate(project) {
+  const manifest = readManifest(project);
+  if (manifest === null) {
+    return { status: 'unknown', reason: '導入記録がない、または読めないため、導入先の版を判定できません。先に setup を実行してください', installedVersion: null, latestVersion: null, route: null };
+  }
+  const installedVersion = manifest.harnessVersion ?? null;
+  const route = manifest.route ?? null;
+  if (parseVersion(installedVersion) === null) {
+    return { status: 'unknown', reason: `導入記録の版が x.y.z の形ではないため、判定できません: ${installedVersion}`, installedVersion, latestVersion: null, route };
+  }
+  const rawBase = process.env.LUDAS_UPDATE_RAW_BASE || UPDATE_RAW_BASE;
+  let latestVersion;
+  try {
+    latestVersion = JSON.parse(await fetchText(`${rawBase}/${PLUGIN_PATH}/.claude-plugin/plugin.json`)).version;
+    if (parseVersion(latestVersion) === null) throw new Error(`最新の版が x.y.z の形ではありません: ${latestVersion}`);
+  } catch (e) {
+    return { status: 'unavailable', reason: `最新の版を確認できませんでした: ${e.cause?.code ?? e.message}`, installedVersion, latestVersion: null, route };
+  }
+  const order = compareVersions(installedVersion, latestVersion);
+  const status = order < 0 ? 'outdated' : order === 0 ? 'current' : 'ahead';
+  const result = { status, installedVersion, latestVersion, route };
+  if (status !== 'outdated') return { ...result, changes: [], summaries: [] };
+
+  // 更新があるとき: 変わるファイルと、版ごとの要約を調べる（読むだけ）
+  const treeUrl = process.env.LUDAS_UPDATE_TREE_URL || UPDATE_TREE_URL;
+  try {
+    const routesDoc = JSON.parse(await fetchText(`${rawBase}/${PLUGIN_PATH}/config/routes.json`));
+    const summaries = summariesBetween(await fetchText(`${rawBase}/README.md`), installedVersion, latestVersion);
+    const translationsManifest = readTranslationsManifest(project);
+    const translations = translationsManifest === null ? { installed: false, note: TRANSLATIONS_NOTE } : { installed: true };
+    const latestRoute = routesDoc.routes.find((r) => r.id === route);
+    if (!latestRoute) {
+      return { ...result, changes: [], summaries, translations, reason: `導入先のルートが、最新の版にありません: ${route}` };
+    }
+    const treePaths = (JSON.parse(await fetchText(treeUrl)).tree ?? []).filter((t) => t.type === 'blob').map((t) => t.path);
+    const changes = diffAgainstLatest(manifest, rulesDirOf(project), await fetchLatestFiles(rawBase, treePaths, 'rules', latestRoute.ruleSets));
+    if (translations.installed) {
+      translations.changes = diffAgainstLatest(translationsManifest, translationsDirOf(project), await fetchLatestFiles(rawBase, treePaths, 'rules-ja', latestRoute.ruleSets));
+    }
+    return { ...result, changes, summaries, translations };
+  } catch (e) {
+    return { ...result, changes: null, summaries: [], reason: `変更の一覧を取得できませんでした: ${e.cause?.code ?? e.message}` };
+  }
+}
+
 function parseArgs(argv) {
   const [command, ...rest] = argv;
   const options = {};
@@ -419,6 +552,9 @@ export function main(argv = process.argv.slice(2)) {
     if (!options.project) throw new CliError('--project は必須です');
     if (!existsSync(options.project) || !statSync(options.project).isDirectory()) {
       throw new CliError(`--project のパスが存在しません: ${options.project}`);
+    }
+    if (command === 'check-update') {
+      return checkUpdate(options.project).then((r) => emit(r), (e) => emit({ error: describeError(e) }, 1));
     }
     if (command === 'check-translations') return emit({ installed: readTranslationsManifest(options.project) !== null });
     if (command === 'plan') return emit(publicPlan(buildPlan(options.project, options.route, pluginRoot(), { translations: options.translations === true })));
