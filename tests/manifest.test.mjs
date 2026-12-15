@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.8.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016）', () => {
-  assert.equal(plugin().version, '0.8.0');
+test('プラグインの版は 0.9.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014）', () => {
+  assert.equal(plugin().version, '0.9.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -87,5 +87,18 @@ test('README が、0.8.0 での日本語の表記規則の追加を伝えてい�
   assert.match(readme, /0\.8\.0/);
   assert.match(readme, /長音/);
   assert.match(readme, /008/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.9.0 での日本語訳の導入（希望したときだけ、導入先の docs/ludas-rules-ja/ に入る）を伝えている（機能 009 の FR-013）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.9\.0/);
+  assert.match(readme, /009/);
+  assert.match(readme, /docs\/ludas-rules-ja/);
+  assert.match(readme, /希望したときだけ/);
+  assert.match(readme, /英語の rules が正/);
+  assert.match(readme, /\.claude\/rules\/ludas\//);
+  assert.doesNotMatch(readme, /訳は、導入先には入りません/);
+  assert.doesNotMatch(readme, /docs\/rules-ja/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });

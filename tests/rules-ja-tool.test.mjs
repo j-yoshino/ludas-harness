@@ -16,7 +16,7 @@ function repo({ english = '# a\n本文\n', ja = 'fresh' } = {}) {
   write(root, 'plugins/ludas-harness/rules/common/a.md', english);
   if (ja !== null) {
     const hash = ja === 'fresh' ? hashContent(english) : 'f'.repeat(64);
-    write(root, 'docs/rules-ja/common/a.md', `<!-- source: rules/common/a.md · source-sha256: ${hash} -->\n> 英語の rules が正で、これは参考訳です。\n\n# a（訳）\n本文（訳）\n`);
+    write(root, 'plugins/ludas-harness/rules-ja/common/a.md', `<!-- source: rules/common/a.md · source-sha256: ${hash} -->\n> 英語の rules が正で、これは参考訳です。\n\n# a（訳）\n本文（訳）\n`);
   }
   return root;
 }
@@ -44,7 +44,7 @@ test('check: 訳が古ければ、終了コード 1 で、期待する1行目を
 
 test('check: 対応する英語版がない訳があれば、終了コード 1', () => {
   const root = repo();
-  write(root, 'docs/rules-ja/common/orphan.md', '<!-- source: rules/common/orphan.md · source-sha256: x -->\n');
+  write(root, 'plugins/ludas-harness/rules-ja/common/orphan.md', '<!-- source: rules/common/orphan.md · source-sha256: x -->\n');
   assert.equal(run(['check'], root).status, 1);
 });
 
@@ -66,17 +66,17 @@ test('check: サブディレクトリの index.md は、対象外にしない（
 test('check: 訳の先頭に BOM があっても、ハッシュが合っていれば、最新と報告する（stamp は BOM を保つので、check も受け入れる）', () => {
   const root = repo();
   const english = '# a\n本文\n';
-  write(root, 'docs/rules-ja/common/a.md', `\uFEFF<!-- source: rules/common/a.md · source-sha256: ${hashContent(english)} -->\n> 英語の rules が正で、これは参考訳です。\n\n# a（訳）\n`);
+  write(root, 'plugins/ludas-harness/rules-ja/common/a.md', `\uFEFF<!-- source: rules/common/a.md · source-sha256: ${hashContent(english)} -->\n> 英語の rules が正で、これは参考訳です。\n\n# a（訳）\n`);
   const r = run(['check'], root);
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 test('stamp: 1行目のハッシュだけを書き換え、本文は変えない。その後、check が通る', () => {
   const root = repo({ ja: 'stale' });
-  const before = read(root, 'docs/rules-ja/common/a.md').split('\n').slice(1).join('\n');
+  const before = read(root, 'plugins/ludas-harness/rules-ja/common/a.md').split('\n').slice(1).join('\n');
   const r = run(['stamp', 'common/a.md'], root);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  const after2 = read(root, 'docs/rules-ja/common/a.md');
+  const after2 = read(root, 'plugins/ludas-harness/rules-ja/common/a.md');
   assert.equal(after2.split('\n').slice(1).join('\n'), before, '本文が変わった');
   assert.equal(after2.split('\n')[0], `<!-- source: rules/common/a.md · source-sha256: ${hashContent('# a\n本文\n')} -->`);
   assert.equal(run(['check'], root).status, 0);
@@ -119,12 +119,12 @@ test('stamp: バックスラッシュ区切りのパスは、/ に直して扱�
   const root = repo({ ja: 'stale' });
   assert.equal(run(['stamp', 'common\\a.md'], root).status, 0);
   assert.equal(run(['check'], root).status, 0);
-  assert.ok(!read(root, 'docs/rules-ja/common/a.md').split('\n')[0].includes('\\'));
+  assert.ok(!read(root, 'plugins/ludas-harness/rules-ja/common/a.md').split('\n')[0].includes('\\'));
 });
 
 test('stamp: 訳が CRLF で BOM つきでも、本文と改行の種類を保つ', () => {
   const root = repo({ ja: 'stale' });
-  const p = 'docs/rules-ja/common/a.md';
+  const p = 'plugins/ludas-harness/rules-ja/common/a.md';
   const crlf = '\uFEFF' + read(root, p).replace(/\n/g, '\r\n');
   write(root, p, crlf);
   assert.equal(run(['stamp', 'common/a.md'], root).status, 0);
