@@ -71,6 +71,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" check-translations --projec
 
 - 「はい」: 以降の `plan` と `apply` に `--translations` を付ける。入るのは、選んだルートに合う訳だけである。訳の `rules/<パス>` は、導入先の `.claude/rules/ludas/<パス>` に対応する。
 - 「いいえ」: `--translations` を付けない。訳が入っていなければ、導入先には何も増えない。訳が入っているときは、変更していない訳が取り除かれる計画になる（確認は手順 5）。
+- 訳の導入記録が壊れているときは、記録なし（初期値は「いいえ」）として扱う。同じ名前のファイルがあっても、上書きしない。
 - 答えが得られないとき（対話できないなど）は、初期値のまま進める。初期値のままなら、訳は何も取り除かれない。
 
 ## 4. 計画を示す
@@ -90,7 +91,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" plan --project <対象プ�
 
 `requiresApproval` が `true` のとき（前のルートの未変更の rules、または、不要になった未変更の訳が、取り除かれる）は、`actions` と `translations.actions` の `remove` のファイルをすべて示して、取り除いてよいかを確認する。
 
-- 断られたら、何も変更せずに終わる。rules も訳も、1つも変わらない。確認がないときも、何も取り除かない。
+- 断られたら、何も変更せずに終わる。rules も訳も、1 つも変わらない。確認がないときも、何も取り除かない。
 - 承認されたら、次の手順（6）で `--approve-removal` を付ける。`--approve-removal` は、この実行の中で、ユーザーが取り除くことに「はい」と答えたあとにだけ付ける。以前の実行での承認を、使い回してはならない。
 
 `requiresApproval` が `false` なら、確認は要らない。

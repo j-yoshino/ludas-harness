@@ -2,7 +2,7 @@
 // ludas-harness: rules の導入・更新と、止める設定の追記を、決まった手順で行う。
 // 入出力は specs/001-game-dev-harness/contracts/ludas-rules-cli.md に従う。
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -66,6 +66,18 @@ export function isSafeRuleKey(key) {
 function assertInside(dir, target, label = 'rules/ludas') {
   const rel = relative(dir, target);
   if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) throw new CliError(`${label} の外は変更できません: ${target}`);
+}
+
+/**
+ * 導入先の置き場所が、リンク（シンボリックリンク、ジャンクション）をたどって、プロジェクトの外に出ないことを確かめる。
+ * リポジトリに他人が置いたリンクで、プロジェクトの外へ書いたり、外のファイルを消したりしないため。
+ * 置き場所がまだないときは、存在する一番近い親の実体で調べる。
+ */
+function assertRealInside(project, dir, label) {
+  let existing = dir;
+  while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);
+  const rel = relative(realpathSync(project), realpathSync(existing));
+  if (rel.startsWith('..') || isAbsolute(rel)) throw new CliError(`${label} が、プロジェクトの外を指すリンクを通っているので、止めました: ${dir}`);
 }
 
 /** パスの種類。シンボリックリンクとディレクトリは 'other'（ハーネスの rules としては扱わない）。 */
@@ -151,7 +163,7 @@ function harnessFilesFor(root, route, target) {
 }
 
 /**
- * 1つの対象（rules または訳）について、行動の一覧を作る。何も書き込まない。
+ * 1 つの対象（rules または訳）について、行動の一覧を作る。何も書き込まない。
  * enabled が false のときは、入れるものがないとして扱う（導入記録にあるものは、取り除く候補になる）。
  */
 function planTarget(project, root, route, target, enabled) {
@@ -167,9 +179,11 @@ function planTarget(project, root, route, target, enabled) {
     const kind = kindOf(file);
     let action;
     if (kind === 'absent') action = 'add';
-    else if (kind === 'other' || recorded === undefined) action = 'keep-modified'; // 判定できない／ファイルでない: 変更済みとして扱う（FR-017）
+    else if (kind === 'other') action = 'keep-modified'; // ファイルでない: 変更済みとして扱う（FR-017）
+    else if (hashContent(readFileSync(file)) === newHash) action = 'noop'; // すでに新しい内容。書いた直後に止まって、記録だけが遅れた場合も、ここで記録に載る
+    else if (recorded === undefined) action = 'keep-modified'; // 判定できない: 変更済みとして扱う（FR-017）
     else if (hashContent(readFileSync(file)) !== recorded) action = 'keep-modified';
-    else action = recorded === newHash ? 'noop' : 'update';
+    else action = 'update';
     items.push({ path, action, content, newHash, recorded });
   }
 
@@ -240,7 +254,7 @@ function removeEmptyDirs(dir, stopAt) {
 }
 
 /**
- * 1つの対象の行動を実行する。導入記録は、ファイルを1つ書く（取り除く）たびに更新する。
+ * 1 つの対象の行動を実行する。導入記録は、ファイルを 1 つ書く（取り除く）たびに更新する。
  * 最後に、新しいルートの記録にそろえる。新しいルートの対象ではないものは、記録から外す。
  */
 function applyTarget(project, root, route, target, planned, completed, translation) {
@@ -291,6 +305,9 @@ export function applyPlan(project, routeId, { approveRemoval = false, translatio
   const route = findRoute(root, routeId);
   const completed = [];
   try {
+    // 何かを書く前に、置き場所がプロジェクトの外へ出ないことを確かめる（rules と訳の両方）
+    assertRealInside(project, rulesDirOf(project), TARGETS.rules.label);
+    if (plan.translations) assertRealInside(project, translationsDirOf(project), TARGETS.translations.label);
     applyTarget(project, root, route, TARGETS.rules, { dir: rulesDirOf(project), manifest: readManifest(project), items: plan.items }, completed, false);
     if (plan.translations) {
       const planned = { dir: translationsDirOf(project), manifest: readTranslationsManifest(project), items: plan.translations.items };

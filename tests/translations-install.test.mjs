@@ -1,13 +1,15 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { readFileSync, mkdirSync, symlinkSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import {
   PLUGIN_DIR, makeProject, makePluginRoot, setTranslations, runCli, apply, plan, actionsOf, cleanup, listFiles, read, exists, write,
-  readJson, RULES, MANIFEST, TRANS, TRANS_MANIFEST, DEFAULT_TRANSLATIONS,
+  CLI, readJson, RULES, MANIFEST, TRANS, TRANS_MANIFEST, DEFAULT_TRANSLATIONS,
 } from './helpers.mjs';
 
 after(cleanup);
+const { hashContent } = await import(pathToFileURL(CLI).href);
 
 const UNITY = ['common/a.md', 'common/b.md', 'csharp/s.md', 'unity/u.md'];
 const withT = (extra = []) => ['--translations', ...extra];
@@ -279,4 +281,66 @@ test('導入した訳の 1 行目は、対応する英語の rules を示し、2
     assert.ok(lines[0].startsWith(`<!-- source: rules/${f} ·`), f);
     assert.ok(lines[1].includes('英語の rules が正'), f);
   }
+});
+
+// ---- レビュー指摘: 途中で止まったあとの再実行、リンクで外へ出ない ----
+
+test('書いた直後、導入記録の前に止まった訳（内容がプラグインの訳と同じで、記録がない）は、変更済みにせず、再実行で記録に載る', () => {
+  const root = makePluginRoot();
+  const project = makeProject({ files: { [`${TRANS}/common/a.md`]: DEFAULT_TRANSLATIONS['common/a.md'] } });
+  const r = apply(project, 'unity', root, withT());
+  assert.equal(r.code, 0);
+  assert.equal(transActions(r)['common/a.md'], 'noop');
+  assert.ok('common/a.md' in readJson(project, TRANS_MANIFEST).files);
+  setTranslations(root, { ...DEFAULT_TRANSLATIONS, 'common/a.md': '新しい訳\n' });
+  assert.equal(transActions(apply(project, 'unity', root, withT()))['common/a.md'], 'update');
+});
+
+test('更新を書いた直後に止まった訳（記録は古い指紋で、内容は新しい訳）も、変更済みにせず、記録に載せ直す', () => {
+  const root = makePluginRoot();
+  const project = makeProject();
+  apply(project, 'unity', root, withT());
+  setTranslations(root, { ...DEFAULT_TRANSLATIONS, 'common/a.md': '新しい訳\n' });
+  write(project, `${TRANS}/common/a.md`, '新しい訳\n'); // 書けたが、記録は古いまま
+  const r = apply(project, 'unity', root, withT());
+  assert.equal(transActions(r)['common/a.md'], 'noop');
+  assert.equal(readJson(project, TRANS_MANIFEST).files['common/a.md'], hashContent('新しい訳\n'));
+});
+
+const link = (target, path) => {
+  mkdirSync(dirname(path), { recursive: true });
+  symlinkSync(target, path, 'junction');
+};
+
+test('docs/ludas-rules-ja がプロジェクトの外を指すリンクのとき、止めて知らせ、外には何も書かず、rules も書かない', () => {
+  const root = makePluginRoot();
+  const project = makeProject();
+  const outside = makeProject({ files: { 'keep.txt': '外のファイル\n' } });
+  link(outside, join(project, 'docs', 'ludas-rules-ja'));
+  const r = apply(project, 'unity', root, withT());
+  assert.equal(r.code, 1);
+  assert.match(r.json.error, /外/);
+  assert.deepEqual(listFiles(outside), ['keep.txt']);
+  assert.equal(exists(project, RULES), false);
+});
+
+test('docs/ がプロジェクトの外を指すリンクのときも、止める。取り除きでも、外のファイルを消さない', () => {
+  const root = makePluginRoot();
+  const project = makeProject();
+  const outside = makeProject({ files: { 'ludas-rules-ja/common/a.md': DEFAULT_TRANSLATIONS['common/a.md'] } });
+  link(outside, join(project, 'docs'));
+  write(outside, 'ludas-rules-ja/.manifest.json', JSON.stringify({ schemaVersion: 1, harnessVersion: '0', route: 'unity', files: { 'common/a.md': hashContent(DEFAULT_TRANSLATIONS['common/a.md']) } }));
+  const r = apply(project, 'unity', root, ['--approve-removal']);
+  assert.equal(r.code, 1);
+  assert.ok(listFiles(outside).includes('ludas-rules-ja/common/a.md'));
+});
+
+test('.claude/rules/ludas がプロジェクトの外を指すリンクのときも、止める（rules）', () => {
+  const root = makePluginRoot();
+  const project = makeProject();
+  const outside = makeProject();
+  link(outside, join(project, '.claude', 'rules', 'ludas'));
+  const r = apply(project, 'unity', root);
+  assert.equal(r.code, 1);
+  assert.equal(listFiles(outside).length, 0);
 });

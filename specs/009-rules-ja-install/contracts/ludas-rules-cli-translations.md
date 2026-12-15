@@ -37,7 +37,9 @@
 | `--translations` なし、訳の記録あり | 変更していない訳を `remove` として計画する（承認が要る）。変更した訳は `keep-modified` |
 | 承認なしで `remove` がある | 何も書かず、終了コード 2 |
 | 導入先に利用者のファイルがある | 記録がなければ `keep-modified`（上書きしない） |
-| 途中の失敗 | 終了コード 1。`completed` に、書けた分（rules と訳）を返す |
+| 置き場所（`.claude/rules/ludas/`、`docs/ludas-rules-ja/`）が、リンクをたどってプロジェクトの外に出る | 何も書かず、終了コード 1 |
+| 書いた直後に止まり、記録が遅れた（内容がプラグインの訳と同じ） | 変更済みにせず、`noop` として記録に載せる |
+| 途中の失敗 | 終了コード 1。`completed` に、書けた分（rules と訳）を返す。訳の分には `translation: true` が付く |
 
 訳が 0 件になる取り除きのあとは、導入記録と、空になった `docs/ludas-rules-ja/` を取り除く。
 
@@ -52,5 +54,5 @@
 ## 不変条件
 
 - `.claude/rules/` の下に、訳は書かない。
-- rules の導入記録（`.claude/rules/ludas/.manifest.json`）の形と内容は、この機能で変わらない。
+- rules の導入記録（`.claude/rules/ludas/.manifest.json`）の形と、ファイルごとの指紋は、この機能で変わらない（`harnessVersion` は、プラグインの版が上がった再実行で、今までどおり更新される）。
 - 訳の内容は、プラグインの訳と同じ（書き換えない）。
