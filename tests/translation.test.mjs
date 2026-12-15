@@ -10,7 +10,7 @@ after(cleanup);
 const { hashContent } = await import(pathToFileURL(CLI).href);
 
 const RULES_DIR = join(PLUGIN_DIR, 'rules');
-const JA_DIR = join(ROOT, 'docs', 'rules-ja');
+const JA_DIR = join(PLUGIN_DIR, 'rules-ja');
 
 // 導入先に入る rules（SOURCE.md と、バンドルルートの index.md を除く、rules/<セット>/ の .md）すべてに、日本語訳がある（FR-015、機能 003 の FR-014）
 const english = listFiles(RULES_DIR).filter((f) => f.endsWith('.md') && f !== 'SOURCE.md' && f !== 'index.md');
@@ -22,7 +22,7 @@ test('rules は、15ファイルである（公式規約の要約7 ＋ coding-st
 for (const f of english) {
   test(`${f}: 日本語訳があり、1行目のハッシュが現在の英語版と一致する（FR-015・FR-017）`, () => {
     const p = join(JA_DIR, f);
-    assert.ok(existsSync(p), `訳がない: docs/rules-ja/${f}`);
+    assert.ok(existsSync(p), `訳がない: plugins/ludas-harness/rules-ja/${f}`);
     const lines = readFileSync(p, 'utf8').replace(/\r\n/g, '\n').split('\n');
     const expected = `<!-- source: rules/${f} · source-sha256: ${hashContent(readFileSync(join(RULES_DIR, f)))} -->`;
     assert.equal(lines[0], expected, `1行目が古い、または形が違う。期待する1行目: ${expected}`);
@@ -62,8 +62,25 @@ import { ROOT as TROOT, PLUGIN_DIR as TPLUGIN } from './helpers.mjs';
 for (const set of ['common', 'cpp', 'csharp', 'rust', 'unreal']) {
   test(`${set}/coding-style.md: 訳は、英語と、見出し・箇条書き・コードブロックの数が同じである`, () => {
     const en = rf(pj(TPLUGIN, 'rules', set, 'coding-style.md'), 'utf8');
-    const ja = rf(pj(TROOT, 'docs', 'rules-ja', set, 'coding-style.md'), 'utf8');
+    const ja = rf(pj(TPLUGIN, 'rules-ja', set, 'coding-style.md'), 'utf8');
     const count = (t, re) => (t.match(re) || []).length;
     for (const re of [/^## /gm, /^- /gm, /^```/gm]) assert.equal(count(ja, re), count(en, re), String(re));
   });
 }
+
+// 機能 009: 訳はプラグインの中にあり、英語の rules と 1 対 1（SC-006）。訳は、rules の導入には混ざらない。
+test('plugins/ludas-harness/rules-ja/ の訳は、英語の rules と 1 対 1（15 ファイル）である', () => {
+  const ja = listFiles(JA_DIR).filter((f) => f.endsWith('.md')).sort();
+  assert.equal(ja.length, 15);
+  assert.deepEqual(ja, english.slice().sort());
+});
+
+test('訳は .claude/rules/ の導入に混ざらない（plan にも apply にも、訳のパスが出ない）', () => {
+  const project = makeProject();
+  const r = runCli(['apply', '--project', project, '--route', 'unity']);
+  assert.equal(r.code, 0);
+  assert.ok(r.json.actions.every((a) => !a.path.includes('rules-ja')));
+  assert.equal('translations' in r.json, false);
+  assert.ok(listFiles(join(project, '.claude')).every((f) => f.startsWith('rules/ludas/')));
+  assert.equal(existsSync(join(project, 'docs')), false);
+});

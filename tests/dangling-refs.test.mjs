@@ -11,7 +11,7 @@ const DELETED_NAME = /\b(git-workflow|patterns|performance|security|testing|hook
 const targets = () => {
   const t = KEPT_FILES.map((k) => join(PLUGIN_DIR, 'rules', k.file));
   t.push(join(PLUGIN_DIR, 'rules', 'index.md'), join(PLUGIN_DIR, 'rules', 'SOURCE.md'));
-  for (const f of listFiles(join(ROOT, 'docs', 'rules-ja'))) t.push(join(ROOT, 'docs', 'rules-ja', f));
+  for (const f of listFiles(join(PLUGIN_DIR, 'rules-ja'))) t.push(join(PLUGIN_DIR, 'rules-ja', f));
   t.push(join(ROOT, 'README.md'), join(PLUGIN_DIR, 'skills', 'setup', 'SKILL.md'));
   return t;
 };

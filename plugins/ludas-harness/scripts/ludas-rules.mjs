@@ -2,12 +2,13 @@
 // ludas-harness: rules の導入・更新と、止める設定の追記を、決まった手順で行う。
 // 入出力は specs/001-game-dev-harness/contracts/ludas-rules-cli.md に従う。
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const MANIFEST_SCHEMA_VERSION = 1;
-const COMMANDS = new Set(['check-anvil', 'plan', 'apply', 'merge-deny']);
+const COMMANDS = new Set(['check-anvil', 'check-translations', 'plan', 'apply', 'merge-deny']);
+const TRANSLATIONS_DIR_NAME = 'docs/ludas-rules-ja';
 
 /** 利用者に伝えるエラー。extra は、JSON の出力にそのまま足す（例: completed）。 */
 class CliError extends Error {
@@ -36,6 +37,21 @@ export function manifestPath(project) {
   return join(rulesDirOf(project), '.manifest.json');
 }
 
+/** 日本語訳の導入先。.claude/rules/ の外に置く（二重に読み込まれないようにする）。 */
+export function translationsDirOf(project) {
+  return join(project, 'docs', 'ludas-rules-ja');
+}
+
+export function translationsManifestPath(project) {
+  return join(translationsDirOf(project), '.manifest.json');
+}
+
+/** 導入の対象。rules と日本語訳は、置き場所と元の場所と記録が違うだけで、同じ規則で扱う。 */
+const TARGETS = {
+  rules: { source: 'rules', dir: rulesDirOf, manifest: manifestPath, label: 'rules/ludas' },
+  translations: { source: 'rules-ja', dir: translationsDirOf, manifest: translationsManifestPath, label: TRANSLATIONS_DIR_NAME },
+};
+
 /**
  * 導入記録のキー（rules/ludas からの相対パス）として安全か。
  * 導入記録は、リポジトリに入る（他人が作れる）ので、信頼できないデータとして扱う。
@@ -47,9 +63,21 @@ export function isSafeRuleKey(key) {
   return key.split('/').every((seg) => seg !== '' && seg !== '.' && seg !== '..');
 }
 
-function assertInside(dir, target) {
+function assertInside(dir, target, label = 'rules/ludas') {
   const rel = relative(dir, target);
-  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) throw new CliError(`rules/ludas の外は変更できません: ${target}`);
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) throw new CliError(`${label} の外は変更できません: ${target}`);
+}
+
+/**
+ * 導入先の置き場所が、リンク（シンボリックリンク、ジャンクション）をたどって、プロジェクトの外に出ないことを確かめる。
+ * リポジトリに他人が置いたリンクで、プロジェクトの外へ書いたり、外のファイルを消したりしないため。
+ * 置き場所がまだないときは、存在する一番近い親の実体で調べる。
+ */
+function assertRealInside(project, dir, label) {
+  let existing = dir;
+  while (!existsSync(existing) && dirname(existing) !== existing) existing = dirname(existing);
+  const rel = relative(realpathSync(project), realpathSync(existing));
+  if (rel.startsWith('..') || isAbsolute(rel)) throw new CliError(`${label} が、プロジェクトの外を指すリンクを通っているので、止めました: ${dir}`);
 }
 
 /** パスの種類。シンボリックリンクとディレクトリは 'other'（ハーネスの rules としては扱わない）。 */
@@ -63,8 +91,7 @@ function kindOf(p) {
 }
 
 /** 導入記録を読む。ない、壊れている、知らない形式の版のときは、記録なし（null）として扱う（FR-017）。 */
-export function readManifest(project) {
-  const p = manifestPath(project);
+function readManifestAt(p) {
   if (!existsSync(p)) return null;
   try {
     const m = JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, ''));
@@ -78,11 +105,19 @@ export function readManifest(project) {
   }
 }
 
-function writeManifest(project, root, route, files) {
+export function readManifest(project) {
+  return readManifestAt(manifestPath(project));
+}
+
+/** 日本語訳の導入記録。rules の導入記録とは別のファイルで、形は同じ。 */
+export function readTranslationsManifest(project) {
+  return readManifestAt(translationsManifestPath(project));
+}
+
+function writeManifestAt(mp, root, route, files) {
   const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1)));
   const manifest = { schemaVersion: MANIFEST_SCHEMA_VERSION, harnessVersion: harnessVersion(root), route, files: sorted };
   const text = `${JSON.stringify(manifest, null, 2)}\n`;
-  const mp = manifestPath(project);
   if (!existsSync(mp) || readFileSync(mp, 'utf8') !== text) {
     mkdirSync(dirname(mp), { recursive: true });
     writeFileSync(mp, text);
@@ -117,53 +152,66 @@ function listMarkdown(dir, base = dir) {
   });
 }
 
-/** ルートに必要な、ハーネス側の rules を { 相対パス: 内容(Buffer) } で返す。 */
-function harnessFilesFor(root, route) {
+/** ルートに必要な、ハーネス側のファイル（rules または訳）を { 相対パス: 内容(Buffer) } で返す。 */
+function harnessFilesFor(root, route, target) {
   const files = new Map();
   for (const set of route.ruleSets) {
-    const dir = join(root, 'rules', set);
+    const dir = join(root, target.source, set);
     for (const rel of listMarkdown(dir).sort()) files.set(`${set}/${rel}`, readFileSync(join(dir, rel)));
   }
   return files;
 }
 
 /**
- * 実行計画を作る。何も書き込まない（data-model の ActionPlan）。
- * 内部の items は、導入記録の更新に使う（出力には含めない）。
+ * 1 つの対象（rules または訳）について、行動の一覧を作る。何も書き込まない。
+ * enabled が false のときは、入れるものがないとして扱う（導入記録にあるものは、取り除く候補になる）。
  */
-export function buildPlan(project, routeId, root = pluginRoot()) {
-  const route = findRoute(root, routeId);
-  const manifest = readManifest(project);
-  const dir = rulesDirOf(project);
-  const harness = harnessFilesFor(root, route);
+function planTarget(project, root, route, target, enabled) {
+  const manifest = readManifestAt(target.manifest(project));
+  const dir = target.dir(project);
+  const harness = enabled ? harnessFilesFor(root, route, target) : new Map();
   const items = [];
 
   for (const [path, content] of harness) {
-    const target = join(dir, path);
+    const file = join(dir, path);
     const recorded = manifest?.files?.[path];
     const newHash = hashContent(content);
-    const kind = kindOf(target);
+    const kind = kindOf(file);
     let action;
     if (kind === 'absent') action = 'add';
-    else if (kind === 'other' || recorded === undefined) action = 'keep-modified'; // 判定できない／ファイルでない: 変更済みとして扱う（FR-017）
-    else if (hashContent(readFileSync(target)) !== recorded) action = 'keep-modified';
-    else action = recorded === newHash ? 'noop' : 'update';
+    else if (kind === 'other') action = 'keep-modified'; // ファイルでない: 変更済みとして扱う（FR-017）
+    else if (hashContent(readFileSync(file)) === newHash) action = 'noop'; // すでに新しい内容。書いた直後に止まって、記録だけが遅れた場合も、ここで記録に載る
+    else if (recorded === undefined) action = 'keep-modified'; // 判定できない: 変更済みとして扱う（FR-017）
+    else if (hashContent(readFileSync(file)) !== recorded) action = 'keep-modified';
+    else action = 'update';
     items.push({ path, action, content, newHash, recorded });
   }
 
   // 前のルートだけにあったファイル（導入記録にあり、新しいルートにないもの）
   for (const [path, recorded] of Object.entries(manifest?.files ?? {})) {
     if (harness.has(path)) continue;
-    const target = join(dir, path);
-    if (kindOf(target) !== 'file') continue; // ない、ディレクトリ、シンボリックリンクは触らない
-    const action = hashContent(readFileSync(target)) === recorded ? 'remove' : 'keep-modified';
+    const file = join(dir, path);
+    if (kindOf(file) !== 'file') continue; // ない、ディレクトリ、シンボリックリンクは触らない
+    const action = hashContent(readFileSync(file)) === recorded ? 'remove' : 'keep-modified';
     items.push({ path, action, outside: true });
   }
 
   items.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return { manifest, dir, items };
+}
+
+/**
+ * 実行計画を作る。何も書き込まない（data-model の ActionPlan）。
+ * 内部の items は、導入記録の更新に使う（出力には含めない）。
+ * 訳（translations）は、希望したとき、または訳の導入記録があるときだけ、計画に含める。
+ */
+export function buildPlan(project, routeId, root = pluginRoot(), { translations = false } = {}) {
+  const route = findRoute(root, routeId);
+  const { manifest, items } = planTarget(project, root, route, TARGETS.rules, true);
   // ルートを選び直したとき、前のルートのエンジンのプラグイン（取り除かず、残っていることを知らせる: FR-003）
   const previous = manifest?.route && manifest.route !== route.id ? loadRoutes(root).find((r) => r.id === manifest.route) : null;
-  return {
+
+  const plan = {
     route: route.id,
     previousRoute: manifest?.route ?? null,
     actions: items.map(({ path, action }) => ({ action, path })),
@@ -173,10 +221,25 @@ export function buildPlan(project, routeId, root = pluginRoot()) {
     requiresApproval: items.some((i) => i.action === 'remove'),
     items,
   };
+
+  // 訳: 希望したとき、または訳の導入記録があるとき（希望しなければ、変更していない訳を取り除く計画になる）
+  if (translations || readTranslationsManifest(project) !== null) {
+    const t = planTarget(project, root, route, TARGETS.translations, translations);
+    plan.translations = {
+      requested: translations,
+      dir: TRANSLATIONS_DIR_NAME,
+      actions: t.items.map(({ path, action }) => ({ action, path })),
+      items: t.items,
+    };
+    plan.requiresApproval = plan.requiresApproval || t.items.some((i) => i.action === 'remove');
+  }
+  return plan;
 }
 
-function publicPlan({ items, ...plan }) {
-  return plan;
+function publicPlan({ items, translations, ...plan }) {
+  if (!translations) return plan;
+  const { items: _items, ...publicTranslations } = translations;
+  return { ...plan, translations: publicTranslations };
 }
 
 function removeEmptyDirs(dir, stopAt) {
@@ -191,45 +254,65 @@ function removeEmptyDirs(dir, stopAt) {
 }
 
 /**
- * 計画を実行する。取り除くものがあるのに承認がなければ、何も書かず 2 を返す（FR-016）。
- * 導入記録は、ファイルを1つ書く（取り除く）たびに更新する。途中で失敗しても、書けた分は記録に残り、
- * 原因を直して再実行すれば、続きから入る。失敗したときは、完了した分を error と一緒に返す。
+ * 1 つの対象の行動を実行する。導入記録は、ファイルを 1 つ書く（取り除く）たびに更新する。
+ * 最後に、新しいルートの記録にそろえる。新しいルートの対象ではないものは、記録から外す。
  */
-export function applyPlan(project, routeId, { approveRemoval = false } = {}, root = pluginRoot()) {
-  const plan = buildPlan(project, routeId, root);
+function applyTarget(project, root, route, target, planned, completed, translation) {
+  const dir = planned.dir;
+  const mp = target.manifest(project);
+  const files = { ...(planned.manifest?.files ?? {}) };
+  const interimRoute = planned.manifest?.route ?? route.id;
+  const record = (item) => completed.push({ action: item.action, path: item.path, ...(translation ? { translation: true } : {}) });
+  for (const item of planned.items) {
+    const file = join(dir, item.path);
+    assertInside(dir, file, target.label);
+    if (item.action === 'add' || item.action === 'update') {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, item.content);
+      files[item.path] = item.newHash;
+    } else if (item.action === 'remove') {
+      unlinkSync(file);
+      removeEmptyDirs(dirname(file), dir);
+      delete files[item.path];
+    } else continue;
+    writeManifestAt(mp, root, interimRoute, files);
+    record(item);
+  }
+
+  const finalFiles = {};
+  for (const item of planned.items) {
+    if (item.outside) continue;
+    if (item.action === 'keep-modified') {
+      if (item.recorded !== undefined) finalFiles[item.path] = item.recorded; // 変更済み: 元のハッシュのまま
+    } else finalFiles[item.path] = item.newHash;
+  }
+  if (translation && Object.keys(finalFiles).length === 0) {
+    // 訳が1件も残らない: 導入記録と、空になった置き場所を取り除く（利用者のファイルが残るときは、置き場所を残す）
+    if (existsSync(mp)) unlinkSync(mp);
+    removeEmptyDirs(dir, join(project, 'docs'));
+  } else writeManifestAt(mp, root, route.id, finalFiles);
+}
+
+/**
+ * 計画を実行する。取り除くものがあるのに承認がなければ、何も書かず 2 を返す（FR-016）。
+ * 途中で失敗しても、書けた分は記録に残り、原因を直して再実行すれば、続きから入る。
+ * 失敗したときは、完了した分（rules と訳）を error と一緒に返す。
+ */
+export function applyPlan(project, routeId, { approveRemoval = false, translations = false } = {}, root = pluginRoot()) {
+  const plan = buildPlan(project, routeId, root, { translations });
   if (plan.requiresApproval && !approveRemoval) return { code: 2, payload: { ...publicPlan(plan), applied: false } };
 
-  const dir = rulesDirOf(project);
-  const previous = readManifest(project);
-  const files = { ...(previous?.files ?? {}) };
-  const interimRoute = previous?.route ?? plan.route;
+  const route = findRoute(root, routeId);
   const completed = [];
   try {
-    for (const item of plan.items) {
-      const target = join(dir, item.path);
-      assertInside(dir, target);
-      if (item.action === 'add' || item.action === 'update') {
-        mkdirSync(dirname(target), { recursive: true });
-        writeFileSync(target, item.content);
-        files[item.path] = item.newHash;
-      } else if (item.action === 'remove') {
-        unlinkSync(target);
-        removeEmptyDirs(dirname(target), dir);
-        delete files[item.path];
-      } else continue;
-      writeManifest(project, root, interimRoute, files);
-      completed.push({ action: item.action, path: item.path });
+    // 何かを書く前に、置き場所がプロジェクトの外へ出ないことを確かめる（rules と訳の両方）
+    assertRealInside(project, rulesDirOf(project), TARGETS.rules.label);
+    if (plan.translations) assertRealInside(project, translationsDirOf(project), TARGETS.translations.label);
+    applyTarget(project, root, route, TARGETS.rules, { dir: rulesDirOf(project), manifest: readManifest(project), items: plan.items }, completed, false);
+    if (plan.translations) {
+      const planned = { dir: translationsDirOf(project), manifest: readTranslationsManifest(project), items: plan.translations.items };
+      applyTarget(project, root, route, TARGETS.translations, planned, completed, true);
     }
-
-    // 最後に、新しいルートの記録にそろえる。新しいルートの対象ではないものは記録から外す
-    const finalFiles = {};
-    for (const item of plan.items) {
-      if (item.outside) continue;
-      if (item.action === 'keep-modified') {
-        if (item.recorded !== undefined) finalFiles[item.path] = item.recorded; // 変更済み: 元のハッシュのまま
-      } else finalFiles[item.path] = item.newHash;
-    }
-    writeManifest(project, root, plan.route, finalFiles);
   } catch (e) {
     const error = e instanceof CliError ? e : new CliError(describeError(e));
     error.extra = { ...error.extra, completed };
@@ -314,6 +397,7 @@ function parseArgs(argv) {
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i];
     if (arg === '--approve-removal') options.approveRemoval = true;
+    else if (arg === '--translations') options.translations = true;
     else if (arg === '--project' || arg === '--route') {
       const value = rest[++i];
       if (value === undefined || value.startsWith('--')) throw new CliError(`${arg} に値がありません`);
@@ -336,9 +420,10 @@ export function main(argv = process.argv.slice(2)) {
     if (!existsSync(options.project) || !statSync(options.project).isDirectory()) {
       throw new CliError(`--project のパスが存在しません: ${options.project}`);
     }
-    if (command === 'plan') return emit(publicPlan(buildPlan(options.project, options.route)));
+    if (command === 'check-translations') return emit({ installed: readTranslationsManifest(options.project) !== null });
+    if (command === 'plan') return emit(publicPlan(buildPlan(options.project, options.route, pluginRoot(), { translations: options.translations === true })));
     if (command === 'apply') {
-      const { code, payload } = applyPlan(options.project, options.route, { approveRemoval: options.approveRemoval });
+      const { code, payload } = applyPlan(options.project, options.route, { approveRemoval: options.approveRemoval, translations: options.translations === true });
       return emit(payload, code);
     }
     if (command === 'merge-deny') return emit(mergeDeny(options.project));

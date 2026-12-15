@@ -10,12 +10,12 @@ import { ECC_PATTERN } from './okf-helpers.mjs';
 const scoped = () => {
   const files = [];
   for (const f of listFiles(PLUGIN_DIR)) files.push(join(PLUGIN_DIR, f));
-  for (const f of listFiles(join(ROOT, 'docs', 'rules-ja'))) files.push(join(ROOT, 'docs', 'rules-ja', f));
+  for (const f of listFiles(join(PLUGIN_DIR, 'rules-ja'))) files.push(join(PLUGIN_DIR, 'rules-ja', f));
   files.push(join(ROOT, 'README.md'));
   return files;
 };
 
-test('plugins/、docs/rules-ja/、README.md に、ECC を名指しする記述がない（FR-004、SC-001）', () => {
+test('plugins/（rules-ja/ を含む）、README.md に、ECC を名指しする記述がない（FR-004、SC-001）', () => {
   const hits = [];
   for (const p of scoped()) {
     if (!existsSync(p)) continue;
@@ -29,6 +29,6 @@ test('plugins/、docs/rules-ja/、README.md に、ECC を名指しする記述�
 test('確認の範囲に、プラグイン、日本語訳、README が含まれている（範囲が空にならない）', () => {
   const files = scoped().map((p) => p.slice(ROOT.length + 1).split('\\').join('/'));
   assert.ok(files.some((f) => f.startsWith('plugins/ludas-harness/rules/')));
-  assert.ok(files.some((f) => f.startsWith('docs/rules-ja/')));
+  assert.ok(files.some((f) => f.startsWith('plugins/ludas-harness/rules-ja/')));
   assert.ok(files.includes('README.md'));
 });

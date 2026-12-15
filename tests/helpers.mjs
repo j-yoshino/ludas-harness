@@ -65,17 +65,23 @@ export const DEFAULT_RULES = {
   'unreal/r.md': '# unreal r\n',
 };
 
+/** 偽のプラグインの日本語訳。DEFAULT_RULES と 1 対 1 で、内容は訳であることが分かる別の文にする。 */
+export const DEFAULT_TRANSLATIONS = Object.fromEntries(
+  Object.keys(DEFAULT_RULES).map((k) => [k, `<!-- 訳: ${k} -->\n# 訳 ${k}\n`]),
+);
+
 /**
  * 小さな偽のプラグイン置き場を作る（本物の ECC の rules に依存しないテスト用）。
  * routes.json と deny.json は本物をコピーする。rules は渡された内容を使う。
  */
-export function makePluginRoot({ rules = DEFAULT_RULES, version = '0.1.0' } = {}) {
+export function makePluginRoot({ rules = DEFAULT_RULES, version = '0.1.0', translations = DEFAULT_TRANSLATIONS } = {}) {
   const dir = tmp('ludas-plugin-');
   mkdirSync(join(dir, 'config'), { recursive: true });
   copyFileSync(join(PLUGIN_DIR, 'config', 'routes.json'), join(dir, 'config', 'routes.json'));
   copyFileSync(join(PLUGIN_DIR, 'config', 'deny.json'), join(dir, 'config', 'deny.json'));
   write(dir, '.claude-plugin/plugin.json', JSON.stringify({ name: 'ludas-harness', version }, null, 2));
   setRules(dir, rules);
+  setTranslations(dir, translations);
   return dir;
 }
 
@@ -83,6 +89,12 @@ export function makePluginRoot({ rules = DEFAULT_RULES, version = '0.1.0' } = {}
 export function setRules(pluginRoot, rules) {
   rmSync(join(pluginRoot, 'rules'), { recursive: true, force: true });
   for (const [rel, content] of Object.entries(rules)) write(pluginRoot, `rules/${rel}`, content);
+}
+
+/** 偽のプラグイン置き場の日本語訳（rules-ja/）を、渡された内容に置き換える。 */
+export function setTranslations(pluginRoot, translations) {
+  rmSync(join(pluginRoot, 'rules-ja'), { recursive: true, force: true });
+  for (const [rel, content] of Object.entries(translations)) write(pluginRoot, `rules-ja/${rel}`, content);
 }
 
 /** ludas-rules.mjs を子プロセスで実行し、標準出力の JSON を読み取る。 */
@@ -107,6 +119,8 @@ export function cleanup() {
 
 export const RULES = '.claude/rules/ludas';
 export const MANIFEST = `${RULES}/.manifest.json`;
+export const TRANS = 'docs/ludas-rules-ja';
+export const TRANS_MANIFEST = `${TRANS}/.manifest.json`;
 
 export function readJson(dir, rel) {
   return JSON.parse(read(dir, rel));

@@ -40,3 +40,21 @@ test('README と SKILL.md に、ルートが4つであるという古い記述�
     assert.doesNotMatch(doc, /4つのルート|ルートは4つ|次の4つから/, name);
   }
 });
+
+// 機能 009: 日本語訳を入れるかどうかの確認（FR-012、FR-018）
+test('SKILL.md が、日本語訳の確認（--translations、check-translations、毎回聞くこと、前の答えが初期値）を含む', () => {
+  assert.match(skill, /日本語訳も導入しますか/);
+  assert.match(skill, /--translations/);
+  assert.match(skill, /check-translations/);
+  assert.match(skill, /毎回/);
+  assert.match(skill, /初期値/);
+  assert.match(skill, /訳を入れてあれば「はい」/);
+  assert.match(skill, /docs\/ludas-rules-ja/);
+  assert.match(skill, /英語の rules が正/);
+});
+
+test('SKILL.md の「日本語訳」の確認は、rules の計画（手順 3 の plan）より前にある。手順の番号が連続している', () => {
+  const nums = [...skill.matchAll(/^## (\d+)\. /gm)].map((m) => Number(m[1]));
+  assert.deepEqual(nums, nums.map((_, i) => i + 1));
+  assert.ok(skill.indexOf('日本語訳も導入しますか') < skill.indexOf('"${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" plan '));
+});
