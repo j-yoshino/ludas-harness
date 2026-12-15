@@ -54,7 +54,7 @@ test('W5、W9: コードの例は、指定子とメンバーの組が正しい�
 });
 
 test('訳: ウィジェットの節の訳が、英語と同じ構造で、主要な語をそのまま持つ（箇条書き 6、コードブロック 1）', () => {
-  const ja = readFileSync(join(PLUGIN_DIR, '..', '..', 'docs', 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
+  const ja = readFileSync(join(PLUGIN_DIR, 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
   const sec = (t, h) => (t.match(new RegExp('^## ' + h + '\\n([\\s\\S]*?)(?=^## |$(?![\\s\\S]))', 'm')) || [])[1];
   const enS = sectionOf(read(FILE), 'Widgets');
   const jaS = sec(ja, 'ウィジェット');

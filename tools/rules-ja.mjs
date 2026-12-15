@@ -20,7 +20,7 @@ function listMarkdown(dir, base = dir) {
 }
 
 function paths(root) {
-  return { rulesDir: join(root, 'plugins', 'ludas-harness', 'rules'), jaDir: join(root, 'docs', 'rules-ja') };
+  return { rulesDir: join(root, 'plugins', 'ludas-harness', 'rules'), jaDir: join(root, 'plugins', 'ludas-harness', 'rules-ja') };
 }
 
 function expectedHeader(rulesDir, rel) {
@@ -37,16 +37,16 @@ export function check(root) {
   for (const f of english) {
     const p = join(jaDir, f);
     if (!existsSync(p)) {
-      problems.push(`訳がない: docs/rules-ja/${f}`);
+      problems.push(`訳がない: plugins/ludas-harness/rules-ja/${f}`);
       continue;
     }
     const lines = readFileSync(p, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n'); // stamp は BOM を保つので、check も受け入れる
     const expected = expectedHeader(rulesDir, f);
-    if (lines[0] !== expected) problems.push(`訳が古い、または1行目の形が違う: docs/rules-ja/${f}\n    期待する1行目: ${expected}`);
-    else if (!(lines[1] ?? '').includes(NOTE)) problems.push(`2行目に注記がない: docs/rules-ja/${f}`);
+    if (lines[0] !== expected) problems.push(`訳が古い、または1行目の形が違う: plugins/ludas-harness/rules-ja/${f}\n    期待する1行目: ${expected}`);
+    else if (!(lines[1] ?? '').includes(NOTE)) problems.push(`2行目に注記がない: plugins/ludas-harness/rules-ja/${f}`);
   }
   for (const f of listMarkdown(jaDir)) {
-    if (!english.includes(f)) problems.push(`対応する英語版がない訳: docs/rules-ja/${f}`);
+    if (!english.includes(f)) problems.push(`対応する英語版がない訳: plugins/ludas-harness/rules-ja/${f}`);
   }
   return { problems, count: english.length };
 }
@@ -62,7 +62,7 @@ export function stamp(root, target) {
   const { rulesDir, jaDir } = paths(root);
   if (!existsSync(join(rulesDir, rel))) throw new Error(`英語版がない: rules/${rel}`);
   const p = join(jaDir, rel);
-  if (!existsSync(p)) throw new Error(`訳がない: docs/rules-ja/${rel}`);
+  if (!existsSync(p)) throw new Error(`訳がない: plugins/ludas-harness/rules-ja/${rel}`);
   const raw = readFileSync(p, 'utf8');
   const bom = raw.startsWith('\uFEFF') ? '\uFEFF' : ''; // 先頭の BOM は保つ
   const body = raw.slice(bom.length);
@@ -99,7 +99,7 @@ function main(argv) {
   if (command === 'stamp' && target) {
     try {
       stamp(root, target);
-      console.log(`更新しました: docs/rules-ja/${target}`);
+      console.log(`更新しました: plugins/ludas-harness/rules-ja/${target}`);
       return 0;
     } catch (e) {
       console.error(e.message);

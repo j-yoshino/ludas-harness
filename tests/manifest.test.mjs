@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.8.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016）', () => {
-  assert.equal(plugin().version, '0.8.0');
+test('プラグインの版は 0.10.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015）', () => {
+  assert.equal(plugin().version, '0.10.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -88,4 +88,44 @@ test('README が、0.8.0 での日本語の表記規則の追加を伝えてい�
   assert.match(readme, /長音/);
   assert.match(readme, /008/);
   assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.9.0 での日本語訳の導入（希望したときだけ、導入先の docs/ludas-rules-ja/ に入る）を伝えている（機能 009 の FR-013）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /0\.9\.0/);
+  assert.match(readme, /009/);
+  assert.match(readme, /docs\/ludas-rules-ja/);
+  assert.match(readme, /希望したときだけ/);
+  assert.match(readme, /英語の rules が正/);
+  assert.match(readme, /\.claude\/rules\/ludas\//);
+  assert.doesNotMatch(readme, /訳は、導入先には入りません/);
+  assert.doesNotMatch(readme, /docs\/rules-ja/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.10.0 での更新の確認（/ludas-harness:check-update、読むだけ）を伝えている（機能 010 の FR-014）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /`0\.10\.0` では、/);
+  assert.match(readme, /\/ludas-harness:check-update/);
+  assert.match(readme, /010/);
+  assert.match(readme, /読むだけ/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('CHANGELOG.md に、現在の版と、README に段落がある版（0.3.0 以降）のすべての項目が、新しい順にある（機能 010 の FR-014）', () => {
+  const changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8').replace(/\r\n/g, '\n');
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+  const entries = [...changelog.matchAll(/^## (\d+\.\d+\.\d+)$/gm)].map((m) => m[1]);
+  const num = (v) => v.split('.').map(Number);
+  const cmp = (a, b) => { for (let i = 0; i < 3; i++) if (num(a)[i] !== num(b)[i]) return num(a)[i] - num(b)[i]; return 0; };
+  assert.ok(entries.includes(plugin().version), '現在の版の項目がない');
+  for (const m of readme.matchAll(/^`(\d+\.\d+\.\d+)` では、/gm)) assert.ok(entries.includes(m[1]), `${m[1]} の項目がない`);
+  assert.deepEqual(entries, [...entries].sort((a, b) => cmp(b, a)), '新しい順に並んでいない');
+  assert.equal(new Set(entries).size, entries.length, '同じ版の項目が重複している');
+  assert.doesNotMatch(changelog, /\bECC\b/);
+});
+
+test('README が、CHANGELOG.md の説明（版ごとの要約。更新の確認が使う）を持つ（機能 010）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /CHANGELOG\.md/);
 });

@@ -19,7 +19,7 @@ test('検査の関数は、接頭辞を含む文字列を検知し、含まな�
 
 for (const file of ['common', 'cpp', 'csharp', 'go', 'rust', 'unreal'].map((s) => `${s}/coding-style.md`).concat('unity/folder-layout.md')) {
   test(`${file} と訳に、名前の接頭辞を使った例が無い`, () => {
-    for (const p of [join(PLUGIN_DIR, 'rules', file), join(ROOT, 'docs', 'rules-ja', file)]) {
+    for (const p of [join(PLUGIN_DIR, 'rules', file), join(PLUGIN_DIR, 'rules-ja', file)]) {
       assert.deepEqual(findPrefixes(readFileSync(p, 'utf8')), [], p);
     }
   });

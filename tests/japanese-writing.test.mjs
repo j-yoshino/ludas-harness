@@ -69,7 +69,7 @@ for (const file of ['unreal/coding-style.md', 'csharp/coding-style.md']) {
 }
 
 test('訳: common/japanese-writing.md の訳が、英語と同じ構造（見出し 5、箇条書き 7）で、例の語をそのまま持つ', () => {
-  const ja = readFileSync(join(PLUGIN_DIR, '..', '..', 'docs', 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
+  const ja = readFileSync(join(PLUGIN_DIR, 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
   const en = text();
   const count = (t, re) => (t.match(re) || []).length;
   assert.equal(count(ja, /^## /gm), count(en, /^## /gm));
@@ -86,21 +86,21 @@ test('逆の形を禁じる: 長音符を付けない、半角スペースを入
 });
 
 test('訳: 長音符と半角スペースの規則の主要な語を、そのまま持つ（訳だけを逆に直すと失敗する。レビュー指摘 7）', () => {
-  const ja = readFileSync(join(PLUGIN_DIR, '..', '..', 'docs', 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
+  const ja = readFileSync(join(PLUGIN_DIR, 'rules-ja', FILE), 'utf8').replace(/\r\n/g, '\n');
   assert.match(ja, /長音符を付けて書く/);
   assert.match(ja, /日本語の文字（かなと漢字）と、半角の英数字の間に、半角スペースを入れる/);
   assert.doesNotMatch(ja, /長音符を付けない/);
 });
 
-// レビュー指摘 6: 既存の訳（docs/rules-ja）にも、同じ規則を適用する。語尾が -er、-or、-ar の語は、長音符を付けて書く。
+// レビュー指摘 6: 既存の訳（plugins/ludas-harness/rules-ja）にも、同じ規則を適用する。語尾が -er、-or、-ar の語は、長音符を付けて書く。
 const NO_LONG_MARK = ['アクセサ', 'イテレータ', 'コンストラクタ', 'デストラクタ', 'コンテナ', 'コンパイラ', 'ポインタ', 'パラメータ', 'フォルダ', 'レシーバ', 'ユーザ', 'サーバ', 'ヘッダ', 'ハンドラ', 'ビルダ', 'ワーカ', 'ブラウザ', 'マネージャ', 'カウンタ', 'フィルタ', 'ローダ', 'エディタ'];
 function jaFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? jaFiles(join(dir, e.name)) : e.name.endsWith('.md') ? [join(dir, e.name)] : []));
 }
 
-test('訳（docs/rules-ja）と README に、長音符のない -er、-or、-ar の語が残っていない（レビュー指摘 6）', () => {
+test('訳（plugins/ludas-harness/rules-ja）と README に、長音符のない -er、-or、-ar の語が残っていない（レビュー指摘 6）', () => {
   const repo = join(PLUGIN_DIR, '..', '..');
-  const root = join(repo, 'docs', 'rules-ja');
+  const root = join(PLUGIN_DIR, 'rules-ja');
   const re = new RegExp(`(${NO_LONG_MARK.join('|')})(?![ァ-ヶー])`, 'g');
   const bad = [];
   for (const file of [...jaFiles(root), join(repo, 'README.md')]) {
