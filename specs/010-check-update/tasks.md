@@ -88,3 +88,8 @@
 - [x] T020 `tests/manifest.test.mjs` に、`CHANGELOG.md` のテストを足す（Red）: リポジトリ直下にある、現在のプラグインの版の `## x.y.z` の項目がある、README に段落がある版（0.3.0 以降）のすべてに項目がある、版が新しい順に並んでいる、README に `CHANGELOG.md` の説明がある。失敗を確かめる
 - [x] T021 `ludas-rules.mjs` の要約の取得を、`CHANGELOG.md` から取る形に直す。T019 を通す
 - [x] T022 `CHANGELOG.md`（新規）を、README の版ごとの段落から書き起こす（0.3.0 以降、新しい順）。README に、`CHANGELOG.md` の説明と、リリースのたびに足すことを書く。`plugins/ludas-harness/skills/check-update/SKILL.md` の要約の元の記述があれば直す。T020 を通す。`npm test` を確かめる
+
+## Phase 10: レビューの指摘（Important）
+
+- [x] T023 `tests/update-check.test.mjs` と `ludas-rules.mjs` を直す: tree が途中まで（truncated）なら changes は null と理由、記録の指紋が古くても導入先が最新と同じ内容なら一覧に出さない、最新の版にルートがないときの changes は null、CHANGELOG.md を取得できなくても changes は残し summaries を空にして reason で伝える。`skills/check-update/SKILL.md` を、実装（changes が null のときの伝え方、GitHub の取得の上限は outdated で changes が null）に合わせる
+- [x] T024 レビューの Minor を直す: 安全でないパス、CRLF の CHANGELOG.md、配布元の版の文字列を理由に入れないこと、導入先から消えているファイルは add、10 秒の打ち切りは日本語の理由、BOM つきの rules をバイト列のまま比べること（`fetchBytes`）。テストの、結果を確かめないループを直す

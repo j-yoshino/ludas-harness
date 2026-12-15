@@ -410,11 +410,21 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-/** 配布元から本文を読む。10 秒で打ち切る。200 以外は失敗。 */
+/** 配布元から、バイト列のまま読む（BOM を落とさない）。10 秒で打ち切る。200 以外は失敗。 */
+async function fetchBytes(url) {
+  let res;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(UPDATE_TIMEOUT_MS), headers: { 'User-Agent': 'ludas-harness-check-update' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
+    return Buffer.from(await res.arrayBuffer());
+  } catch (e) {
+    if (e?.name === 'TimeoutError' || e?.name === 'AbortError') throw new Error(`${UPDATE_TIMEOUT_MS / 1000} 秒以内に応答がありませんでした`);
+    throw e;
+  }
+}
+
 async function fetchText(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(UPDATE_TIMEOUT_MS), headers: { 'User-Agent': 'ludas-harness-check-update' } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
-  return res.text();
+  return (await fetchBytes(url)).toString('utf8').replace(/^\uFEFF/, '');
 }
 
 const TRANSLATIONS_NOTE = '日本語訳は、setup で希望すれば導入できます';
@@ -443,7 +453,7 @@ async function fetchLatestFiles(rawBase, treePaths, subdir, ruleSets) {
     .map((p) => p.slice(prefix.length))
     .filter((k) => isSafeRuleKey(k) && ruleSets.includes(k.split('/')[0]))
     .sort();
-  const texts = await Promise.all(keys.map((k) => fetchText(`${rawBase}/${prefix}${k.split('/').map(encodeURIComponent).join('/')}`)));
+  const texts = await Promise.all(keys.map((k) => fetchBytes(`${rawBase}/${prefix}${k.split('/').map(encodeURIComponent).join('/')}`)));
   return new Map(keys.map((k, i) => [k, texts[i]]));
 }
 
@@ -460,7 +470,10 @@ function diffAgainstLatest(manifest, dir, latest) {
       if (localHash === newHash) continue; // すでに最新と同じ内容
       changes.push({ path, change: 'add', modified: kind !== 'absent' });
     } else if (recorded !== newHash) {
-      changes.push({ path, change: 'update', modified: kind === 'other' || (kind === 'file' && localHash !== recorded) });
+      if (localHash === newHash) continue; // 導入先が、すでに最新と同じ内容（更新しても何も変わらない）
+      // 導入先にないファイルは、setup では置き直される（add と同じ）
+      if (kind === 'absent') changes.push({ path, change: 'add', modified: false });
+      else changes.push({ path, change: 'update', modified: kind === 'other' || localHash !== recorded });
     }
   }
   for (const [path, recorded] of Object.entries(manifest.files)) {
@@ -491,7 +504,7 @@ export async function checkUpdate(project) {
   let latestVersion;
   try {
     latestVersion = JSON.parse(await fetchText(`${rawBase}/${PLUGIN_PATH}/.claude-plugin/plugin.json`)).version;
-    if (parseVersion(latestVersion) === null) throw new Error(`最新の版が x.y.z の形ではありません: ${latestVersion}`);
+    if (parseVersion(latestVersion) === null) throw new Error('最新の版が x.y.z の形ではありません');
   } catch (e) {
     return { status: 'unavailable', reason: `最新の版を確認できませんでした: ${e.cause?.code ?? e.message}`, installedVersion, latestVersion: null, route };
   }
@@ -502,23 +515,33 @@ export async function checkUpdate(project) {
 
   // 更新があるとき: 変わるファイルと、版ごとの要約を調べる（読むだけ）
   const treeUrl = process.env.LUDAS_UPDATE_TREE_URL || UPDATE_TREE_URL;
+  // 要約は補助の情報なので、取得できなくても、変更の一覧は出す
+  let summaries = [];
+  let summariesReason = null;
+  try {
+    summaries = summariesBetween(await fetchText(`${rawBase}/CHANGELOG.md`), installedVersion, latestVersion);
+  } catch (e) {
+    summariesReason = `版ごとの要約（CHANGELOG.md）を取得できませんでした: ${e.cause?.code ?? e.message}`;
+  }
+  const withReason = (r, reason) => (reason || summariesReason ? { ...r, reason: [reason, summariesReason].filter(Boolean).join('。') } : r);
   try {
     const routesDoc = JSON.parse(await fetchText(`${rawBase}/${PLUGIN_PATH}/config/routes.json`));
-    const summaries = summariesBetween(await fetchText(`${rawBase}/CHANGELOG.md`), installedVersion, latestVersion);
     const translationsManifest = readTranslationsManifest(project);
     const translations = translationsManifest === null ? { installed: false, note: TRANSLATIONS_NOTE } : { installed: true };
     const latestRoute = routesDoc.routes.find((r) => r.id === route);
     if (!latestRoute) {
-      return { ...result, changes: [], summaries, translations, reason: `導入先のルートが、最新の版にありません: ${route}` };
+      return withReason({ ...result, changes: null, summaries, translations }, `導入先のルートが、最新の版にありません: ${route}`);
     }
-    const treePaths = (JSON.parse(await fetchText(treeUrl)).tree ?? []).filter((t) => t.type === 'blob').map((t) => t.path);
+    const treeJson = JSON.parse(await fetchText(treeUrl));
+    if (treeJson.truncated === true) throw new Error('ファイルの一覧が途中までしか取得できませんでした');
+    const treePaths = (treeJson.tree ?? []).filter((t) => t.type === 'blob').map((t) => t.path);
     const changes = diffAgainstLatest(manifest, rulesDirOf(project), await fetchLatestFiles(rawBase, treePaths, 'rules', latestRoute.ruleSets));
     if (translations.installed) {
       translations.changes = diffAgainstLatest(translationsManifest, translationsDirOf(project), await fetchLatestFiles(rawBase, treePaths, 'rules-ja', latestRoute.ruleSets));
     }
-    return { ...result, changes, summaries, translations };
+    return withReason({ ...result, changes, summaries, translations });
   } catch (e) {
-    return { ...result, changes: null, summaries: [], reason: `変更の一覧を取得できませんでした: ${e.cause?.code ?? e.message}` };
+    return withReason({ ...result, changes: null, summaries }, `変更の一覧を取得できませんでした: ${e.cause?.code ?? e.message}`);
   }
 }
 

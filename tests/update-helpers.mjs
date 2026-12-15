@@ -13,8 +13,9 @@ const P = 'plugins/ludas-harness';
  * mode: 'ok'（既定）| 'error'（すべて 500）| 'badjson'（すべて壊れた JSON）| 'treeError'（tree だけ 500）
  * missing: 404 にするパス（raw のパス）の一覧
  */
-export async function startOrigin(files, { mode = 'ok', missing = [] } = {}) {
-  const server = createServer((req, res) => {
+export async function startOrigin(files, { mode = 'ok', missing = [], truncated = false, extraTree = [], delayMs = 0 } = {}) {
+  const server = createServer(async (req, res) => {
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
     const url = new URL(req.url, 'http://x');
     if (mode === 'error') {
       res.statusCode = 500;
@@ -27,8 +28,8 @@ export async function startOrigin(files, { mode = 'ok', missing = [] } = {}) {
         return res.end('error');
       }
       if (mode === 'badjson') return res.end('{ 壊れた');
-      const tree = Object.keys(files).map((path) => ({ path, type: 'blob' }));
-      return res.end(JSON.stringify({ tree }));
+      const tree = [...Object.keys(files), ...extraTree].map((path) => ({ path, type: 'blob' }));
+      return res.end(JSON.stringify({ tree, truncated }));
     }
     const key = decodeURIComponent(url.pathname.slice(1));
     if (missing.includes(key)) {
