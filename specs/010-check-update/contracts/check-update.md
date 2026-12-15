@@ -35,7 +35,7 @@ node ludas-rules.mjs check-update --project <dir>
 
 | 環境変数 | 既定 | 用途 |
 |----------|------|------|
-| `LUDAS_UPDATE_RAW_BASE` | `https://raw.githubusercontent.com/j-yoshino/ludas-harness/main` | `plugins/...` と `README.md` の取得 |
+| `LUDAS_UPDATE_RAW_BASE` | `https://raw.githubusercontent.com/j-yoshino/ludas-harness/main` | `plugins/...` と `CHANGELOG.md` の取得 |
 | `LUDAS_UPDATE_TREE_URL` | GitHub の tree API（`main`、`recursive=1`） | ファイルの一覧 |
 
 ## 規則
@@ -49,7 +49,7 @@ node ludas-rules.mjs check-update --project <dir>
 | 導入先 = 最新 | `current`。`changes` と `summaries` は空 |
 | 導入先 > 最新 | `ahead` |
 | 導入記録のルートが、最新の `routes.json` にない | `outdated` のまま、`changes` を出さず、`reason` で伝える |
-| README に、最新の版の段落がない | その版の `text` は null（要約は、段落がある版だけ返す） |
+| `CHANGELOG.md` に、最新の版の項目がない | その版の `text` は null（要約は、項目がある版だけ返す） |
 | 変更の一覧を取得できない（版は取得できた） | `outdated` のまま、`changes` は null、`reason` で伝える |
 
 ## 不変条件

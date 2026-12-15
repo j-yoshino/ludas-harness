@@ -6,7 +6,7 @@
 
 ## Summary
 
-導入先で呼ぶ、読むだけの更新確認スキル `/ludas-harness:check-update` を足す。判定は、既存のスクリプト `ludas-rules.mjs` に新しいコマンド `check-update` を足して任せる（setup と同じ分け方。対話と案内はスキル、判定はスクリプト）。スクリプトは、配布元の `main` から、`plugin.json`（最新の版）、`config/routes.json`、`README.md`、導入先のルートに入る rules と訳を、HTTP で読み取り、導入記録の指紋と比べる。導入先には何も書かない。結果は JSON 1 つで返し、スキルが利用者に伝え、更新の手順を案内する。プラグインの版は 0.10.0 に上げる。
+導入先で呼ぶ、読むだけの更新確認スキル `/ludas-harness:check-update` を足す。判定は、既存のスクリプト `ludas-rules.mjs` に新しいコマンド `check-update` を足して任せる（setup と同じ分け方。対話と案内はスキル、判定はスクリプト）。スクリプトは、配布元の `main` から、`plugin.json`（最新の版）、`config/routes.json`、`CHANGELOG.md`、導入先のルートに入る rules と訳を、HTTP で読み取り、導入記録の指紋と比べる。導入先には何も書かない。結果は JSON 1 つで返し、スキルが利用者に伝え、更新の手順を案内する。プラグインの版は 0.10.0 に上げる。
 
 ## Technical Context
 
@@ -36,7 +36,7 @@
 | II. 用語は GLOSSARY.md | 適合（実装時に更新） | 「導入先の版」「最新の版」「更新の確認」を、GLOSSARY.md に先に足す（T001） |
 | III. テストファースト | 適合 | tasks.md で、各実装タスクの前に、失敗するテストのタスクを置く |
 | IV. 仕様が起点 | 適合 | clarify で決めた 4 点を spec に反映してから、plan に進んだ |
-| V. シンプルさ | 適合 | 新しい文書を足さない（README の段落を使う）。新しい依存を足さない。スクリプトは、既存の 1 ファイルにコマンドを足す |
+| V. シンプルさ | 適合 | 新しい文書は `CHANGELOG.md` の 1 つだけ（ユーザーの決定。README の段落を、取り出す形に頼らない）。新しい依存を足さない。スクリプトは、既存の 1 ファイルにコマンドを足す |
 
 ## Project Structure
 
@@ -64,7 +64,8 @@ plugins/ludas-harness/
 tests/
 ├── update-check.test.mjs            # 新規: 判定（古い・同じ・新しい・判定不能・取得不能、変更の一覧、影響、要約、読むだけ）
 ├── docs-routes.test.mjs             # check-update の SKILL.md の内容の検査を足す
-└── manifest.test.mjs                # 版 0.10.0、README の 0.10.0 の段落
+└── manifest.test.mjs                # 版 0.10.0、README の 0.10.0 の段落、CHANGELOG.md の項目
+CHANGELOG.md                         # 新規。版ごとの要約（正）
 GLOSSARY.md                          # 用語を足す
 README.md                            # 「更新の確認」の節と 0.10.0 の段落を足す
 ```

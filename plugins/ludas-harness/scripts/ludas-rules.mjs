@@ -419,19 +419,17 @@ async function fetchText(url) {
 
 const TRANSLATIONS_NOTE = '日本語訳は、setup で希望すれば導入できます';
 
-/** README から、「`x.y.z` では、」で始まる行を { 版: 行 } で取り出す。 */
-function readmeSummaries(readme) {
+/** CHANGELOG.md から、`## x.y.z` の見出しごとの項目（次の `## ` の手前まで）を { 版: 本文 } で取り出す。 */
+function changelogEntries(changelog) {
   const out = new Map();
-  for (const line of readme.replace(/\r\n/g, '\n').split('\n')) {
-    const m = /^`(\d+\.\d+\.\d+)` では、/.exec(line);
-    if (m) out.set(m[1], line);
-  }
+  const parts = changelog.replace(/\r\n/g, '\n').split(/^## (\d+\.\d+\.\d+)[ \t]*$/m); // [前置き, 版, 本文, 版, 本文, …]
+  for (let i = 1; i < parts.length; i += 2) out.set(parts[i], parts[i + 1].split(/^## /m)[0].trim());
   return out;
 }
 
-/** 導入先の版より新しく、最新の版以下の版の要約を、新しい順に返す。最新の版に段落がなければ、text は null。 */
-function summariesBetween(readme, installedVersion, latestVersion) {
-  const found = readmeSummaries(readme);
+/** 導入先の版より新しく、最新の版以下の版の要約を、新しい順に返す。最新の版に項目がなければ、text は null。 */
+function summariesBetween(changelog, installedVersion, latestVersion) {
+  const found = changelogEntries(changelog);
   const versions = [...found.keys()].filter((v) => compareVersions(v, installedVersion) > 0 && compareVersions(v, latestVersion) <= 0);
   if (!found.has(latestVersion)) versions.push(latestVersion);
   return versions.sort((a, b) => compareVersions(b, a)).map((version) => ({ version, text: found.get(version) ?? null }));
@@ -506,7 +504,7 @@ export async function checkUpdate(project) {
   const treeUrl = process.env.LUDAS_UPDATE_TREE_URL || UPDATE_TREE_URL;
   try {
     const routesDoc = JSON.parse(await fetchText(`${rawBase}/${PLUGIN_PATH}/config/routes.json`));
-    const summaries = summariesBetween(await fetchText(`${rawBase}/README.md`), installedVersion, latestVersion);
+    const summaries = summariesBetween(await fetchText(`${rawBase}/CHANGELOG.md`), installedVersion, latestVersion);
     const translationsManifest = readTranslationsManifest(project);
     const translations = translationsManifest === null ? { installed: false, note: TRANSLATIONS_NOTE } : { installed: true };
     const latestRoute = routesDoc.routes.find((r) => r.id === route);

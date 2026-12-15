@@ -11,7 +11,7 @@
 - Decision: 配布元の `main` から、HTTP（`fetch`）で読む。
   - 版: `plugins/ludas-harness/.claude-plugin/plugin.json`
   - ルートの定義: `plugins/ludas-harness/config/routes.json`
-  - 要約: `README.md`
+  - 要約: `CHANGELOG.md`
   - rules と訳: `plugins/ludas-harness/rules/<パス>`、`plugins/ludas-harness/rules-ja/<パス>`
   - ファイルの一覧: GitHub の tree API（`git/trees/main?recursive=1`）を 1 回呼び、`plugins/ludas-harness/rules/` と `rules-ja/` の `.md` を拾う。
 - 取得先は、環境変数 `LUDAS_UPDATE_RAW_BASE`（既定: `https://raw.githubusercontent.com/j-yoshino/ludas-harness/main`）と `LUDAS_UPDATE_TREE_URL`（既定: GitHub の tree API の URL）で差し替えられる。`LUDAS_PLUGIN_ROOT` と同じ考え方で、テストが使う。
@@ -37,8 +37,8 @@
 
 ## R5: リリースの要約
 
-- Decision: 最新の `README.md` の中の、`` `x.y.z` では、`` で始まる行（段落）を、版ごとに取る。導入先の版より新しく、最新の版以下の版だけを、新しい順に並べる。段落がない版は、本文を `null` にする。
-- Rationale: clarify で決めた（新しい文書を足さない）。README の版ごとの段落は、リリースごとに書かれ、テストで守られている。
+- Decision: 最新の `CHANGELOG.md` の中の、`## x.y.z` の見出しから、次の `## ` の見出しの手前までを、版ごとの項目（本文）として取る。導入先の版より新しく、最新の版以下の版だけを、新しい順に並べる。最新の版の項目がなければ、本文を `null` にする。
+- Rationale: 当初は README の段落から取る決定だった（新しい文書を足さない）が、ユーザーが `CHANGELOG.md` に変えた。版ごとに 1 項目で取り出せ、README の書き方に頼らない。README の版ごとの段落は、そのまま残す（既存のテストが検査している）。両方に書く手間は、テストで、現在の版の項目があることを確かめて抑える。
 
 ## R6: 日本語訳
 

@@ -36,7 +36,7 @@
 
 **Independent Test**: 導入先の rules の指紋と最新が違うファイルだけが一覧に出る。導入先のルートに入らない rules は出ない。要約は README から取る。
 
-- [x] T007 [US2] `tests/update-check.test.mjs` に、変更の一覧と要約のテストを足す（Red）: 最新で内容が変わった rules が `update`、最新で増えた rules が `add`、最新でなくなった rules（記録にある）が `remove`、同じものは出ない。導入先のルート（例: `unity`）に入らないセット（例: `unreal`）の rules は、変わっていても出ない（SC-004）。導入記録のルートが最新の `routes.json` にないときは、一覧を出さず `reason` で伝える。要約は、README の `` `x.y.z` では、`` で始まる行を、導入先の版より新しく最新の版以下の版だけ、新しい順に返す。段落がない版は `text` が null で、ほかの版は省かない。版だけが古く、rules の内容が同じときは、`changes` が空になる。失敗を確かめる
+- [x] T007 [US2] `tests/update-check.test.mjs` に、変更の一覧と要約のテストを足す（Red）: 最新で内容が変わった rules が `update`、最新で増えた rules が `add`、最新でなくなった rules（記録にある）が `remove`、同じものは出ない。導入先のルート（例: `unity`）に入らないセット（例: `unreal`）の rules は、変わっていても出ない（SC-004）。導入記録のルートが最新の `routes.json` にないときは、一覧を出さず `reason` で伝える。要約は、`CHANGELOG.md` の `## x.y.z` の項目（見出しの次から、次の `## ` の手前まで）を、導入先の版より新しく最新の版以下の版だけ、新しい順に返す。段落がない版は `text` が null で、ほかの版は省かない。版だけが古く、rules の内容が同じときは、`changes` が空になる。失敗を確かめる
 - [x] T008 [US2] `ludas-rules.mjs` に実装する: tree API で、最新の rules と訳のファイルの一覧を取り、`routes.json` で導入先のルートのセットを決め、対象のファイルを取得して、指紋（`hashContent`）を、導入記録の指紋と比べる（research R2、R3）。README から要約を取り出す（R5）。T007 を通す
 
 ## Phase 5: User Story 3 - 自分の変更がどうなるかを知る (Priority: P2)
@@ -81,3 +81,10 @@
 ## Phase 8: Convergence
 
 - [x] T018 `tests/update-check.test.mjs` に、版は取得できたが、変更の一覧を取得できない場合のテストを足す: ファイルの一覧（tree）の取得が失敗する、または、rules の本文の 1 つが 404 のとき、`status` は `outdated` のままで、`changes` は `null`、`reason` に取得できなかったことが書かれ、導入先のファイルは変わらない。サーバーの補助（`tests/update-helpers.mjs`）に、tree だけ失敗させる、特定のファイルだけ 404 にする指定を足す。テストが成功することを確かめる per SC-006 (partial)
+
+## Phase 9: CHANGELOG（要約の元を、README から CHANGELOG.md に変える。ユーザーの指示）
+
+- [x] T019 `tests/update-check.test.mjs` と `tests/update-helpers.mjs` の、要約のテストを、配布元の代わりのサーバーに `CHANGELOG.md`（`## x.y.z` の項目）を置く形に直す（Red）。導入先の版より新しく最新の版以下の項目だけが、新しい順に返ること、最新の版の項目がなければ text が null であること、見出しの手前の説明文や、項目の外の文章が混ざらないこと。失敗を確かめる
+- [x] T020 `tests/manifest.test.mjs` に、`CHANGELOG.md` のテストを足す（Red）: リポジトリ直下にある、現在のプラグインの版の `## x.y.z` の項目がある、README に段落がある版（0.3.0 以降）のすべてに項目がある、版が新しい順に並んでいる、README に `CHANGELOG.md` の説明がある。失敗を確かめる
+- [x] T021 `ludas-rules.mjs` の要約の取得を、`CHANGELOG.md` から取る形に直す。T019 を通す
+- [x] T022 `CHANGELOG.md`（新規）を、README の版ごとの段落から書き起こす（0.3.0 以降、新しい順）。README に、`CHANGELOG.md` の説明と、リリースのたびに足すことを書く。`plugins/ludas-harness/skills/check-update/SKILL.md` の要約の元の記述があれば直す。T020 を通す。`npm test` を確かめる

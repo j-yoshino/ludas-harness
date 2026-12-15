@@ -15,11 +15,11 @@ const P = 'plugins/ludas-harness';
 const ROUTES = readFileSync(join(PLUGIN_DIR, 'config', 'routes.json'), 'utf8');
 
 /** 配布元（main）に置くファイルを作る。 */
-export function originFiles({ version, rules = DEFAULT_RULES, translations = DEFAULT_TRANSLATIONS, readme = '# README\n' }) {
+export function originFiles({ version, rules = DEFAULT_RULES, translations = DEFAULT_TRANSLATIONS, changelog = '# CHANGELOG\n' }) {
   const files = {
     [`${P}/.claude-plugin/plugin.json`]: pluginJson(version),
     [`${P}/config/routes.json`]: ROUTES,
-    'README.md': readme,
+    'CHANGELOG.md': changelog,
   };
   for (const [k, v] of Object.entries(rules)) files[`${P}/rules/${k}`] = v;
   for (const [k, v] of Object.entries(translations)) files[`${P}/rules-ja/${k}`] = v;
@@ -158,7 +158,7 @@ test('--project がないときは、今までと同じエラー（終了コー�
 
 // ---- US2: 何が変わったか ----
 
-const README = (paras) => `# README\n\n${paras.map(([v, t]) => `\`${v}\` では、${t}`).join('\n\n')}\n`;
+const CHANGELOG = (entries) => `# CHANGELOG\n\nリリースの要約。\n\n${entries.map(([v, t]) => `## ${v}\n\n${t}\n`).join('\n')}`;
 const changesOf = (r) => Object.fromEntries((r.json.changes ?? []).map((c) => [c.path, c]));
 
 test('変更の一覧: 最新で変わったものは update、増えたものは add、なくなったものは remove。同じものは出ない', async () => {
@@ -213,10 +213,10 @@ test('導入記録のルートが、最新の routes.json にない: outdated �
   }
 });
 
-test('要約: README の「`x.y.z` では、」の段落を、導入先の版より新しく最新の版以下のものだけ、新しい順に返す。最新の版に段落がなければ text は null', async () => {
+test('要約: CHANGELOG.md の「## x.y.z」の項目を、導入先の版より新しく最新の版以下のものだけ、新しい順に返す。最新の版に項目がなければ text は null', async () => {
   const project = installed('0.6.0');
-  const readme = README([['0.6.0', '古い。'], ['0.9.0', '訳を足した。'], ['0.8.0', '表記規則を足した。']]);
-  const origin = await startOrigin(originFiles({ version: '0.10.0', readme }));
+  const changelog = CHANGELOG([['0.6.0', '古い。'], ['0.9.0', '訳を足した。'], ['0.8.0', '表記規則を足した。']]);
+  const origin = await startOrigin(originFiles({ version: '0.10.0', changelog }));
   try {
     const r = await check(project, origin);
     assert.deepEqual(r.json.summaries.map((x) => x.version), ['0.10.0', '0.9.0', '0.8.0']);
@@ -227,13 +227,14 @@ test('要約: README の「`x.y.z` では、」の段落を、導入先の版よ
   }
 });
 
-test('要約: 最新の版に段落があれば、その本文を返す', async () => {
+test('要約: 最新の版に項目があれば、その本文だけを返す（見出しや、ほかの版の本文は混ざらない）', async () => {
   const project = installed('0.9.0');
-  const origin = await startOrigin(originFiles({ version: '0.10.0', readme: README([['0.10.0', '更新の確認を足した。']]) }));
+  const origin = await startOrigin(originFiles({ version: '0.10.0', changelog: CHANGELOG([['0.10.0', '更新の確認を足した。']]) }));
   try {
     const r = await check(project, origin);
     assert.equal(r.json.summaries.length, 1);
     assert.match(r.json.summaries[0].text, /更新の確認を足した/);
+    assert.doesNotMatch(r.json.summaries[0].text, /^##|CHANGELOG|リリースの要約/);
   } finally {
     await origin.close();
   }
