@@ -9,8 +9,8 @@
 | ID | 内容 | 満たす要件 |
 |----|------|------------|
 | NS1 | 規則: 1 つの `.cpp` だけが使う関数、定数、型に、無名名前空間とファイルスコープの `static` を使わず、ファイル名から付けた名前の名前空間に入れる。クラスのメンバーの `static` は、対象外 | FR-001、FR-002 |
-| NS2 | 名前: ファイル名から付ける。例 `VisualLobbyScene.cpp` → `VisualLobbySceneInfo`。末尾の `Info` は固定せず、プロジェクトが決める。同じ名前のクラスがあるときは、同じ名前を避ける | FR-002、FR-008 |
-| NS3 | 理由: ビルドを壊さないための規則。ユニティビルド、再定義のエラー、あとから突然出る、ファイル名は一意 | FR-003、FR-005 |
+| NS2 | 名前: ファイル名から付ける。ビルドの `.cpp` の中で一意にし、同名のファイルがあるときは、フォルダー名かモジュール名を足す。例 `VisualLobbyScene.cpp` → `VisualLobbySceneInfo`。末尾の `Info` は固定せず、プロジェクトが決める。同じ名前のクラスがあるときは、同じ名前を避ける | FR-002、FR-008 |
+| NS3 | 理由: ビルドを壊さないための規則。ユニティビルド、再定義のエラー、あとから突然出る、名前はビルドの `.cpp` の中で一意にすること（同名のファイルはフォルダー名かモジュール名を足す）、外部リンケージ | FR-003、FR-005 |
 | NS4 | コード例: 悪い例（無名名前空間に `constexpr int MAX_RETRY_COUNT = 3;`）と、良い例（`namespace VisualLobbySceneInfo` に同じ定数）。1 つのコードブロック | FR-004 |
 | NS5 | SF.22 との食い違い: SF.22 は、内部の要素を無名名前空間に置くことを求める。ユニティビルドには触れていない。この規則が、食い違うところでは優先する | FR-006 |
 | NS6 | Epic の規約との関係: 内部の実装を、入れ子の `Private` 名前空間に置く。この規則は、ファイル名から付けた名前を使うので、同じモジュールでも、ファイルごとに名前が分かれる | FR-007 |
@@ -52,7 +52,7 @@ Project-specific C++ rules: file encoding, comments, parameters, overriding, lit
 | 節が、「Includes」の直後で、「Class Layout」の前にある（位置は、直前の節だけを見張る） | NS1 |
 | 無名名前空間、ファイルスコープの `static`、`.cpp`、クラスのメンバーの `static` は対象外 | NS1 |
 | 名前: ファイル名、`VisualLobbySceneInfo`、`Info` はプロジェクトが決める、同じ名前のクラスを避ける | NS2 |
-| 理由: unity build、redefinition、later、file name is unique、ビルドを壊さないための規則 | NS3 |
+| 理由: unity build、redefinition、later、unique among the `.cpp` files、external linkage、ビルドを壊さないための規則 | NS3 |
 | コードブロックが 1 つ（`cpp`）で、悪い例と良い例を含む。`rules/` のほかのコードブロックに、無名名前空間がない | NS4 |
 | SF.22、`unity builds` に触れていないこと、`takes precedence` | NS5 |
 | `Private`、ファイル名から付けた名前 | NS6 |

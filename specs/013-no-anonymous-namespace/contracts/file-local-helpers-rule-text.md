@@ -8,8 +8,8 @@
 ## File-Local Helpers
 
 - Do not use an unnamed namespace (`namespace { ... }`) or a file-scope `static` for a function, constant or type that only one `.cpp` file uses. Put it in a namespace named after the file, such as `VisualLobbySceneInfo` for `VisualLobbyScene.cpp`. A `static` class member is not covered.
-- Make the name from the file name. The ending (`Info` in the example) is up to the project. If a class has the same name as the file, do not give the namespace that same name.
-- This is a rule to keep the build from breaking, not a matter of taste. A unity build puts several `.cpp` files into one translation unit. If two files each put a helper with the same name in an unnamed namespace (or as `static`), the helpers end up in the same scope and the build fails with a redefinition error. Each author sees no problem in their own file, and the error appears later, in a file that neither of them touched, when the set of files in the unity build changes. A file name is unique, so a name made from it does not collide.
+- Make the name from the file name. The ending (`Info` in the example) is up to the project. If a class has the same name as the file, do not give the namespace that same name. The name must be unique among the `.cpp` files of the build: if files in different folders share a base name, add the folder or module name.
+- This is a rule to keep the build from breaking, not a matter of taste. A unity build puts several `.cpp` files into one translation unit. If two files each put a helper with the same name in an unnamed namespace (or as `static`), the helpers end up in the same scope and the build fails with a redefinition error. Each author sees no problem in their own file, and the error appears later, in a file that neither of them touched, when the set of files in the unity build changes. A name made from the file name does not collide as long as it is unique among the `.cpp` files of the build. Keep it unique for another reason too: a function in a named namespace has external linkage, unlike one in an unnamed namespace or a `static` function, so a repeated name can also fail at link time.
 
 ```cpp
 // Unnamed namespace: if another .cpp has MAX_RETRY_COUNT too, the unity build fails.
@@ -37,8 +37,8 @@ namespace VisualLobbySceneInfo
 ## ファイルの中だけの補助
 
 - 1 つの `.cpp` ファイルだけが使う関数、定数、型には、無名名前空間（`namespace { ... }`）と、ファイルスコープの `static` を使わない。ファイル名から付けた名前の名前空間に入れる。たとえば `VisualLobbyScene.cpp` なら、`VisualLobbySceneInfo` にする。クラスのメンバーの `static` は、対象ではない。
-- 名前は、ファイル名から付ける。末尾の `Info` は例で、プロジェクトが決める。ファイル名と同じ名前のクラスがあるときは、名前空間に、同じ名前を付けない。
-- これは、見た目の好みではなく、ビルドを壊さないための規則である。ユニティビルドは、複数の `.cpp` を 1 つの翻訳単位にまとめる。別のファイルが、それぞれの無名名前空間（または `static`）に、同じ名前の補助を置くと、同じ範囲に入って、再定義のコンパイルエラーになる。どちらの作者も、自分のファイルだけでは問題がなく、ユニティビルドにまとめるファイルの組み合わせが変わったときに、どちらも触っていないファイルで、あとから突然エラーが出る。ファイル名は一意なので、ファイル名から付けた名前は衝突しない。
+- 名前は、ファイル名から付ける。末尾の `Info` は例で、プロジェクトが決める。ファイル名と同じ名前のクラスがあるときは、名前空間に、同じ名前を付けない。名前は、ビルドに含まれる `.cpp` の中で一意にする。別のフォルダーに同じ名前のファイルがあるときは、フォルダー名かモジュール名を足す。
+- これは、見た目の好みではなく、ビルドを壊さないための規則である。ユニティビルドは、複数の `.cpp` を 1 つの翻訳単位にまとめる。別のファイルが、それぞれの無名名前空間（または `static`）に、同じ名前の補助を置くと、同じ範囲に入って、再定義のコンパイルエラーになる。どちらの作者も、自分のファイルだけでは問題がなく、ユニティビルドにまとめるファイルの組み合わせが変わったときに、どちらも触っていないファイルで、あとから突然エラーが出る。ファイル名から付けた名前は、ビルドに含まれる `.cpp` の中で一意であれば、衝突しない。一意にする理由は、もう 1 つある。名前付きの名前空間の関数は、無名名前空間や `static` の関数と違って、外部リンケージを持つので、同じ名前が重なると、リンクのエラーにもなる。
 
 ```cpp
 // Unnamed namespace: if another .cpp has MAX_RETRY_COUNT too, the unity build fails.

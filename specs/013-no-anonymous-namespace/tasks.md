@@ -32,9 +32,9 @@
 
 **Goal**: ビルドを壊さないための規則であることと、その理由が、同じ節に書かれている。
 
-**Independent Test**: 節に、ユニティビルド、再定義、あとから突然出る、ファイル名は一意、の理由がある。
+**Independent Test**: 節に、ユニティビルド、再定義、あとから突然出る、名前の一意性、外部リンケージ、の理由がある。
 
-- [ ] T005 [US2] `tests/no-anonymous-namespace.test.mjs` に、US2 のテストを足す（Red）: (a) 節に、`not a matter of taste`、`unity build`、`translation unit`、`redefinition error`（NS3）。(b) 節に、`neither of them touched`、`when the set of files`（あとから突然出る。NS3）。(c) 節に、`A file name is unique`（NS3）。(d) 箇条書きの順: 規則、名前、理由、（コードブロック）、SF.22、Epic（契約の順。US3 のあとで、5 つになる）。ここでは、理由が、名前の次、コードブロックの前にあること。失敗することを確かめる。
+- [ ] T005 [US2] `tests/no-anonymous-namespace.test.mjs` に、US2 のテストを足す（Red）: (a) 節に、`not a matter of taste`、`unity build`、`translation unit`、`redefinition error`（NS3）。(b) 節に、`neither of them touched`、`when the set of files`（あとから突然出る。NS3）。(c) 節に、`unique among the \`.cpp\` files of the build`、`external linkage`（NS3）。名前の箇条書きに、`add the folder or module name`（NS2）。(d) 箇条書きの順: 規則、名前、理由、（コードブロック）、SF.22、Epic（契約の順。US3 のあとで、5 つになる）。ここでは、理由が、名前の次、コードブロックの前にあること。失敗することを確かめる。
 - [ ] T006 [US2] `rules/cpp/coding-style.md` の「File-Local Helpers」に、contracts の理由の箇条書きを、名前の次、コードブロックの前に足す。T005 を通す。`npm test` が壊れていないことを確かめる。
 
 ## Phase 5: User Story 3 - 公式規約との関係が分かる (Priority: P2)
@@ -50,7 +50,7 @@
 
 **Goal**: 日本語訳が、英語と同じ内容で、構造もそろっている。
 
-**Independent Test**: `node tools/rules-ja.mjs check` が「すべて最新です（15ファイル）」を示す。訳の節の見出し、箇条書き、コードブロックの数が、英語と同じ。
+**Independent Test**: `node tools/rules-ja.mjs check` が「すべて最新です（15 ファイル）」を示す。訳の節の見出し、箇条書き、コードブロックの数が、英語と同じ。
 
 - [ ] T009 [US4] `tests/no-anonymous-namespace.test.mjs` に、US4 のテストを足す（Red）: (a) `rules-ja/cpp/coding-style.md` に、節「ファイルの中だけの補助」が、「インクルード」の訳の直後にある（見出しの位置は、英語の位置と同じ）。(b) コードブロックが、英語と同じ（バイト列が同じ）。(c) 訳に、`VisualLobbySceneInfo`、`SF.22`、`Private`、`static` がある。(d) 箇条書きの数が、英語と同じ（5）。失敗することを確かめる。
 - [ ] T010 [US4] `rules-ja/cpp/coding-style.md` の同じ位置に、contracts の日本語訳の本文を足す。`node tools/rules-ja.mjs stamp cpp/coding-style.md` でハッシュを更新し、`check` が「すべて最新です」を示すことを確かめる。T009 と、訳の構造のテストを通す。日本語の表記規則（長音、半角スペース）を、足した行で確かめる。

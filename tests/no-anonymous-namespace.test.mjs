@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { PLUGIN_DIR } from './helpers.mjs';
 import { parseFrontmatter, sectionOf } from './okf-helpers.mjs';
 
+// 規則は散文なので、このテストは、決めた文言（契約 contracts/file-local-helpers-rule-text.md）と構造を見張る。言い換えるときは、契約とこのテストを一緒に直す。
 // 無名名前空間を使わない規則（機能 013）: cpp/coding-style.md の節「File-Local Helpers」。data-model §1 の項目 NS1〜NS6。
 const FILE = 'cpp/coding-style.md';
 const RULES = join(PLUGIN_DIR, 'rules');
@@ -46,6 +47,8 @@ test('NS2: 名前は、ファイル名から付ける（例 VisualLobbySceneInfo
   assert.match(s, /Make the name from the file name/);
   assert.match(s, /`Info` in the example\) is up to the project/);
   assert.match(s, /same name as the file/);
+  assert.match(s, /unique among the `\.cpp` files of the build/);
+  assert.match(s, /add the folder or module name/);
 });
 
 test('NS4: cpp のコードブロックが 1 つあり、悪い例（無名名前空間）と良い例（VisualLobbySceneInfo）を含む', () => {
@@ -57,11 +60,14 @@ test('NS4: cpp のコードブロックが 1 つあり、悪い例（無名名�
   assert.match(b[0].body, /^namespace VisualLobbySceneInfo\n\{/m);
 });
 
-test('NS4: rules/ のほかのコードブロックに、無名名前空間がない（悪い例だけが含む）', () => {
+test('NS4: 無名名前空間があるのは、節の例のコードブロックの悪い例 1 か所だけである（ほかのコードブロックにはない）', () => {
   for (const f of listMarkdown(RULES)) {
-    const text = read(f);
-    const blocks = f === FILE ? codeBlocks(text).filter((b) => !b.body.includes('VisualLobbySceneInfo')) : codeBlocks(text);
-    for (const b of blocks) assert.doesNotMatch(b.body, /^\s*namespace\s*(\{|$)/m, `${f}: 無名名前空間がある`);
+    const blocks = codeBlocks(read(f));
+    blocks.forEach((b, i) => {
+      const count = (b.body.match(/^\s*namespace\s*(\{|$)/gm) || []).length;
+      const isExample = f === FILE && b.body.includes('VisualLobbySceneInfo');
+      assert.equal(count, isExample ? 1 : 0, `${f} のコードブロック ${i + 1}: 無名名前空間の数が違う`);
+    });
   }
 });
 
@@ -88,8 +94,17 @@ test('NS3: あとから突然出る（どちらの作者も触っていないフ
   assert.match(s, /when the set of files in the unity build changes/);
 });
 
-test('NS3: ファイル名は一意なので、ファイル名から付けた名前は衝突しない', () => {
-  assert.match(section(), /A file name is unique, so a name made from it does not collide/);
+test('NS3: ファイル名から付けた名前は、ビルドの .cpp の中で一意なら衝突しない（ファイル名が一意とは書かない）', () => {
+  const s = section();
+  assert.match(s, /does not collide as long as it is unique among the `\.cpp` files of the build/);
+  assert.doesNotMatch(s, /file name is unique/i);
+});
+
+test('NS3: 名前付きの名前空間の関数は外部リンケージを持つので、同じ名前が重なるとリンクのエラーにもなる', () => {
+  const s = section();
+  assert.match(s, /external linkage/);
+  assert.match(s, /unnamed namespace or a `static` function/);
+  assert.match(s, /fail at link time/);
 });
 
 test('NS3: 箇条書きの順は、規則、名前、理由で、理由はコードブロックの前にある', () => {
@@ -160,7 +175,7 @@ test('訳: コードブロックが英語と同じで、箇条書きの数も同
 
 test('訳: 必須の語（無名名前空間、static、VisualLobbySceneInfo、SF.22、Private、ユニティビルド）がある', () => {
   const s = jaSection();
-  for (const w of ['無名名前空間', '`static`', 'VisualLobbySceneInfo', 'VisualLobbyScene.cpp', 'SF.22', '`Private`', 'ユニティビルド', '再定義', 'ファイル名は一意']) {
+  for (const w of ['無名名前空間', '`static`', 'VisualLobbySceneInfo', 'VisualLobbyScene.cpp', 'SF.22', '`Private`', 'ユニティビルド', '再定義', '一意', '外部リンケージ', 'フォルダー名かモジュール名']) {
     assert.ok(s.includes(w), `訳に ${w} がない`);
   }
   assert.match(s, /公式規約より優先する/);
