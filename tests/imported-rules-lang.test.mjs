@@ -125,8 +125,8 @@ test('機能 004 の節（C#）は、そのまま残っている', () => {
 });
 
 const DESC = {
-  [CPP]: 'Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, initialization, enumerations, parameter passing, includes, and class layout.',
-  [CS]: 'Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, using directives, and protected members.',
+  [CPP]: 'Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, and class layout.',
+  [CS]: 'Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, loops, using directives, and protected members.',
 };
 for (const [file, d] of Object.entries(DESC)) {
   test(`${file}: description が、契約の案と一致する（FR-010）`, () => {
