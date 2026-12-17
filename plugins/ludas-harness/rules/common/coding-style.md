@@ -90,7 +90,9 @@ Applies to every source file, in every language:
 
 ## Separator Format
 
-- Write a group separator comment (Grouping) as `//--- <name> ---` in every language, with the same indent as the first member of the group, as described in `cpp/coding-style.md` (Feature Groups).
+- Write a group separator comment (Grouping) as `//---< Screen >---` in every language, with the same indent as the first member of the group, as described in `cpp/coding-style.md` (Feature Groups). Write `<` and `>` as they are; only the name (`Screen` in the example) is the name of the group.
+- The `<` and `>` show where the name starts and ends, so the separator is easy to tell from a ruled line comment such as `//------`.
+- Do not rewrite an existing separator in the old form (`//--- Screen ---`) only for this rule. Use the new form for a separator you write or change.
 
 ## Existing Files
 
