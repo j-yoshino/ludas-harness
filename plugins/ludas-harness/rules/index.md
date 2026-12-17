@@ -11,7 +11,7 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # cpp
 
-* [C++ Coding Style](cpp/coding-style.md) - Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, and class layout.
+* [C++ Coding Style](cpp/coding-style.md) - Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, file-local helpers, and class layout.
 * [C++ — C++ Core Guidelines (condensed)](cpp/core-guidelines.md) - Condensed rules from the C++ Core Guidelines.
 
 # csharp

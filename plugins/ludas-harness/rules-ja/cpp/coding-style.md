@@ -1,4 +1,4 @@
-<!-- source: rules/cpp/coding-style.md · source-sha256: ca7f84d94123805cd0f333813e7b3199bfa379aafa8062e4bbce95a0ab2d22be -->
+<!-- source: rules/cpp/coding-style.md · source-sha256: 60e02c86eeca619956e464121f7280a5508e39872e3b00a9ee067bdf94d55b4a -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.hpp`、`**/*.cc`、`**/*.hh`、`**/*.cxx`、`**/*.h`、`**/CMakeLists.txt`
@@ -97,6 +97,29 @@ void Store(std::unique_ptr<Widget> widget);
 
 - ファイル自身のヘッダーを先頭に置き、1 行空けてから、他の include を並べる。
 - 他の include は、パスの `/` の数が少ない（階層が浅い）ものを先にする。同じ階層の中は、アルファベット順にする。相対パス（`../`）は、絶対パスの後に置く。
+
+## ファイルの中だけの補助
+
+- 1 つの `.cpp` ファイルだけが使う関数、定数、型には、無名名前空間（`namespace { ... }`）と、ファイルスコープの `static` を使わない。ファイル名から付けた名前の名前空間に入れる。たとえば `VisualLobbyScene.cpp` なら、`VisualLobbySceneInfo` にする。クラスのメンバーの `static` は、対象ではない。
+- 名前は、ファイル名から付ける。末尾の `Info` は例で、プロジェクトが決める。ファイル名と同じ名前のクラスがあるときは、名前空間に、同じ名前を付けない。
+- これは、見た目の好みではなく、ビルドを壊さないための規則である。ユニティビルドは、複数の `.cpp` を 1 つの翻訳単位にまとめる。別のファイルが、それぞれの無名名前空間（または `static`）に、同じ名前の補助を置くと、同じ範囲に入って、再定義のコンパイルエラーになる。どちらの作者も、自分のファイルだけでは問題がなく、ユニティビルドにまとめるファイルの組み合わせが変わったときに、どちらも触っていないファイルで、あとから突然エラーが出る。ファイル名は一意なので、ファイル名から付けた名前は衝突しない。
+
+```cpp
+// Unnamed namespace: if another .cpp has MAX_RETRY_COUNT too, the unity build fails.
+namespace
+{
+    constexpr int MAX_RETRY_COUNT = 3;
+}
+
+// Namespace named after the file: no collision.
+namespace VisualLobbySceneInfo
+{
+    constexpr int MAX_RETRY_COUNT = 3;
+}
+```
+
+- C++ Core Guidelines の SF.22 は、内部の要素を無名名前空間に置くことを求める。ユニティビルドには、触れていない。この規則は、プロジェクトの規則で、公式規約と食い違うところでは、公式規約より優先する。
+- Epic の規約は、内部の実装を、入れ子の `Private` 名前空間に置くとしている。この規則は、ファイル名から付けた名前を使うので、同じモジュールの別のファイルの補助とも、名前が分かれる。
 
 ## クラスの並び
 
