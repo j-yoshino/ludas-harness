@@ -62,6 +62,7 @@ test('LP2: C# の Loops は、無限ループを `while (true)` と書き、ほ�
   assert.match(s, /One form is easy to search for/);
 });
 
+// 見るのは、コードブロックの中だけである。禁じる書き方の名前は、規則の文（散文）には出てよい。
 test('rules/ のコードブロックに、規則が禁じる書き方の無限ループがない（SC-003、FR-009）', () => {
   for (const f of listMarkdown(RULES)) {
     for (const { lang, body } of codeBlocks(read(f))) {
@@ -93,15 +94,17 @@ for (const file of [CPP, CS]) {
 }
 
 // US3: 公式規約との関係（LP5）。記録は、C++ の規則の行に書く。SOURCE.md と要約は変えない。
-test('LP5: C++ の Loops の最後の項目に、公式規約との関係（ES.87、ES.77、この規則が優先すること）がある（FR-006）', () => {
+test('LP5: C++ の Loops の最後の 2 つの項目に、公式規約との関係（ES.87、ES.77、この規則が優先すること）がある（FR-006）', () => {
   const s = sectionOf(read(CPP), 'Loops');
   assert.ok(s, '節 Loops がない');
-  const last = s.trimEnd().split('\n').pop();
-  assert.match(last, /^- The official guidelines have no rule for how to write an infinite loop\./);
-  assert.match(last, /ES\.87/);
-  assert.match(last, /ES\.77/);
-  assert.match(last, /literal `1`/);
-  assert.match(last, /takes precedence over the official guideline/);
+  const [es87, es77] = s.trimEnd().split('\n').slice(-3).filter((l) => l.startsWith('- '));
+  assert.match(es87, /^- The official guidelines have no rule for how to write an infinite loop\./);
+  assert.match(es87, /ES\.87 asks for an explicit comparison/);
+  assert.match(es87, /does not mention the literal `1`/);
+  assert.match(es77, /^- ES\.77 asks for as few `break` and `continue` as possible/);
+  assert.match(es77, /takes precedence over the official guideline/);
+  // 一次資料で確かめられなかった言い回し（レビューの指摘）を、使わない。
+  assert.doesNotMatch(s, /doubts|suspicious/);
 });
 
 test('C# の Loops と、rules/SOURCE.md に、ES.87 と ES.77 はない（食い違いの記録は C++ の規則の行だけ）', () => {

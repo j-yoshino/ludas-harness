@@ -22,7 +22,8 @@ while (1)
 }
 ```
 
-- The official guidelines have no rule for how to write an infinite loop. The note of C++ Core Guidelines ES.87 doubts an integer used as a condition, but it speaks of integer variables, not of the literal `1`. ES.77 asks for as few `break` as possible; it does not conflict here, because `break` is the only exit of an infinite loop. `while (1)` is a project rule, and it takes precedence over the official guideline wherever they differ.
+- The official guidelines have no rule for how to write an infinite loop. C++ Core Guidelines ES.87 asks for an explicit comparison when an integer is used as a condition, because an integer can have more than two values; it does not mention the literal `1` of an infinite loop.
+- ES.77 asks for as few `break` and `continue` as possible, because they are easy to overlook in a long loop body. It does not conflict here, because `break` is the only exit of an infinite loop. `while (1)` is a project rule, and it takes precedence over the official guideline wherever they differ.
 ````
 
 ## 2. C#（`rules/csharp/coding-style.md`、「Line Breaks in Conditions」の直後。機能 004 の本文の先頭を変えないため）

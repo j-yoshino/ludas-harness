@@ -43,7 +43,7 @@
 
 **Independent Test**: C++ の節の最後の行に、公式に規則がないこと、ES.87 と ES.77 の関係、この規則が優先することがある。C# の節には、ES.87 と ES.77 がない。
 
-- [x] T007 [US3] `tests/loop-rules.test.mjs` に、US3 のテストを足す（Red）: (a) LP5: C++ の節に、`ES.87`、`ES.77`、`takes precedence over the official` がある。節の最後の項目である。(b) C# の節に、`ES.87` と `ES.77` がない。(c) `rules/SOURCE.md` に、`ES.87` と `ES.77` がない（clarify の決定）。失敗を確かめる
+- [x] T007 [US3] `tests/loop-rules.test.mjs` に、US3 のテストを足す（Red）: (a) LP5: C++ の節に、`ES.87`、`ES.77`、`takes precedence over the official` がある。節の最後の 2 つの項目である（ES.87 の項目と、ES.77 とこの規則が優先することの項目）。(b) C# の節に、`ES.87` と `ES.77` がない。(c) `rules/SOURCE.md` に、`ES.87` と `ES.77` がない（clarify の決定）。失敗を確かめる
 - [x] T008 [US3] C++ の「Loops」の最後に、公式規約との関係の行（contracts §1 の 3 つ目の行）を足す。T007 を通す。`rules/cpp/core-guidelines.md` など、公式規約の要約 7 件が、変わっていないことを、既存のテスト（`summaries-unchanged.test.mjs`）で確かめる
 
 ## Phase 6: User Story 4 - 日本語訳でも、同じ規則を読める (Priority: P2)
@@ -60,6 +60,11 @@
 - [x] T011 `tests/manifest.test.mjs` に、README の `0.11.0` の段落（`` `0.11.0` では、``、`/ループ|Loops/`、`011`、`while (1)`）の確認を足す（Red）。`CHANGELOG.md` の項目の確認は、既存のテスト（現在の版の項目があること）が、版を 0.11.0 に直したあと、失敗することで確かめる。失敗を確かめる
 - [x] T012 `plugins/ludas-harness/.claude-plugin/plugin.json` の `version` を `0.11.0` に上げる。README の `0.10.0` の段落の次に、`0.11.0` の段落を足す（機能 011。ループの規則。C++ は `while (1)`、C# は `while (true)`、抜ける条件はループの本体に書き `break` で抜けること、公式規約との関係を C++ の rules に書いたこと）。`CHANGELOG.md` の先頭（`## 0.10.0` の前）に、`## 0.11.0` の項目を足す（README の段落と同じ文）。日本語の表記規則を守る。T011 と T002 の版のテストが通ることを確かめる
 - [x] T013 全体の確認: `npm test`（すべて通る）、`node tools/rules-ja.mjs check`（すべて最新）、`claude plugin validate --strict plugins/ludas-harness`（通る）、`ECC` の言及が `plugins/`、`README.md`、`CHANGELOG.md` に 0 件（`ecc-free.test.mjs`）。`git diff` で、`rules/SOURCE.md`、公式規約の要約 7 件、`config/routes.json`、`scripts/`、`skills/`、過去の仕様（001〜010）が、変わっていないことを確かめる（FR-013 は、この差分と `npm test` の結果で確かめる）。追加した日本語の文（訳、README、CHANGELOG.md、`GLOSSARY.md`）が、`japanese-writing.md` に従っていることを、目視で確かめる（FR-014）。quickstart の手順を、上から実行する
+
+## Phase 8: レビューの指摘
+
+- [x] T014 レビューの Important を直す: (1) C++ の「Loops」の最後の行の ES.87 の記述を、確かめられた内容（整数の比べ方についてで、無限ループのリテラルには触れていない）に直す。英語、訳、contracts、spec、research を、そろえる。(2) spec の FR-004 に、C++ と C# の節の位置と、C# の理由を書く
+- [x] T015 レビューの Minor を直す: (1) 最後の長い項目を、ES.87 の項目と、ES.77 の項目の 2 つに分ける。LP5 のテストと、訳（項目の数が英語と同じ）も直す。(2) `tests/loop-rules.test.mjs` の、コードブロックだけを見るテストに、意図をコメントで書く。(3) 訳のバッククォートの隣の表記は、既存の書き方のままにする（`japanese-writing.md` に、コード片の扱いが書かれていないため、直さない）
 
 ## Dependencies & Execution Order
 
