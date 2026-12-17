@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, and class layout."
+description: "Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, file-local helpers, and class layout."
 paths:
   - "**/*.cpp"
   - "**/*.hpp"
@@ -104,6 +104,29 @@ The examples of this file leave out the summary comments where they are not the 
 
 - Put the own header of the file first, then one blank line, then the other includes.
 - Order the other includes by the number of `/` in the path, shallow paths (fewer `/`) first. Inside the same level, use alphabetical order. A relative path (`../`) comes after the absolute paths.
+
+## File-Local Helpers
+
+- Do not use an unnamed namespace (`namespace { ... }`) or a file-scope `static` for a function, constant or type that only one `.cpp` file uses. Put it in a namespace named after the file, such as `VisualLobbySceneInfo` for `VisualLobbyScene.cpp`. A `static` class member is not covered.
+- Make the name from the file name. The ending (`Info` in the example) is up to the project. If a class has the same name as the file, do not give the namespace that same name. The name must be unique among the `.cpp` files of the build: if files in different folders share a base name, add the folder or module name.
+- This is a rule to keep the build from breaking, not a matter of taste. A unity build puts several `.cpp` files into one translation unit. If two files each put a helper with the same name in an unnamed namespace (or as `static`), the helpers end up in the same scope and the build fails with a redefinition error. Each author sees no problem in their own file, and the error appears later, in a file that neither of them touched, when the set of files in the unity build changes. A name made from the file name does not collide as long as it is unique among the `.cpp` files of the build. Keep it unique for another reason too: a function in a named namespace has external linkage, unlike one in an unnamed namespace or a `static` function, so a repeated name can also fail at link time.
+
+```cpp
+// Unnamed namespace: if another .cpp has MAX_RETRY_COUNT too, the unity build fails.
+namespace
+{
+    constexpr int MAX_RETRY_COUNT = 3;
+}
+
+// Namespace named after the file: no collision.
+namespace VisualLobbySceneInfo
+{
+    constexpr int MAX_RETRY_COUNT = 3;
+}
+```
+
+- C++ Core Guidelines SF.22 asks for an unnamed namespace for internal entities. It does not mention unity builds. This rule is a project rule, and it takes precedence over the official guideline wherever they differ.
+- Epic's standard puts internals in a nested `Private` namespace. This rule uses a name made from the file name, so the helpers of different files stay apart even in one module.
 
 ## Class Layout
 
