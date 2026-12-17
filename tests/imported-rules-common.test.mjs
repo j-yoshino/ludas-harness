@@ -76,5 +76,5 @@ test('グループの定義（C++ のアクセス区分）は、共通の規則�
 });
 
 test('description が、契約の案と一致する（FR-010）', () => {
-  assert.equal(parseFrontmatter(text).description, 'Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, and local variables.');
+  assert.equal(parseFrontmatter(text).description, 'Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, local variables, and existing files.');
 });

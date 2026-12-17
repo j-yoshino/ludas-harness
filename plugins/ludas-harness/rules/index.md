@@ -6,7 +6,7 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # common
 
-* [Coding Style](common/coding-style.md) - Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, and local variables.
+* [Coding Style](common/coding-style.md) - Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, local variables, and existing files.
 * [Japanese Writing](common/japanese-writing.md) - Project-specific rules for text written in Japanese, in comments, documents, commit messages, pull requests, issues and chat: long vowel marks, half-width spaces, exceptions, and Japanese comments in every route.
 
 # cpp
