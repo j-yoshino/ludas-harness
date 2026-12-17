@@ -55,8 +55,8 @@ export const ECC_PATTERN = /\bECC\b|Everything Claude Code|affaan|ecc:|See skill
 // 5 つの coding-style.md に残す `##` の見出し（FR-002、contracts §4a）
 export const CODING_STYLE_HEADINGS = {
   'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines', 'Comments', 'Import Order', 'Declaration Order', 'Local Variables', 'Names Fixed by Official Guidelines', 'Separator Format'],
-  'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Initialization', 'Enumerations', 'Parameter Passing', 'Includes', 'Class Layout', 'Feature Groups', 'Naming'],
-  'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Using Directives', 'Protected Members', 'Unity Prefixes', 'Comments', 'Expression-Bodied Members'],
+  'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Loops', 'Initialization', 'Enumerations', 'Parameter Passing', 'Includes', 'Class Layout', 'Feature Groups', 'Naming'],
+  'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Loops', 'Using Directives', 'Protected Members', 'Unity Prefixes', 'Comments', 'Expression-Bodied Members'],
   'go/coding-style.md': ['File Encoding', 'Flag Names'],
   'rust/coding-style.md': ['File Encoding', 'Line Breaks in Conditions'],
   'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Parameters', 'Integer Types', 'Widgets', 'Local Variables'],

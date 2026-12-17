@@ -63,8 +63,8 @@ test('Go と Rust の規則に、C++ と C# の 7 項目が入っていない（
 });
 
 const DESC = {
-  [CPP]: 'Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, initialization, enumerations, parameter passing, includes, and class layout.',
-  [CS]: 'Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, using directives, and protected members.',
+  [CPP]: 'Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, and class layout.',
+  [CS]: 'Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, loops, using directives, and protected members.',
   [RUST]: 'Project-specific Rust rules: file encoding and line breaks in conditions.',
 };
 for (const [file, d] of Object.entries(DESC)) {
