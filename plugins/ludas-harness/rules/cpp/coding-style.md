@@ -180,11 +180,11 @@ private:
 
 ## Feature Groups
 
-- When a class drives several subsystems, its members fall into feature groups. Put a separator comment `//--- <name> ---` above the first member of each feature group, with the same indent as the member, and one blank line after it, then the one-line comment of the member.
+- When a class drives several subsystems, its members fall into feature groups. Put a separator comment `//---< Screen >---` (the form of `common/coding-style.md`, Separator Format) above the first member of each feature group, with the same indent as the member, and one blank line after it, then the one-line comment of the member.
 - For members of a C++ class this rule applies in place of the separator rule of `common/coding-style.md` (Grouping).
 - A feature group is also a group for Declaration Order: order its members by abstraction, with pairs next to each other. The constructor and the destructor stay at the start of the access group, before the first feature group.
 - A feature group stays inside one access group; it never spans two. The order of the four access groups does not change, and the feature group does not repeat `public:`.
-- Write exactly three hyphens on each side, and one half-width space on each side of the name. Do not pad the line to align columns.
+- Write the hyphens and the spaces as `common/coding-style.md` (Separator Format) says. Do not pad the line to align columns.
 - Name the group, not a member, with a noun of up to three words and no verb. Do not put a separator in a class that has only one feature group.
 - Write the separators in the header only. The source file repeats the order of the header member by member.
 - Put a new member right under the separator of the feature it belongs to, not at the end of the access group. Put queries and predicates at the end of their feature group. When the last member of a feature group is removed, remove its separator in the same change; when the feature is renamed, rename the separator.
@@ -193,7 +193,7 @@ private:
 class LobbyScene
 {
 public:
-    //--- Screen ---
+    //---< Screen >---
 
     // Enters the lobby. All child windows start closed.
     void Enter();
@@ -201,7 +201,7 @@ public:
     // Leaves the lobby. Open child windows are closed here.
     void Exit();
 
-    //--- Inventory ---
+    //---< Inventory >---
 
     // Opens the inventory. Does nothing when it is already open.
     void OpenInventory();

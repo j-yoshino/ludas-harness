@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.13.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015、機能 011 の FR-010、機能 012 の FR-011、機能 013 の FR-011）', () => {
-  assert.equal(plugin().version, '0.13.0');
+test('プラグインの版は 0.14.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015、機能 011 の FR-010、機能 012 の FR-011、機能 013 の FR-011、機能 014 の FR-010）', () => {
+  assert.equal(plugin().version, '0.14.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -130,6 +130,17 @@ test('README が、0.13.0 での、無名名前空間とファイルスコープ
   assert.match(readme, /無名名前空間/);
   assert.match(readme, /ユニティビルド/);
   assert.match(readme, /SF\.22/);
+  assert.match(readme, /`cpp`/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.14.0 での、区切りコメントの形式（`//---< Screen >---`。common と cpp に置く。見分けやすさ、既存のコードは直さない）を伝えている（機能 014 の FR-011）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /`0\.14\.0` では、/);
+  assert.match(readme, /機能 014/);
+  assert.match(readme, /区切りコメント/);
+  assert.match(readme, /`\/\/---< Screen >---`/);
+  assert.match(readme, /`common`/);
   assert.match(readme, /`cpp`/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });

@@ -65,9 +65,10 @@ test('Go の慣習の短い名前（i、err、ctx）は、略語の禁止から�
   assert.match(sectionOf(text, 'Names Fixed by Official Guidelines'), /`i`[^.]*`err`[^.]*`ctx`/);
 });
 
-test('区切りコメントの形式は、全言語で //--- 名前 --- である', () => {
+test('区切りコメントの形式は、全言語で //---< Screen >--- である（機能 014）', () => {
   const s = sectionOf(text, 'Separator Format');
-  assert.match(s, /\/\/--- <name> ---/);
+  assert.match(s, /\/\/---< Screen >---/);
+  assert.doesNotMatch(s, /<name>/);
   assert.match(s, /every language/i);
 });
 
