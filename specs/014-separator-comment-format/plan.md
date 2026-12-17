@@ -6,7 +6,7 @@
 
 ## Summary
 
-区切りコメントの形式を、`//--- <名前> ---` から `//---< 名前 >---` に置き換える。`common/coding-style.md` の「Separator Format」（形の定義。全言語に届く）と、`cpp/coding-style.md` の「Feature Groups」（C++ のクラスの機能グループ。本文と例のコード）を、新しい形に直す。「Separator Format」には、理由（見分けやすさ）の 1 行と、既存のコードを書き直さない旨の 1 行を足す。置き換えの記号（`<name>`）は使わず、実際の例 `//---< Screen >---` と、「`<` と `>` は書く文字」という文で、形を示す。日本語訳（`rules-ja/common/coding-style.md`、`rules-ja/cpp/coding-style.md`）を直し、ハッシュを更新する。プラグインの版を 0.13.0 から 0.14.0 に上げる。スクリプトとスキル、`routes.json`、公式規約の要約は変えない（rules の文章と、そのテストだけの変更）。
+区切りコメントの形式を、`//--- <名前> ---` から `//---< 名前 >---` に置き換える。`common/coding-style.md` の「Separator Format」（形の定義。全言語に届く）と、`cpp/coding-style.md` の「Feature Groups」（C++ のクラスの機能グループ。本文と例のコード）を、新しい形に直す。「Separator Format」には、ハイフンの数と半角スペース、名前の置き換え（`Screen` をグループの名前に置き換える）、理由（見分けやすさ）、既存のコードを書き直さない旨を、箇条書き 4 つで書く。`cpp` の「Feature Groups」は、ハイフンと半角スペースを、`common` に従う、と書く。置き換えの記号（`<name>`）は使わず、実際の例 `//---< Screen >---` と、「`<` と `>` は書く文字」という文で、形を示す。日本語訳（`rules-ja/common/coding-style.md`、`rules-ja/cpp/coding-style.md`）を直し、ハッシュを更新する。プラグインの版を 0.13.0 から 0.14.0 に上げる。スクリプトとスキル、`routes.json`、公式規約の要約は変えない（rules の文章と、そのテストだけの変更）。
 
 ## Technical Context
 

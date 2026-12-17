@@ -137,7 +137,7 @@ test('README が、0.13.0 での、無名名前空間とファイルスコープ
 test('README が、0.14.0 での、区切りコメントの形式（`//---< Screen >---`。common と cpp に置く。見分けやすさ、既存のコードは直さない）を伝えている（機能 014 の FR-011）', () => {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(readme, /`0\.14\.0` では、/);
-  assert.match(readme, /014/);
+  assert.match(readme, /機能 014/);
   assert.match(readme, /区切りコメント/);
   assert.match(readme, /`\/\/---< Screen >---`/);
   assert.match(readme, /`common`/);
