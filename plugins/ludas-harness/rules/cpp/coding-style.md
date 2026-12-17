@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, initialization, enumerations, parameter passing, includes, and class layout."
+description: "Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, and class layout."
 paths:
   - "**/*.cpp"
   - "**/*.hpp"
@@ -41,6 +41,25 @@ paths:
 - Always write braces after `if`, `else`, `for`, `while` and `do`, even for a single statement.
 - When a `switch` branches on an `enum`, write a `case` for every enumerator.
 - Make the `default` case handle the error: log or assert the unexpected value. Leave it empty only on purpose, with a comment that says why.
+
+## Loops
+
+- Write an infinite loop, one that only `break` or `return` leaves, as `while (1)`. Do not write it as `while (true)`, `for (;;)` or a `do` loop. One form is easy to search for and ends the review comments about how to write it.
+- Write the condition that leaves an infinite loop in the loop body, as an `if`, and leave with `break`, so that the exit is found in the body and not hidden in the `while` line. Do not put it in the `while` condition.
+
+```cpp
+while (1)
+{
+    Update();
+
+    if (IsFinished())
+    {
+        break;
+    }
+}
+```
+
+- The official guidelines have no rule for how to write an infinite loop. The note of C++ Core Guidelines ES.87 doubts an integer used as a condition, but it speaks of integer variables, not of the literal `1`. ES.77 asks for as few `break` as possible; it does not conflict here, because `break` is the only exit of an infinite loop. `while (1)` is a project rule, and it takes precedence over the official guideline wherever they differ.
 
 ## Initialization
 

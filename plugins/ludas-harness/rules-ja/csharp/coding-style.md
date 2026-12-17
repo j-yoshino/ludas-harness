@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/coding-style.md · source-sha256: f09f521d1cfa12fa0d8847eb88c9d0c0c504f40f5f6c00f2323a63fe7aba271e -->
+<!-- source: rules/csharp/coding-style.md · source-sha256: d65d5933b2ae70a03368a345440b7383f4814b3afbbe0f5e361465b56c2e899f -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`
@@ -42,6 +42,23 @@ public int Area() => width * height;
 ## 条件式の改行
 
 - 条件式を複数行に分けるときは、`||` と `&&` の前で改行し、演算子が新しい行の先頭になるようにする。
+
+## ループ
+
+- 無限ループ（`break` か `return` でしか抜けないループ）は、`while (true)` と書く。`for (;;)` や `do` ループでは書かない。書き方を 1 つにすると、検索しやすくなり、レビューで書き方が話題になることもなくなる。
+- 無限ループを抜ける条件は、ループの本体に `if` で書き、`break` で抜ける。出口が `while` の行に隠れず、本体にあるようにするためである。`while` の条件には入れない。
+
+```csharp
+while (true)
+{
+    Update();
+
+    if (IsFinished())
+    {
+        break;
+    }
+}
+```
 
 ## using ディレクティブ
 

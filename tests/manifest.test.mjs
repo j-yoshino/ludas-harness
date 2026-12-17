@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.10.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015）', () => {
-  assert.equal(plugin().version, '0.10.0');
+test('プラグインの版は 0.11.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015、機能 011 の FR-010）', () => {
+  assert.equal(plugin().version, '0.11.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -109,6 +109,17 @@ test('README が、0.10.0 での更新の確認（/ludas-harness:check-update、
   assert.match(readme, /\/ludas-harness:check-update/);
   assert.match(readme, /010/);
   assert.match(readme, /読むだけ/);
+  assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.11.0 でのループの書き方の規則（C++ は while (1)、C# は while (true)、抜ける条件はループの本体に書いて break）を伝えている（機能 011 の FR-011）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+  assert.match(readme, /`0\.11\.0` では、/);
+  assert.match(readme, /ループ/);
+  assert.match(readme, /011/);
+  assert.match(readme, /`while \(1\)`/);
+  assert.match(readme, /`while \(true\)`/);
+  assert.match(readme, /`break`/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });
 

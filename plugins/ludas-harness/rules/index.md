@@ -11,12 +11,12 @@ description: "Coding rules and condensed official guidelines, delivered per rout
 
 # cpp
 
-* [C++ Coding Style](cpp/coding-style.md) - Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, initialization, enumerations, parameter passing, includes, and class layout.
+* [C++ Coding Style](cpp/coding-style.md) - Project-specific C++ rules: file encoding, comments, parameters, overriding, literals, control statements, loops, initialization, enumerations, parameter passing, includes, and class layout.
 * [C++ — C++ Core Guidelines (condensed)](cpp/core-guidelines.md) - Condensed rules from the C++ Core Guidelines.
 
 # csharp
 
-* [C# Coding Style](csharp/coding-style.md) - Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, using directives, and protected members.
+* [C# Coding Style](csharp/coding-style.md) - Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, loops, using directives, and protected members.
 * [C# — Microsoft code conventions (condensed)](csharp/ms-coding-conventions.md) - Condensed rules from the Microsoft C# code conventions.
 * [C# — Microsoft identifier naming (condensed)](csharp/ms-identifier-names.md) - Condensed rules from the Microsoft C# identifier naming guidelines.
 

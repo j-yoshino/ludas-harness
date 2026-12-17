@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, using directives, and protected members."
+description: "Project-specific C# rules: file encoding, formatting, parameters, overriding, literals, control statements, line breaks, loops, using directives, and protected members."
 paths:
   - "**/*.cs"
   - "**/*.csx"
@@ -44,6 +44,23 @@ public int Area() => width * height;
 ## Line Breaks in Conditions
 
 - When a condition spans several lines, break before `||` and `&&`, so that the operator starts the new line.
+
+## Loops
+
+- Write an infinite loop, one that only `break` or `return` leaves, as `while (true)`. Do not write it as `for (;;)` or a `do` loop. One form is easy to search for and ends the review comments about how to write it.
+- Write the condition that leaves an infinite loop in the loop body, as an `if`, and leave with `break`, so that the exit is found in the body and not hidden in the `while` line. Do not put it in the `while` condition.
+
+```csharp
+while (true)
+{
+    Update();
+
+    if (IsFinished())
+    {
+        break;
+    }
+}
+```
 
 ## Using Directives
 
