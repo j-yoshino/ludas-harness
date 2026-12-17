@@ -54,7 +54,7 @@ export const ECC_PATTERN = /\bECC\b|Everything Claude Code|affaan|ecc:|See skill
 
 // 5 つの coding-style.md に残す `##` の見出し（FR-002、contracts §4a）
 export const CODING_STYLE_HEADINGS = {
-  'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines', 'Comments', 'Import Order', 'Declaration Order', 'Local Variables', 'Names Fixed by Official Guidelines', 'Separator Format'],
+  'common/coding-style.md': ['Source File Format', 'Grouping', 'One Responsibility per File', 'Error Reporting', 'Naming', 'Blank Lines', 'Comments', 'Import Order', 'Declaration Order', 'Local Variables', 'Names Fixed by Official Guidelines', 'Separator Format', 'Existing Files'],
   'cpp/coding-style.md': ['File Encoding', 'Comments', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Loops', 'Initialization', 'Enumerations', 'Parameter Passing', 'Includes', 'Class Layout', 'Feature Groups', 'Naming'],
   'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Loops', 'Using Directives', 'Protected Members', 'Unity Prefixes', 'Comments', 'Expression-Bodied Members'],
   'go/coding-style.md': ['File Encoding', 'Flag Names'],

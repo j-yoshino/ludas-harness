@@ -1,6 +1,6 @@
 ---
 type: Rule
-description: "Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, and local variables."
+description: "Project-specific rules shared by all languages: source file format, grouping, responsibility, error reporting, naming, layout, comments, import order, declaration order, local variables, and existing files."
 ---
 # Coding Style
 
@@ -91,3 +91,22 @@ Applies to every source file, in every language:
 ## Separator Format
 
 - Write a group separator comment (Grouping) as `//--- <name> ---` in every language, with the same indent as the first member of the group, as described in `cpp/coding-style.md` (Feature Groups).
+
+## Existing Files
+
+Applies to every file that already exists when you change it:
+
+- Keep the line ending and the BOM of the file as they are. Do not change CRLF to LF, and do not drop the BOM.
+- Where files are managed by line-based differences (for example, Perforce), a changed line ending makes the whole file a change. `p4 diff -ds` then reports the whole file as one change, and a submit puts every line into the history.
+- Change the file with `Edit`, which keeps both the CRLF and the BOM. `sed -i` and other Bash commands, and `Write` over an existing file, change CRLF to LF, and `Write` also drops the BOM.
+- When only a script can change the file, ask the user before you start.
+- After the script, check that the file did not become all LF:
+
+```bash
+size=$(wc -c < "$file")
+nocr=$(tr -d '\r' < "$file" | wc -c)
+echo $((size - nocr))
+```
+
+- For a file that was CRLF, a result of 0 means that every CR is gone and the file became LF. Restore the CRLF.
+- A new file is not covered by this rule. Its BOM follows the rule of its language.
