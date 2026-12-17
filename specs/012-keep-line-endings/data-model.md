@@ -11,9 +11,9 @@
 | EL1 | 節の導入の 1 行（対象は、変更するときにすでにあるファイル） | FR-001、FR-008 |
 | EL2 | 改行コードと BOM を、変更の前後で変えない。CRLF を LF にせず、BOM を落とさない | FR-001 |
 | EL3 | 理由: 行単位の差分で管理するところ（例: Perforce）では、改行コードが変わるとファイル全体が変更になる。`p4 diff -ds` と submit | FR-002 |
-| EL4 | 手段ごとの違い: `Edit` は CRLF と BOM を保つ。`sed -i` などの Bash と、既存のファイルへの `Write` は CRLF を LF に変える。`Write` は BOM も落とす | FR-003 |
+| EL4 | 手段ごとの違い: `Edit` は CRLF と BOM を保つ。Git Bash の `sed -i` と、既存のファイルへの `Write` は CRLF を LF に変える。`Write` は BOM も落とすことがある | FR-003 |
 | EL5 | スクリプトでしか書き換えられないときは、始める前に利用者に確認する | FR-004 |
-| EL6 | 書き換えたあとの検出: bash のコードブロック（`wc -c` と `tr -d '\r'`）と、結果の読み方（元が CRLF で、結果が 0 なら、LF にそろってしまっている。元に戻す） | FR-005、FR-007 |
+| EL6 | 書き換えの前後の確認: bash のコードブロック（`wc -c` と `tr -d '\r'` で CR の数を数え、`head -c 3` と `od` で BOM を確かめる）と、結果の読み方（前後で同じ。減っていれば LF に変わった行がある。元が CRLF で 0 なら、全体が LF。元に戻す） | FR-005、FR-007 |
 | EL7 | 新しいファイルは対象外。BOM は、言語ごとの規則に従う | FR-008 |
 
 ## 2. 足す、または直すファイル
@@ -53,9 +53,9 @@ Project-specific rules shared by all languages: source file format, grouping, re
 | 節が、「Separator Format」の直後にある（最後の節であることは見張らない。後の機能が節を後ろに足しても、壊れない） | EL1 |
 | 改行コードと BOM を変えない（CRLF、LF、BOM の語） | EL2 |
 | 理由: `Perforce`、`p4 diff -ds`、whole file | EL3 |
-| 手段: `Edit`、`sed -i`、`Write`、BOM を落とす | EL4 |
+| 手段: `Edit`、`sed -i`（Git Bash）、`Write`、BOM を落とすことがある | EL4 |
 | 事前の確認（ask the user、before） | EL5 |
-| コードブロック（`wc -c`、`tr -d '\r'`）と、結果の読み方 | EL6 |
+| コードブロック（`wc -c`、`tr -d '\r'`、`od`）と、結果の読み方（前後で比べる）。ブロックを実際に動かして、CRLF+BOM、LF、部分的な変換の結果を確かめる | EL6 |
 | 新しいファイルは対象外 | EL7 |
 | `description` と `index.md` の一致 | 契約 |
 | 日本語訳: 節の位置、コードブロックが英語と同じ、必須の語 | FR-010 |

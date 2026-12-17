@@ -52,6 +52,11 @@
 - [x] T010 `plugins/ludas-harness/.claude-plugin/plugin.json` の版を 0.12.0 にする。`README.md`（「### 再実行したとき」の前に、0.12.0 の段落）と `CHANGELOG.md`（`## 0.11.0` の上に、`## 0.12.0` の項目）を足す。文は、機能 010、011 の書き方に合わせる（何が変わったか、どのルートに届くか、日本語訳も直したこと）。T009 を通す。
 - [x] T011 全体の確認（quickstart.md の 1〜10）: `npm test` が全件成功（`scripts/` と `skills/` を変えないので、setup、更新の確認、止める設定の結果が変わらないこと〔FR-014〕は、既存のテストで足りる）。`config/routes.json` の全ルートの `ruleSets` に `common` があり、規則がどのルートの導入先にも届く（FR-006、SC-003）。`node tools/rules-ja.mjs check` が最新。`claude plugin validate --strict plugins/ludas-harness` が成功。ECC の言及が 0 件。`SOURCE.md`、公式規約の要約、`routes.json`、`scripts/`、`skills/`、過去の仕様（001〜011）の `git diff` が空。追加した行に、日本語の表記規則の違反がない。変えたファイルが CRLF のままである（`file` で確かめる）。
 
+## Phase 7: コードレビューの指摘（Important 2、Minor 5）
+
+- [x] T012 レビューの Important を直す。spec（FR-003、FR-005、FR-007）、契約、data-model、research を先に直し、テストを先に直してから（Red）、英語と日本語訳の規則を直す（Green）: (1) 検出を、書き換えの前後で CR の数を比べる形にし、部分的な変換も見つける。改行が混ざったファイルは、そろえない、と 1 文足す。(2) BOM を確かめる 1 行（`head -c 3 | od`）を足し、読み方に `ef bb bf` を書く。
+- [x] T013 レビューの Minor を直す: (3) `sed -i` は Git Bash と限定する。(4) `Edit`、`Write` を実機で確かめた。`Edit` は CRLF と BOM を保ち、`Write` は CRLF を LF に変えたが BOM は残したので、「BOM も落とすことがある」にした。(5) `p4 diff -ds` は、「ファイル全体を変更として報告する」にした。(6) コード例に `file=path/to/file` を足した。(7) 検出の例を、実際に bash で動かすテストを足した（bash が使えない環境では飛ばす）。README と CHANGELOG.md の文も、前後で比べる書き方に直した。
+
 ## Dependencies & Order
 
 - T001 → T002 → T003 → T004（US1）→ T005 → T006（US2）→ T007 → T008（US3）→ T009 → T010 → T011。

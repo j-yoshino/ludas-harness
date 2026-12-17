@@ -13,7 +13,7 @@
 
 ## R3. 手段ごとの違いの根拠
 
-- **Decision**: 規則には、Issue 83 の観察（`Edit` は CRLF と BOM を保つ。`sed -i` などの Bash と、既存のファイルへの `Write` は、CRLF を LF に変える。`Write` は BOM も落とす）を、そのまま書く。
+- **Decision**: 規則には、Issue 83 の観察（`Edit` は CRLF と BOM を保つ。Git Bash の `sed -i` と、既存のファイルへの `Write` は、CRLF を LF に変える。`Write` は BOM も落とすことがある）を書く。レビューのときに、実機で確かめた結果は、`Edit` は CRLF と BOM の両方を保ち、`Write` は CRLF を LF に変えたが BOM は残し、Git Bash の `sed -i` は CR をすべて消した。そこで、`Write` の BOM は、「落とすことがある」と書く）。
 - **Rationale**: これは、公式規約の記述ではなく、Issue の作成者が、Claude Code の道具で確かめた観察である。公式規約の要約には、書かない。規則の文では、「CRLF を LF に変える」と書き、一般的な性質として断定しすぎない。
 - **Risk**: 道具の挙動は、Claude Code の更新で変わりうる。規則の主文は、「改行コードと BOM を変えない」で、手段の違いは、その実現のための注意として添える（変わっても、主文は成り立つ）。
 

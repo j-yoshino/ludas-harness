@@ -9,19 +9,21 @@
 
 Applies to every file that already exists when you change it:
 
-- Keep the line ending and the BOM of the file as they are. Do not change CRLF to LF, and do not drop the BOM.
-- Where files are managed by line-based differences (for example, Perforce), a changed line ending makes the whole file a change. `p4 diff -ds` then reports the whole file as one change, and a submit puts every line into the history.
-- Change the file with `Edit`, which keeps both the CRLF and the BOM. `sed -i` and other Bash commands, and `Write` over an existing file, change CRLF to LF, and `Write` also drops the BOM.
+- Keep the line ending and the BOM of the file as they are. Do not change CRLF to LF, and do not drop the BOM. A file whose lines end differently keeps each line as it is; do not make them uniform.
+- Where files are managed by line-based differences (for example, Perforce), a changed line ending makes the whole file a change. `p4 diff -ds` then reports the whole file as changed, and a submit puts every line into the history.
+- Change the file with `Edit`, which keeps both the CRLF and the BOM. In Git Bash, `sed -i` and `Write` over an existing file change CRLF to LF, and `Write` may also drop the BOM.
 - When only a script can change the file, ask the user before you start.
-- After the script, check that the file did not become all LF:
+- Check the file before and after the script with the commands below (set `file` to the path of the file):
 
 ```bash
+file=path/to/file
 size=$(wc -c < "$file")
 nocr=$(tr -d '\r' < "$file" | wc -c)
 echo $((size - nocr))
+head -c 3 "$file" | od -An -tx1
 ```
 
-- For a file that was CRLF, a result of 0 means that every CR is gone and the file became LF. Restore the CRLF.
+- The first number is the count of CR characters. It must be the same before and after: a smaller number means that lines became LF, and 0 for a file that was CRLF means that the whole file became LF. The last line shows the first 3 bytes: `ef bb bf` is a BOM, and it must stay. Restore the CRLF and the BOM if either changed.
 - A new file is not covered by this rule. Its BOM follows the rule of its language.
 ````
 
@@ -34,19 +36,21 @@ echo $((size - nocr))
 
 変更するときに、すでにあるファイルすべてに適用する。
 
-- ファイルの改行コードと BOM は、そのまま保つ。CRLF を LF に変えず、BOM を落とさない。
-- 行単位の差分でファイルを管理するところ（たとえば Perforce）では、改行コードが変わると、ファイル全体が変更になる。`p4 diff -ds` は、ファイル全体を 1 つの変更として報告し、submit すると、すべての行が変更履歴に入る。
-- ファイルは、`Edit` で変える。`Edit` は、CRLF と BOM の両方を保つ。`sed -i` などの Bash と、既存のファイルへの `Write` は、CRLF を LF に変え、`Write` は BOM も落とす。
+- ファイルの改行コードと BOM は、そのまま保つ。CRLF を LF に変えず、BOM を落とさない。改行が混ざったファイルは、各行をそのまま保ち、そろえない。
+- 行単位の差分でファイルを管理するところ（たとえば Perforce）では、改行コードが変わると、ファイル全体が変更になる。`p4 diff -ds` は、ファイル全体を変更として報告し、submit すると、すべての行が変更履歴に入る。
+- ファイルは、`Edit` で変える。`Edit` は、CRLF と BOM の両方を保つ。Git Bash の `sed -i` と、既存のファイルへの `Write` は、CRLF を LF に変える。`Write` は、BOM も落とすことがある。
 - スクリプトでしか書き換えられないときは、始める前に、利用者に確認する。
-- スクリプトのあとで、ファイルが LF だけになっていないかを確かめる。
+- スクリプトの前と後に、次のコマンドでファイルを確かめる（`file` には、ファイルのパスを入れる）。
 
 ```bash
+file=path/to/file
 size=$(wc -c < "$file")
 nocr=$(tr -d '\r' < "$file" | wc -c)
 echo $((size - nocr))
+head -c 3 "$file" | od -An -tx1
 ```
 
-- 元が CRLF のファイルで、結果が 0 なら、CR がすべてなくなり、ファイルが LF になっている。CRLF に戻す。
+- 1 行目の数は、CR の数で、前と後で同じでなければならない。数が減っていれば、LF に変わった行があり、元が CRLF のファイルで 0 なら、ファイル全体が LF になっている。最後の行は、先頭の 3 バイトで、`ef bb bf` は BOM であり、残っていなければならない。どちらかが変わっていたら、CRLF と BOM を元に戻す。
 - 新しいファイルは、この規則の対象ではない。BOM は、言語ごとの規則に従う。
 ````
 
