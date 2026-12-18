@@ -82,7 +82,7 @@ ludas-harness の setup は、anvil-harness の setup が追加する「開発�
 ### Edge Cases
 
 - 導入先の `.claude/settings.json` に残っている `Skill(speckit-taskstoissues)` は、setup が外す（clarify で決めた）。外すのは、以前の一覧にあって新しい一覧にない項目だけである。ユーザーが自分で足した、一覧にない設定（たとえば別のスキルを止める設定）は、消さない。同じ文字列を、ユーザーが自分で足していた場合も、外れた項目として外す（区別できないため）。
-- 外す処理は、一覧に入ったことのない項目を、外してはならない。`permissions.deny` に項目がない導入先、`.claude/settings.json` がない導入先でも、エラーにならない。
+- 外す処理は、一覧に入ったことのない項目を、外してはならない。外れた項目の一覧が、配列でない、または、いまの一覧と同じ項目を含むときは、何も書かずにエラーにする（一覧の誤りを、導入先に持ち込まない）。結果の外した項目は、重複なしで報告する。`permissions.deny` に項目がない導入先、`.claude/settings.json` がない導入先でも、エラーにならない。
 - `.specify/memory/constitution.md` の「GitHub の Issue 化には `/speckit-github-taskstoissues` を使う。非推奨の `speckit-taskstoissues` は…」という記述は、変えない。`speckit-github-taskstoissues` は、止める対象に入れない（開発フローで使う）。
 - 過去の仕様（`specs/001-game-dev-harness/tasks.md` など）に `speckit-taskstoissues` の言及があるが、変えない。
 - ludas-harness の一覧の基準の版（basedOn）と、導入済みの anvil-harness の版の食い違いを見張る仕組みが、すでにあるか。ない場合に足すかは、plan で調べて決める。
@@ -100,7 +100,7 @@ ludas-harness の setup は、anvil-harness の setup が追加する「開発�
 - **FR-006**: 一覧が変わったことは、CHANGELOG.md の 0.15.0 の項目の要約で、導入先に伝えなければならない（一覧から 1 件が外れること、setup の再実行で導入先から外れること）。更新の確認（check-update）のスクリプトとスキルの文言は、変えてはならない。CHANGELOG.md の 0.15.0 の項目が、この 2 点を含むことを、テストで見張らなければならない（更新の確認が要約を示す動きは、既存のテストが見張っている）。
 - **FR-007**: 憲法（`.specify/memory/constitution.md`）、過去の仕様（001〜014）、rules と日本語訳（`rules-ja`）、ルートの定義（`routes.json`）は、変えてはならない。`Skill(speckit-github-taskstoissues)` を、止める対象に足してはならない。
 - **FR-008**: プラグインの版は、0.14.0 から 0.15.0 に上げなければならない（上げないと、導入済みのプロジェクトに更新が届かない）。
-- **FR-009**: README と CHANGELOG.md に、新しい版の要約（一覧から 1 件が外れたこと、基準の版が 0.6.0 になったこと、setup の再実行で導入先から外れること）を足さなければならない。README の版ごとの段落と、CHANGELOG.md の項目の書き方は、機能 014 までに合わせる。
+- **FR-009**: README と CHANGELOG.md に、新しい版の要約（一覧から 1 件が外れたこと、基準の版が 0.6.0 になったこと、setup の再実行で導入先から外れること。この 1 件と同じ文字列を、ユーザーが自分で足していた場合も外れること）を足さなければならない。README の版ごとの段落と、CHANGELOG.md の項目の書き方は、機能 014 までに合わせる。
 - **FR-010**: `ECC` の言及は、`plugins/`、`README.md`、`CHANGELOG.md` で、0 件を保たなければならない。
 - **FR-011**: 追加する文章は、日本語で書く文章の規則（`japanese-writing.md`）と、`GLOSSARY.md` の用語に従わなければならない。
 
@@ -114,7 +114,7 @@ ludas-harness の setup は、anvil-harness の setup が追加する「開発�
 
 ### Measurable Outcomes
 
-- **SC-001**: ludas-harness の止める対象の一覧は、anvil-harness 0.6.0 の一覧と同じ 12 件で、`Skill(speckit-taskstoissues)` は、一覧の `deny` と、このリポジトリの設定に含まれない。この文字列が残るのは、外れた項目の一覧（`removed`）、外す動きのテストの入力、過去の仕様、憲法だけである。
+- **SC-001**: ludas-harness の止める対象の一覧は、anvil-harness 0.6.0 の一覧と同じ 12 件で、`Skill(speckit-taskstoissues)` は、一覧の `deny` と、このリポジトリの設定に含まれない。この文字列が残るのは、外れた項目の一覧（`removed`）、外す動きと版と要約のテストの入力、CHANGELOG.md と README の 0.15.0 の要約、過去の仕様、憲法だけである。
 - **SC-002**: 一覧の基準の版が、0.6.0 である。
 - **SC-003**: `permissions.deny` を持たない導入先に、setup が止める設定を足すと、12 件が書かれる。
 - **SC-004**: 導入先に残る `Skill(speckit-taskstoissues)` は、setup のあと 0 件になり、ユーザーが足したほかの設定は 0 件も消えない。CHANGELOG.md の要約が、この変更と setup の再実行の要否を伝える。どちらも、テストで見張られている。

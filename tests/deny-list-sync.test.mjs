@@ -45,10 +45,13 @@ test('CHANGELOG.md の 0.15.0 の項目が、外れる 1 件、基準の版、se
   const i = changelog.indexOf('\n## 0.15.0\n');
   assert.ok(i >= 0, '0.15.0 の項目がない');
   const rest = changelog.slice(i + 1);
-  const entry = rest.slice(0, rest.indexOf('\n## ', 4));
+  const next = rest.indexOf('\n## ', 4);
+  const entry = next < 0 ? rest : rest.slice(0, next);
   assert.ok(entry.includes('Skill(speckit-taskstoissues)'));
   assert.ok(entry.includes('0.6.0'));
   assert.ok(entry.includes('/ludas-harness:setup'));
-  assert.match(entry, /外れ/);
+  assert.match(entry, /0\.6\.0 に合わせ/);
+  assert.match(entry, /再実行/);
+  assert.match(entry, /同じ文字列を、ユーザーが自分で足していた場合も、外れます/);
   assert.doesNotMatch(entry, /\bECC\b/);
 });

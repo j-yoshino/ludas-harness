@@ -329,9 +329,11 @@ function loadDeny(root = pluginRoot()) {
   return JSON.parse(readFileSync(join(root, 'config', 'deny.json'), 'utf8')).deny;
 }
 
-/** 外れた項目: 以前の一覧にあって、いまの一覧にない項目。deny.json の removed（なければ空）。 */
+/** 外れた項目: 以前の一覧にあって、いまの一覧にない項目。deny.json の removed（なければ空）。配列でなければ、一覧の誤りとして止める。 */
 function loadRemoved(root = pluginRoot()) {
-  return JSON.parse(readFileSync(join(root, 'config', 'deny.json'), 'utf8')).removed ?? [];
+  const removed = JSON.parse(readFileSync(join(root, 'config', 'deny.json'), 'utf8')).removed ?? [];
+  if (!Array.isArray(removed)) throw new CliError('deny.json の removed が配列ではありません');
+  return removed;
 }
 
 function settingsPathOf(project) {
@@ -366,7 +368,9 @@ export function mergeDeny(project, root = pluginRoot()) {
   if (current !== undefined && !Array.isArray(current)) throw new CliError('permissions.deny が配列ではありません');
   const wanted = loadDeny(root);
   const gone = new Set(loadRemoved(root));
-  const removed = (current ?? []).filter((d) => gone.has(d));
+  const overlap = wanted.filter((d) => gone.has(d));
+  if (overlap.length > 0) throw new CliError(`deny.json の deny と removed に同じ項目があります: ${overlap.join(', ')}`);
+  const removed = [...new Set((current ?? []).filter((d) => gone.has(d)))];
   const kept = (current ?? []).filter((d) => !gone.has(d));
   const have = new Set(kept);
   const added = wanted.filter((d) => !have.has(d));

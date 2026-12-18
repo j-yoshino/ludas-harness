@@ -8,7 +8,7 @@
 | `deny` | 文字列の配列 | 12 件（anvil-harness 0.6.0 の setup が追加する一覧と同じ） | `Skill(speckit-taskstoissues)` を含まない（FR-001） |
 | `removed`（新規） | 文字列の配列 | `["Skill(speckit-taskstoissues)"]` | 以前の一覧にあって、いまの一覧にない項目。setup が導入先から外す（FR-005） |
 
-制約: `deny` と `removed` に、同じ項目が入ってはならない。`removed` の項目は、完全一致で外す。
+制約: `deny` と `removed` に、同じ項目が入ってはならない（`merge-deny` は、重なりがあれば、何も書かずにエラーにする）。`removed` は配列で、なければ空として扱う。`removed` の項目は、完全一致で外す。
 
 ## 2. `merge-deny` の結果
 

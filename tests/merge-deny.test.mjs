@@ -2,11 +2,12 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { mergeDeny } from '../plugins/ludas-harness/scripts/ludas-rules.mjs';
 import { PLUGIN_DIR, makeProject, runCli, read, readJson, listFiles, cleanup } from './helpers.mjs';
 
 after(cleanup);
 
-// anvil-harness の setup が追加する12件（anvil-harness 0.6.0）
+// anvil-harness の setup が追加する12 件（anvil-harness 0.6.0）
 const ANVIL_DENY = [
   'Skill(superpowers:brainstorming)',
   'Skill(superpowers:writing-plans)',
@@ -24,13 +25,13 @@ const ANVIL_DENY = [
 const SETTINGS = '.claude/settings.json';
 const run = (project) => runCli(['merge-deny', '--project', project]);
 
-test('止めるスキルの一覧は、anvil-harness の setup が追加する12件と一致する（SC-003、機能 015 の SC-001）', () => {
+test('止めるスキルの一覧は、anvil-harness の setup が追加する12 件と一致する（SC-003、機能 015 の SC-001）', () => {
   const deny = JSON.parse(readFileSync(join(PLUGIN_DIR, 'config', 'deny.json'), 'utf8'));
   assert.deepEqual([...deny.deny].sort(), [...ANVIL_DENY].sort());
   assert.equal(deny.basedOn, '0.6.0');
 });
 
-test('settings.json がなければ、新しく作って12件すべてを書く（FR-009）', () => {
+test('settings.json がなければ、新しく作って12 件すべてを書く（FR-009）', () => {
   const project = makeProject();
   const r = run(project);
   assert.equal(r.code, 0);
@@ -148,4 +149,31 @@ test('外れた 1 件が残っていても、導入先の確認（check-anvil）
   assert.equal(r.code, 0);
   assert.equal(r.json.ok, true, JSON.stringify(r.json));
   assert.deepEqual(r.json.missing, []);
+});
+
+test('導入先に同じ外れた項目が複数あっても、すべて外し、結果の removed には 1 回だけ入れる', () => {
+  const project = makeProject({ settings: { permissions: { deny: [OLD, ...ANVIL_DENY, OLD] } } });
+  const r = run(project);
+  assert.deepEqual(r.json.removed, [OLD]);
+  assert.deepEqual(readJson(project, SETTINGS).permissions.deny, ANVIL_DENY);
+});
+
+const rootWith = (deny) => makeProject({ files: { 'config/deny.json': JSON.stringify(deny) } });
+
+test('deny.json の removed が配列でなければ、何も書かずにエラーにする。removed がなければ、空として扱う', () => {
+  const root = rootWith({ basedOn: '0.6.0', deny: ['Skill(a)'], removed: 'Skill(b)' });
+  const project = makeProject({ settings: { permissions: { deny: ['Skill(b)'] } } });
+  const before = read(project, SETTINGS);
+  assert.throws(() => mergeDeny(project, root), /removed が配列ではありません/);
+  assert.equal(read(project, SETTINGS), before);
+  const none = rootWith({ basedOn: '0.6.0', deny: ['Skill(a)'] });
+  assert.deepEqual(mergeDeny(makeProject({ settings: { permissions: { deny: ['Skill(a)'] } } }), none).removed, []);
+});
+
+test('deny.json の deny と removed に同じ項目があれば、何も書かずにエラーにする（一覧の誤りを、導入先に持ち込まない）', () => {
+  const root = rootWith({ basedOn: '0.6.0', deny: ['Skill(a)', 'Skill(b)'], removed: ['Skill(b)'] });
+  const project = makeProject({ settings: { permissions: { deny: ['Skill(b)'] } } });
+  const before = read(project, SETTINGS);
+  assert.throws(() => mergeDeny(project, root), /同じ項目/);
+  assert.equal(read(project, SETTINGS), before);
 });

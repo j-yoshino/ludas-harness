@@ -152,6 +152,7 @@ test('README が、0.15.0 での、止める対象の一覧の見直し（anvil-
   assert.match(readme, /`Skill\(speckit-taskstoissues\)`/);
   assert.match(readme, /0\.6\.0/);
   assert.match(readme, /`\/ludas-harness:setup`/);
+  assert.match(readme, /同じ文字列を、ユーザーが自分で足していた場合も、外れます/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });
 
