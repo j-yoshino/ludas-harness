@@ -112,7 +112,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" apply --project <対象プ�
 node "${CLAUDE_PLUGIN_ROOT}/scripts/ludas-rules.mjs" merge-deny --project <対象プロジェクトのルート>
 ```
 
-開発フローで使わないと定めたスキルを、`.claude/settings.json` の `permissions.deny` に、足りない分だけ足す。既存の設定は消えない。`added` が空なら、「すでに書かれています」と伝える。
+開発フローで使わないと定めたスキルを、`.claude/settings.json` の `permissions.deny` に、足りない分だけ足す。止める対象から外れた項目（以前の一覧にあって、いまの一覧にない項目）が残っていれば、その項目だけを外す。ユーザーが自分で足したほかの設定は消えない。`added` が空なら、「すでに書かれています」と伝える。`removed` が空でないときは、「止める対象から外れた項目を、導入先から外しました」と、外した項目を示す（`added` と並べて報告する）。`removed` が空なら、何も言わない。
 
 この設定が、プラグイン内のスキルに実際に効くかは、確認していない。ユーザーに、「設定を書くところまでを行い、実際に止まるかは確認していません」と伝える。
 

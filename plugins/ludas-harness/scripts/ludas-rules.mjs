@@ -329,6 +329,13 @@ function loadDeny(root = pluginRoot()) {
   return JSON.parse(readFileSync(join(root, 'config', 'deny.json'), 'utf8')).deny;
 }
 
+/** 外れた項目: 以前の一覧にあって、いまの一覧にない項目。deny.json の removed（なければ空）。配列でなければ、一覧の誤りとして止める。 */
+function loadRemoved(root = pluginRoot()) {
+  const removed = JSON.parse(readFileSync(join(root, 'config', 'deny.json'), 'utf8')).removed ?? [];
+  if (!Array.isArray(removed)) throw new CliError('deny.json の removed が配列ではありません');
+  return removed;
+}
+
 function settingsPathOf(project) {
   return join(project, '.claude', 'settings.json');
 }
@@ -346,7 +353,10 @@ function readSettings(project) {
   }
 }
 
-/** permissions.deny に、止めるスキルを足りない分だけ足す（和集合。既存の設定は消さない: FR-009）。 */
+/**
+ * permissions.deny に、止めるスキルを足りない分だけ足し、外れた項目（removed）だけを外す。
+ * それ以外の既存の設定は消さない（機能 009 の FR-009。外れた項目を外すのは、機能 015）。
+ */
 export function mergeDeny(project, root = pluginRoot()) {
   const settings = readSettings(project);
   const next = settings ?? {};
@@ -357,11 +367,16 @@ export function mergeDeny(project, root = pluginRoot()) {
   const current = permissions?.deny;
   if (current !== undefined && !Array.isArray(current)) throw new CliError('permissions.deny が配列ではありません');
   const wanted = loadDeny(root);
-  const have = new Set(current ?? []);
+  const gone = new Set(loadRemoved(root));
+  const overlap = wanted.filter((d) => gone.has(d));
+  if (overlap.length > 0) throw new CliError(`deny.json の deny と removed に同じ項目があります: ${overlap.join(', ')}`);
+  const removed = [...new Set((current ?? []).filter((d) => gone.has(d)))];
+  const kept = (current ?? []).filter((d) => !gone.has(d));
+  const have = new Set(kept);
   const added = wanted.filter((d) => !have.has(d));
-  const result = { added, alreadyPresent: wanted.length - added.length };
-  if (added.length === 0 && settings !== null) return result; // 足すものがなければ、ファイルに触れない（FR-012）
-  next.permissions = { ...(permissions ?? {}), deny: [...(current ?? []), ...added] };
+  const result = { added, alreadyPresent: wanted.length - added.length, removed };
+  if (added.length === 0 && removed.length === 0 && settings !== null) return result; // 足すものも外すものもなければ、ファイルに触れない（機能 009 の FR-012）
+  next.permissions = { ...(permissions ?? {}), deny: [...kept, ...added] };
   mkdirSync(dirname(settingsPathOf(project)), { recursive: true });
   writeFileSync(settingsPathOf(project), `${JSON.stringify(next, null, 2)}\n`);
   return result;
