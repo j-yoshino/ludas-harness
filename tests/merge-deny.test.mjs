@@ -6,7 +6,7 @@ import { PLUGIN_DIR, makeProject, runCli, read, readJson, listFiles, cleanup } f
 
 after(cleanup);
 
-// anvil-harness の setup が追加する13件（anvil-harness 0.5.0）
+// anvil-harness の setup が追加する12件（anvil-harness 0.6.0）
 const ANVIL_DENY = [
   'Skill(superpowers:brainstorming)',
   'Skill(superpowers:writing-plans)',
@@ -20,18 +20,17 @@ const ANVIL_DENY = [
   'Skill(mattpocock-skills:implement-spec)',
   'Skill(mattpocock-skills:pr)',
   'Skill(mattpocock-skills:wayfinder)',
-  'Skill(speckit-taskstoissues)',
 ];
 const SETTINGS = '.claude/settings.json';
 const run = (project) => runCli(['merge-deny', '--project', project]);
 
-test('止めるスキルの一覧は、anvil-harness の setup が追加する13件と一致する（SC-003）', () => {
+test('止めるスキルの一覧は、anvil-harness の setup が追加する12件と一致する（SC-003、機能 015 の SC-001）', () => {
   const deny = JSON.parse(readFileSync(join(PLUGIN_DIR, 'config', 'deny.json'), 'utf8'));
   assert.deepEqual([...deny.deny].sort(), [...ANVIL_DENY].sort());
-  assert.equal(deny.basedOn, '0.5.0');
+  assert.equal(deny.basedOn, '0.6.0');
 });
 
-test('settings.json がなければ、新しく作って13件すべてを書く（FR-009）', () => {
+test('settings.json がなければ、新しく作って12件すべてを書く（FR-009）', () => {
   const project = makeProject();
   const r = run(project);
   assert.equal(r.code, 0);
@@ -92,4 +91,61 @@ test('失敗したときは、余計なファイルを作らない', () => {
   const project = makeProject({ settings: '{ broken' });
   run(project);
   assert.deepEqual(listFiles(project), ['.claude/settings.json']);
+});
+
+// 外れた項目（機能 015）: 以前の一覧にあって、いまの一覧にない項目だけを、導入先から外す
+const OLD = 'Skill(speckit-taskstoissues)';
+
+test('外れた項目だけを外し、ユーザーが足した設定と順序は残し、足りない項目は足す。外した項目を removed に返す（機能 015 の FR-005）', () => {
+  const kept = ['Skill(mine)', ...ANVIL_DENY.slice(0, 3)];
+  const project = makeProject({ settings: { permissions: { deny: ['Skill(mine)', OLD, ...ANVIL_DENY.slice(0, 3)] } } });
+  const r = run(project);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(r.json.removed, [OLD]);
+  assert.equal(r.json.added.length, ANVIL_DENY.length - 3);
+  assert.equal(r.json.alreadyPresent, 3);
+  const deny = readJson(project, SETTINGS).permissions.deny;
+  assert.deepEqual(deny.slice(0, kept.length), kept, 'ユーザーの設定と既存の順序が残る');
+  assert.ok(!deny.includes(OLD));
+  assert.equal(deny.length, kept.length + r.json.added.length);
+});
+
+test('外れた 1 件だけを持つ導入先でも、1 件が外れ、ファイルが書き換わる', () => {
+  const project = makeProject({ settings: { permissions: { deny: [OLD, ...ANVIL_DENY] } } });
+  const r = run(project);
+  assert.deepEqual(r.json.removed, [OLD]);
+  assert.deepEqual(r.json.added, []);
+  assert.deepEqual(readJson(project, SETTINGS).permissions.deny, ANVIL_DENY);
+});
+
+test('外れた項目がなく、足す項目もなければ、removed は空で、ファイルを書き換えない（機能 009 の FR-012）', () => {
+  const compact = JSON.stringify({ permissions: { deny: ANVIL_DENY } });
+  const project = makeProject({ settings: compact });
+  const r = run(project);
+  assert.deepEqual(r.json.removed, []);
+  assert.equal(read(project, SETTINGS), compact);
+});
+
+test('settings.json がない、または permissions.deny がない導入先では、removed は空で、エラーにならず、12 件が書かれる', () => {
+  const none = makeProject();
+  const r1 = run(none);
+  assert.equal(r1.code, 0);
+  assert.deepEqual(r1.json.removed, []);
+  assert.equal(readJson(none, SETTINGS).permissions.deny.length, ANVIL_DENY.length);
+  const noDeny = makeProject({ settings: { env: { FOO: 'bar' } } });
+  const r2 = run(noDeny);
+  assert.equal(r2.code, 0);
+  assert.deepEqual(r2.json.removed, []);
+  assert.deepEqual(readJson(noDeny, SETTINGS).env, { FOO: 'bar' });
+});
+
+test('外れた 1 件が残っていても、導入先の確認（check-anvil）は不足と報告しない（機能 015 の US3 シナリオ 2）', () => {
+  const project = makeProject({
+    settings: { enabledPlugins: { 'anvil-harness@anvil-marketplace': true }, permissions: { deny: [...ANVIL_DENY, OLD] } },
+    files: { '.specify/x': 'y' },
+  });
+  const r = runCli(['check-anvil', '--project', project]);
+  assert.equal(r.code, 0);
+  assert.equal(r.json.ok, true, JSON.stringify(r.json));
+  assert.deepEqual(r.json.missing, []);
 });
