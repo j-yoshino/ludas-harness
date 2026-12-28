@@ -1,4 +1,4 @@
-<!-- source: rules/cpp/core-guidelines.md · source-sha256: 69ee763778c90b7d943ae200042f99bdff4d89d43f5d54306f75528cec440e22 -->
+<!-- source: rules/cpp/core-guidelines.md · source-sha256: 487c9d1a537f66f3782df78377de541f019a5ba92c1873e3d3e33f156e712649 -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.hpp`、`**/*.cc`、`**/*.hh`、`**/*.cxx`、`**/*.h`、`**/CMakeLists.txt`
@@ -8,7 +8,7 @@
 > このファイルは [common/coding-style.md](../common/coding-style.md) を C++ 固有の内容で拡張する。
 > **Source**: https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
 > **License**: Standard C++ Foundation license（個人利用および社内業務利用のみ）。このファイルは要約した言い換えであり、複製ではない。
-> **Retrieved**: 2026-11-29
+> **Retrieved**: 2026-12-28
 > **Citations**: `(F.15)` は C++ Core Guidelines のルール ID である。
 > **Precedence**: エンジン固有のルール > このファイル > この一式の `coding-style.md`。ルールが衝突する場合は上位が優先し、衝突しないルールはすべて適用する。
 
@@ -74,6 +74,8 @@
 - 可能な限りキャストを避ける (ES.48)
 - キャストが避けられないときは名前付きキャストを使う (ES.49)
 - どちらでも書けるなら、インデックスループより範囲 `for` を優先する (ES.71)
+- 明らかなループ変数があるときは、`while` ループより `for` ループを優先する (ES.72)
+- 明らかなループ変数がないときは、`for` ループより `while` ループを優先する (ES.73)
 
 ## Error handling
 - 関数が役割を果たせないときは例外を投げる (E.2)

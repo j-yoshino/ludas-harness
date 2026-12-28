@@ -61,6 +61,7 @@ while (1)
 
 - The official guidelines have no rule for how to write an infinite loop. C++ Core Guidelines ES.87 asks for an explicit comparison when an integer is used as a condition, because an integer can have more than two values; it does not mention the literal `1` of an infinite loop.
 - ES.77 asks for as few `break` and `continue` as possible, because they are easy to overlook in a long loop body. It does not conflict here, because `break` is the only exit of an infinite loop. `while (1)` is a project rule, and it takes precedence over the official guideline wherever they differ.
+- `while (1)` also takes precedence over ES.72 in `core-guidelines.md`: write an infinite loop as `while (1)` even when it has a counter.
 
 ## Initialization
 

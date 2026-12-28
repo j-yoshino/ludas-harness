@@ -10,7 +10,7 @@
 
 | 出典 | URL | ライセンス | 取得した日 | 範囲 | 要約ファイル |
 |------|-----|------------|------------|------|--------------|
-| C++ Core Guidelines | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines | Standard C++ Foundation の独自ライセンス（個人・社内利用に限る） | 2026-11-29 | I、F、C、R、ES、E、NL、CP | `cpp/core-guidelines.md` |
+| C++ Core Guidelines | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines | Standard C++ Foundation の独自ライセンス（個人・社内利用に限る） | 2026-12-28 | I、F、C、R、ES、E、NL、CP | `cpp/core-guidelines.md` |
 | Microsoft: C# identifier naming rules and conventions | https://learn.microsoft.com/ja-jp/dotnet/csharp/fundamentals/coding-style/identifier-names | CC BY 4.0（dotnet/docs） | 2026-11-29 | ページ全体（ドキュメントのサンプル専用の項目を除く） | `csharp/ms-identifier-names.md` |
 | Microsoft: Common C# code conventions | https://learn.microsoft.com/ja-jp/dotnet/csharp/fundamentals/coding-style/coding-conventions | CC BY 4.0（dotnet/docs） | 2026-11-29 | 言語の指針、スタイル（セキュリティの節と、ドキュメントのサンプル専用の項目を除く） | `csharp/ms-coding-conventions.md` |
 | Unity: Naming and code style tips for C# scripting in Unity | https://unity.com/ja/how-to/naming-and-code-style-tips-c-scripting-unity | 転記を許すライセンスの表示を確認できていない（要約のみ） | 2026-11-29 | 識別子名、ケーシング、イベント、名前空間ほか | `unity/unity-style.md` |
