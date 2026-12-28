@@ -1,20 +1,15 @@
 {
   "language": "japanese",
   "model": "sonnet",
-  "advisorModel": "opus",
   "effortLevel": "medium",
-  "disableWorkflows": false,
+  "enableWorkflows": true,
+  "teammateMode": "auto",
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
-  "enabledPlugins": {
-    "anvil-harness@anvil-marketplace": true,
-    "mattpocock-skills@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "i-have-adhd@i-have-adhd": true
-  },
   "permissions": {
+    "defaultMode": "auto",
     "deny": [
       "Skill(superpowers:brainstorming)",
       "Skill(superpowers:writing-plans)",
@@ -29,5 +24,11 @@
       "Skill(mattpocock-skills:pr)",
       "Skill(mattpocock-skills:wayfinder)"
     ]
+  },
+  "enabledPlugins": {
+    "anvil-harness@anvil-marketplace": true,
+    "mattpocock-skills@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "i-have-adhd@i-have-adhd": true
   }
 }
