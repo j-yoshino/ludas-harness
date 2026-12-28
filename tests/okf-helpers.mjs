@@ -59,7 +59,7 @@ export const CODING_STYLE_HEADINGS = {
   'csharp/coding-style.md': ['File Encoding', 'Formatting', 'Parameters', 'Overriding', 'Algorithms', 'Numeric Literals', 'Control Statements', 'Line Breaks in Conditions', 'Loops', 'Using Directives', 'Protected Members', 'Unity Prefixes', 'Comments', 'Expression-Bodied Members'],
   'go/coding-style.md': ['File Encoding', 'Flag Names'],
   'rust/coding-style.md': ['File Encoding', 'Line Breaks in Conditions'],
-  'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Parameters', 'Integer Types', 'Widgets', 'Local Variables'],
+  'unreal/coding-style.md': ['Checking Builds', 'Algorithms', 'Comments', 'Class Layout', 'Enumerations', 'Memory Management', 'Containers and Strings', 'Headers', 'Object Creation', 'Object Validity', 'Parameters', 'Integer Types', 'Widgets', 'Local Variables'],
 };
 
 export const ALLOWED_TYPES = ['Rule', 'Guideline Summary'];
