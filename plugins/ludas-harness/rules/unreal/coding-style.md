@@ -56,6 +56,20 @@ paths:
 - Do not use `new` or `delete`. Create objects with `NewObject`, `CreateDefaultSubobject` or `SpawnActor`.
 - Leave destruction to the garbage collector. Do not `delete` a `UObject`.
 
+## Object Validity
+
+- Check whether a reference to a `UObject`-derived type is usable with `IsValid()`. Do not use `!= nullptr`, `== nullptr` or `if (Object)` for it. `IsValid()` returns true only for an object that is non-null, reachable and not pending kill or garbage, while a comparison with `nullptr` lets an object that is marked for destruction pass.
+- This applies to the condition of `check`, `ensure` and `ensureAlways` too. There is no exception, not even right after the object is created.
+- The `IsValid()` of this section is the global function, for `UObject`-derived types only, not for other types such as `F` structs and classes. The `IsValid()` member function of a pointer type such as `TWeakObjectPtr` or `TSharedPtr` is outside this section, so keep using it. `IsValid()` does not replace how a reference is held: a raw pointer without `UPROPERTY` dangles after garbage collection, and `IsValid()` cannot make it safe (Memory Management).
+
+```cpp
+// Bad: an actor that is marked for destruction passes.
+check(TargetActor != nullptr);
+
+// Good
+check(IsValid(TargetActor));
+```
+
 ## Parameters
 
 - Pass a `UObject`-derived type by pointer, not by reference. When the function does not modify the object, pass a pointer to `const` (`const AActor*`), as the Epic standard asks for const correctness.
@@ -71,7 +85,7 @@ paths:
 ## Widgets
 
 - In a parent class of a widget blueprint (WBP) that several screens share, bind a widget with `meta = (BindWidgetOptional)` when some screens have it and others do not. `meta = (BindWidget)` fails to compile the WBP of any screen that has no widget of that name, and so that screen can no longer use the parent class.
-- A `BindWidgetOptional` member is `nullptr` on a screen that has no such widget. Check it for `nullptr` before you use it. Do not use `ensureAlways` or `check` for it: a missing widget is expected on those screens, so it is not an error.
+- A `BindWidgetOptional` member is `nullptr` on a screen that has no such widget. Check it with `IsValid()` before you use it. Do not use `ensureAlways` or `check` for it: a missing widget is expected on those screens, so it is not an error.
 - Keep `meta = (BindWidget)` for a widget that every screen has.
 - With `BindWidget` and `BindWidgetOptional`, the name of the widget in the WBP must match the name of the member.
 - Mark a member that you fetch yourself (for example with `GetWidgetFromName`) and keep in a field with `UPROPERTY(Transient)`. You fill it at run time, so the engine must not serialize this reference. This follows the rule above to hold a `UObject` in a `UPROPERTY`. This does not apply to a member bound with `BindWidget` or `BindWidgetOptional`, because the engine fills those.
