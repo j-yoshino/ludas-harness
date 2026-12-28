@@ -84,25 +84,27 @@ for (const file of [CPP, CS]) {
     assert.match(s, /so that the exit/);
   });
 
-  test(`LP6: ${file} の Loops に、無限ループのコード例があり、if から break で抜ける（FR-005）`, () => {
+  test(`LP6: ${file} の Loops に、悪い例（条件つきの while）と良い例（if から break で抜ける無限ループ）がある（機能 018 の FR-003）`, () => {
     const blocks = codeBlocks(sectionOf(read(file), 'Loops') ?? '');
     assert.equal(blocks.length, 1, 'コードブロックが 1 つでない');
     const head = file === CPP ? 'while (1)' : 'while (true)';
-    assert.ok(blocks[0].body.startsWith(`${head}\n{\n`), `例が ${head} で始まっていない`);
-    assert.match(blocks[0].body, /\n\n    if \(IsFinished\(\)\)\n    \{\n        break;\n    \}\n\}\n$/, '前に空行があり、if から break で抜けている');
+    const bad = '// Bad\nwhile (!IsFinished())\n{\n    Update();\n}\n';
+    const good = `// Good\n${head}\n{\n    if (IsFinished())\n    {\n        break;\n    }\n\n    Update();\n}\n`;
+    assert.equal(blocks[0].body, `${bad}\n${good}`);
   });
 }
 
 // US3: 公式規約との関係（LP5）。記録は、C++ の規則の行に書く。SOURCE.md と要約は変えない。
-test('LP5: C++ の Loops の最後の 2 つの項目に、公式規約との関係（ES.87、ES.77、この規則が優先すること）がある（FR-006）', () => {
+test('LP5: C++ の Loops の最後の 4 つの項目に、公式規約との関係（ES.87、ES.77、ES.72、ES.73、この規則が優先すること）がある（FR-006、機能 018 の FR-005）', () => {
   const s = sectionOf(read(CPP), 'Loops');
   assert.ok(s, '節 Loops がない');
-  const [es87, es77] = s.trimEnd().split('\n').slice(-3).filter((l) => l.startsWith('- '));
+  const [es87, es77, , es73] = s.trimEnd().split('\n').slice(-4);
   assert.match(es87, /^- The official guidelines have no rule for how to write an infinite loop\./);
   assert.match(es87, /ES\.87 asks for an explicit comparison/);
   assert.match(es87, /does not mention the literal `1`/);
   assert.match(es77, /^- ES\.77 asks for as few `break` and `continue` as possible/);
   assert.match(es77, /takes precedence over the official guideline/);
+  assert.equal(es73, '- The `while` loop of ES.73 in `core-guidelines.md` is also written as `while (1)` with `break`.');
   // 一次資料で確かめられなかった言い回し（レビューの指摘）を、使わない。
   assert.doesNotMatch(s, /doubts|suspicious/);
 });

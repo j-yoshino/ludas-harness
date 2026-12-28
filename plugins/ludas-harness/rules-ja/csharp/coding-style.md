@@ -1,4 +1,4 @@
-<!-- source: rules/csharp/coding-style.md · source-sha256: d65d5933b2ae70a03368a345440b7383f4814b3afbbe0f5e361465b56c2e899f -->
+<!-- source: rules/csharp/coding-style.md · source-sha256: f6a516b699efa3bfcbaebed7bb1a82c47e5d3f46b25f3db9a4befbab796b706c -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cs`、`**/*.csx`
@@ -46,17 +46,27 @@ public int Area() => width * height;
 ## ループ
 
 - 無限ループ（`break` か `return` でしか抜けないループ）は、`while (true)` と書く。`for (;;)` や `do` ループでは書かない。書き方を 1 つにすると、検索しやすくなり、レビューで書き方が話題になることもなくなる。
-- 無限ループを抜ける条件は、ループの本体に `if` で書き、`break` で抜ける。出口が `while` の行に隠れず、本体にあるようにするためである。`while` の条件には入れない。
+- `while` ループは、すべてこの形で書く。`while (i < count)` のような条件つきの `while` も、`do` ループも書かない。`while (reader.Read())` のように、条件の中で値を取り出すループも、例外にしない。本体で値を取り出し、失敗したら `break` で抜ける。`while` の行を見れば、出口は本体の中にあると分かる。
+- 回数や範囲が決まっているループは、`for` か `foreach` で書く。条件つきのループを、`for (; condition;)` に置き換えない。
+- 無限ループを抜ける条件は、ループの本体に `if` で書き、`break` か `return` で抜ける。出口が `while` の行に隠れず、本体にあるようにするためである。`while` の条件には入れない。
+- 本体を必ず 1 回は実行するときは、`do` ループを書かず、`break` で抜ける `if` を本体の最後に置く。このように最後で確認するループでは、`continue` を使わない。確認が飛ばされるためである。
 
 ```csharp
-while (true)
+// Bad
+while (!IsFinished())
 {
     Update();
+}
 
+// Good
+while (true)
+{
     if (IsFinished())
     {
         break;
     }
+
+    Update();
 }
 ```
 

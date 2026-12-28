@@ -48,17 +48,27 @@ public int Area() => width * height;
 ## Loops
 
 - Write an infinite loop, one that only `break` or `return` leaves, as `while (true)`. Do not write it as `for (;;)` or a `do` loop. One form is easy to search for and ends the review comments about how to write it.
-- Write the condition that leaves an infinite loop in the loop body, as an `if`, and leave with `break`, so that the exit is found in the body and not hidden in the `while` line. Do not put it in the `while` condition.
+- Write every `while` loop in that form. Do not write a `while` with a condition, such as `while (i < count)`, and do not write a `do` loop. A loop that fetches a value in its condition, such as `while (reader.Read())`, is no exception: fetch the value in the body, and leave with `break` when that fails. A reader who sees a `while` line then knows that the exit is in the body.
+- Use `for` or `foreach` when the count or the range of the loop is known. Do not turn a loop with a condition into `for (; condition;)`.
+- Write the condition that leaves an infinite loop in the loop body, as an `if`, and leave with `break` or `return`, so that the exit is found in the body and not hidden in the `while` line. Do not put it in the `while` condition.
+- For a body that must run at least once, do not write a `do` loop: put the `if` that leaves with `break` at the end of the body. In a loop checked at the end like this, do not use `continue`, because it skips the check.
 
 ```csharp
-while (true)
+// Bad
+while (!IsFinished())
 {
     Update();
+}
 
+// Good
+while (true)
+{
     if (IsFinished())
     {
         break;
     }
+
+    Update();
 }
 ```
 
