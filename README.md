@@ -111,7 +111,7 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 `0.17.0` では、Unreal の rules に、`UObject` の有効性の判定の規則を足しました（機能 017）。`UObject` 派生の参照が使えるかは、`!= nullptr` ではなく `IsValid()` で判定します。`check` と `ensure` の条件式も同じです。インターフェイスは、中身の `UObject` を判定します。`BindWidgetOptional` のメンバーの判定も `IsValid()` にそろえ、メモリ管理の節の `TObjectPtr` の説明も直しました。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
 
-`0.18.0` では、C++ と C# の rules のループの書き方を強めました（機能 018）。`while` は、`while (1)`（C# は `while (true)`）と、本体の中の `break` か `return` だけで書きます。条件つきの `while` と `do` ループは書きません。回数や範囲が決まっているループは、`for` か範囲 `for`（C# は `foreach`）を使います。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
+`0.18.0` では、C++ と C# の rules のループの書き方を強めました（機能 018）。`while` は、`while (1)`（C# は `while (true)`）と、本体の中の `break` か `return` だけで書きます。条件つきの `while` と `do` ループは書きません。範囲の要素を順にたどるときは範囲 `for`（C# は `foreach`）を、1 つのループ変数の初期化、条件、更新を書けるときは `for` を使います。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
 
 ### 再実行したとき
 

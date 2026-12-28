@@ -36,6 +36,15 @@
 
 - [x] T010 `specs/018-while-infinite-only/quickstart.md` の 1〜7 を実行し、変えたファイルの改行が CRLF のままであることを確かめる
 
+## Phase 6: レビューの指摘の修正
+
+先に spec.md（FR-002、FR-004）と契約を直してから、次を行う。
+
+- [x] T011 `tests/while-infinite-only.test.mjs` と `tests/manifest.test.mjs` を直し、Red を確かめる: 新しい `for` の使い分け、項目をまとめた文、訳の ES.73 と `break` か `return` と範囲のループ、要約。`rules/cpp` と `rules/csharp` のコード例に、`// Bad` 以外の条件つきの `while` と `do` がないことも確かめる
+- [x] T012 `plugins/ludas-harness/rules/{cpp,csharp}/coding-style.md` と `rules-ja/{cpp,csharp}/coding-style.md` の節を、直した契約の全文に置き換え、`node tools/rules-ja.mjs stamp` を実行する
+- [x] T013 `README.md` と `CHANGELOG.md` の 0.18.0 の要約を、契約の文に直す
+- [x] T014 `specs/018-while-infinite-only/quickstart.md` の 1〜7 を実行する
+
 ## Dependencies
 
 T001 → T002〜T004 → T005、T006 → T007〜T009 → T010

@@ -178,7 +178,7 @@ test('README が、0.18.0 での、while を無限ループと break だけで�
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
   const para = readme.split('\n\n').find((p) => p.startsWith('`0.18.0` では、'));
   assert.ok(para, '0.18.0 の段落がない');
-  for (const s of ['機能 018', '`while (1)`', '`while (true)`', '条件つきの `while` と `do` ループは書きません', '/ludas-harness:setup']) assert.ok(para.includes(s), s);
+  for (const s of ['機能 018', '`while (1)`', '`while (true)`', '条件つきの `while` と `do` ループは書きません', '更新を書けるときは `for`', '/ludas-harness:setup']) assert.ok(para.includes(s), s);
   assert.doesNotMatch(para, /\bECC\b/);
 });
 
