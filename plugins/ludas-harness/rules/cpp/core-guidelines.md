@@ -19,7 +19,7 @@ sources:
 > This file extends [common/coding-style.md](../common/coding-style.md) with C++ specific content.
 > **Source**: https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
 > **License**: Standard C++ Foundation license (personal and internal business use only). This file is a condensed paraphrase, not a copy.
-> **Retrieved**: 2026-11-29
+> **Retrieved**: 2026-12-28
 > **Citations**: `(F.15)` is the rule ID in the C++ Core Guidelines.
 > **Precedence**: engine-specific rules > this file > the `coding-style.md` of this set. Where rules conflict, the higher one wins; non-conflicting rules all apply.
 
@@ -85,6 +85,8 @@ sources:
 - Avoid casts where possible (ES.48)
 - When a cast is unavoidable, use a named cast (ES.49)
 - Prefer range-`for` over index loops when both work (ES.71)
+- Prefer a `for` loop to a `while` loop when there is an obvious loop variable (ES.72)
+- Prefer a `while` loop to a `for` loop when there is no obvious loop variable (ES.73)
 
 ## Error handling
 - Throw an exception when a function cannot fulfil its task (E.2)
