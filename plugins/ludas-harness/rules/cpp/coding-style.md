@@ -44,24 +44,36 @@ paths:
 
 ## Loops
 
-- Write an infinite loop, one that only `break` or `return` leaves, as `while (1)`. Do not write it as `while (true)`, `for (;;)` or a `do` loop. One form is easy to search for and ends the review comments about how to write it.
-- Write the condition that leaves an infinite loop in the loop body, as an `if`, and leave with `break`, so that the exit is found in the body and not hidden in the `while` line. Do not put it in the `while` condition.
+- Write every `while` loop as `while (1)`, including an infinite loop, one that only `break` or `return` leaves. Do not write `while (true)`, a `while` with a condition, such as `while (i < count)`, or a `do` loop, and do not write an infinite loop as `for (;;)`. One form is easy to search for and ends the review comments about how to write it.
+- A loop that reads from a stream or a reader, or fetches a value in its condition, such as `while (std::getline(stream, line))`, is no exception: write it as `while (1)`, not as a `for`, fetch the value in the body, and leave with `break` when that fails.
+- Use range-`for` to visit each element of a range. Use `for` when the initialization, the condition and the update of one loop variable can all be written in its three parts, as when counting or when following the `next` pointers of a list. Otherwise write `while (1)`. Do not write a `for` that has a condition and no update, such as `for (; condition;)`.
+- Write the condition that leaves a `while (1)` loop in the loop body, as an `if`, and leave with `break` or `return`, so that the exit is found in the body and not hidden in the `while` line. Do not put it in the `while` condition.
+- For a body that must run at least once, put the `if` that leaves with `break` at the end of the body. In a loop checked at the end like this, do not use `continue`, because it skips the check.
+- The `do { } while (0)` that wraps the body of a macro is not a loop, and this section does not apply to it.
 
 ```cpp
-while (1)
+// Bad
+while (!IsFinished())
 {
     Update();
+}
 
+// Good
+while (1)
+{
     if (IsFinished())
     {
         break;
     }
+
+    Update();
 }
 ```
 
 - The official guidelines have no rule for how to write an infinite loop. C++ Core Guidelines ES.87 asks for an explicit comparison when an integer is used as a condition, because an integer can have more than two values; it does not mention the literal `1` of an infinite loop.
-- ES.77 asks for as few `break` and `continue` as possible, because they are easy to overlook in a long loop body. It does not conflict here, because `break` is the only exit of an infinite loop. `while (1)` is a project rule, and it takes precedence over the official guideline wherever they differ.
+- ES.77 asks for as few `break` and `continue` as possible, because they are easy to overlook in a long loop body. This section requires `break` or `return` as the exit of a `while` loop, even where a condition could have been written. Writing every `while` loop as `while (1)`, with no condition and no `do` loop, is a project rule, and it takes precedence over the official guideline wherever they differ.
 - `while (1)` also takes precedence over ES.72 in `core-guidelines.md`: write an infinite loop as `while (1)` even when it has a counter.
+- The `while` loop of ES.73 in `core-guidelines.md` is also written as `while (1)` with `break`.
 
 ## Initialization
 
