@@ -167,12 +167,11 @@ test('README が、0.16.0 での、for と while の使い分けの 2 行（ES.7
 });
 
 test('README が、0.17.0 での、UObject の有効性を IsValid() で判定する規則を伝えている（機能 017 の FR-008）', () => {
-  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
-  assert.match(readme, /`0\.17\.0` では、/);
-  assert.match(readme, /機能 017/);
-  assert.match(readme, /`IsValid\(\)` で判定します/);
-  assert.match(readme, /`BindWidgetOptional`/);
-  assert.doesNotMatch(readme, /\bECC\b/);
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+  const para = readme.split('\n\n').find((p) => p.startsWith('`0.17.0` では、'));
+  assert.ok(para, '0.17.0 の段落がない');
+  for (const s of ['機能 017', '`IsValid()` で判定します', '`BindWidgetOptional`', 'インターフェイス', '`TObjectPtr`', '/ludas-harness:setup']) assert.ok(para.includes(s), s);
+  assert.doesNotMatch(para, /\bECC\b/);
 });
 
 test('README が、0.11.0 でのループの書き方の規則（C++ は while (1)、C# は while (true)、抜ける条件はループの本体に書いて break）を伝えている（機能 011 の FR-011）', () => {

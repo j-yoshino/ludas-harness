@@ -6,6 +6,12 @@
 - **Rationale**: 公式の API リファレンス（https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/CoreUObject/IsValid 、UE 5.9）の説明は "Return true if the object is usable: non-null, reachable and not pending kill or garbage"（2026-12-28 に、サブエージェントが取得して確認）。
 - **書かないこと**: GC の前に参照がいつ `nullptr` になるかは、書かない。公式の Unreal Object Handling のページは、破棄された Actor と Component の参照（反映対象のもの）が自動で `nullptr` になると述べるが、UE4 時代の文が残るページで、UE5 の挙動は確認できていない。規則は、この挙動に依存しない。
 
+## R1a. レビューの指摘で確かめたこと
+
+- Object Pointers のページ（UE 5.9）は、"`TObjectPtr` is only garbage collection safe if it is marked as a `UPROPERTY`" と述べる。
+- Interfaces のページは、`TScriptInterface` からオブジェクトを取り出すには `GetObject` を使うと述べる。インターフェイスのポインターを `UObject` 派生のクラス（例は `AActor`）へ `Cast` する例がある。`Cast<UObject>` の例そのものはない。
+- どちらも 2026-12-28 に、サブエージェントが取得して確認した。
+
 ## R2. 影響するテスト
 
 見出し 1 つと Widgets の文を仮に変えて `npm test` を実行した（実行後に元へ戻した）。746 件成功、5 件失敗。

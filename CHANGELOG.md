@@ -4,7 +4,7 @@ ludas-harness の版ごとの要約です。新しい版が上にあります。
 
 ## 0.17.0
 
-`0.17.0` では、Unreal の rules に、`UObject` の有効性の判定の規則を足しました（機能 017）。`UObject` 派生の参照が使えるかは、`!= nullptr` ではなく `IsValid()` で判定します。`check` と `ensure` の条件式も同じです。`BindWidgetOptional` のメンバーの判定も、`IsValid()` にそろえました。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
+`0.17.0` では、Unreal の rules に、`UObject` の有効性の判定の規則を足しました（機能 017）。`UObject` 派生の参照が使えるかは、`!= nullptr` ではなく `IsValid()` で判定します。`check` と `ensure` の条件式も同じです。インターフェイスは、中身の `UObject` を判定します。`BindWidgetOptional` のメンバーの判定も `IsValid()` にそろえ、メモリ管理の節の `TObjectPtr` の説明も直しました。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
 
 ## 0.16.0
 

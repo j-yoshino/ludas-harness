@@ -12,7 +12,7 @@
 
 ### Session 2026-12-28
 
-- Q: `BindWidgetOptional` のメンバーを使う前の判定も、`IsValid()` にそろえるか？ → A: そろえる。Widgets の節の文とコード例のコメントを `IsValid()` に直す。`ensureAlways` と `check` を使わない規則は残す
+- Q: `BindWidgetOptional` のメンバーを使う前の判定も、`IsValid()` にそろえるか？ → A: そろえる。Widgets の節の判定の文を `IsValid()` に直す（コード例のコメントの事実の説明は残す）。`ensureAlways` と `check` を使わない規則は残す
 - Q: `NewObject` の直後のように、破棄予定になり得ない場面も、例外なく `IsValid()` で判定するか？ → A: 例外なし。`UObject` 派生の有効性の判定は、すべて `IsValid()`
 
 ## User Scenarios & Testing *(mandatory)*
@@ -27,8 +27,8 @@ Unreal で C++ を書くエージェントと利用者は、`UObject` 派生の�
 
 **Acceptance Scenarios**:
 
-1. **Given** 直したあとの rules、**When** `unreal/coding-style.md` を読む、**Then** `UObject` 派生の有効性は `IsValid()` で判定し、`!= nullptr`、`== nullptr`、`if (Object)` で代用しないことと、その理由が書かれている。
-2. **Given** その規則、**When** 読む、**Then** `check` と `ensure` 系の条件式も同じであることが書かれている。
+1. **Given** 直したあとの rules、**When** `unreal/coding-style.md` を読む、**Then** `UObject` 派生の有効性は `IsValid()` で判定し、`!= nullptr`、`== nullptr`、`bool` への暗黙の変換で代用しないことと、その理由が書かれている。
+2. **Given** その規則、**When** 読む、**Then** `check` と `ensure` 系の条件式も同じであることと、インターフェイスの参照は中身の `UObject` を判定することが書かれている。
 3. **Given** その規則、**When** 読む、**Then** `UObject` 派生でない型（`F` で始まる型など）には使わないことと、`IsValid()` が参照の持ち方の代わりにならないこと（メモリ管理の節への参照）と、ポインター型のメンバー関数の `IsValid()` は規則の対象外であることが分かる。
 
 ---
@@ -69,15 +69,17 @@ Widgets の節は、`BindWidgetOptional` のメンバーを使う前に `nullptr
 
 ### Functional Requirements
 
-- **FR-001**: `unreal/coding-style.md` は、`UObject` 派生の参照の有効性を `IsValid()` で判定し、`nullptr` との比較や暗黙の真偽値で代用しないことを、理由（破棄予定の `UObject` は `nullptr` でない）とともに定めなければならない。
+- **FR-001**: `unreal/coding-style.md` は、`UObject` 派生の参照の有効性を `IsValid()` で判定し、`nullptr` との比較や、`bool` への暗黙の変換（`if (Object)`、`!Object`、`Object &&`、`Object ?`、`if (UFoo* Foo = Cast<UFoo>(X))`）で代用しないことを、理由（破棄予定の `UObject` は `nullptr` でない）とともに定めなければならない。
 - **FR-002**: 規則は、`check`、`ensure`、`ensureAlways` の条件式にも及ぶことを書かなければならない。
 - **FR-003**: 規則は、良い例と悪い例を 1 組持たなければならない。
 - **FR-004**: 規則は、`UObject` 派生でない型が対象外であることと、参照の持ち方の代わりにならないことを書かなければならない。あわせて、規則が指すのはグローバル関数の `IsValid()` で、`TWeakObjectPtr` や `TSharedPtr` などのポインター型のメンバー関数 `IsValid()` は対象外であることを書かなければならない。
-- **FR-005**: Widgets の節は、`BindWidgetOptional` のメンバーを `IsValid()` で判定する書き方に直し（コード例のコメントも含む）、ないのは正常なので `ensureAlways` と `check` を使わない規則は残さなければならない。`UObject` 派生の有効性の判定に、例外は設けない。
+- **FR-005**: Widgets の節は、`BindWidgetOptional` のメンバーを `IsValid()` で判定する書き方に直し（コード例のコメントの事実の説明は残す）、ないのは正常なので `ensureAlways` と `check` を使わない規則は残さなければならない。`UObject` 派生の有効性の判定に、例外は設けない。
 - **FR-006**: `IsValid()` の挙動についての記述は、公式の資料で確かめてから書かなければならない。
 - **FR-007**: 日本語訳は英語と同じ内容にし、訳が最新と判定されなければならない。
 - **FR-008**: プラグインの版を 0.16.0 から 0.17.0 に上げ、README と CHANGELOG.md に版の要約を足す。
-- **FR-009**: `unreal/coding-style.md` と訳のほかの rules、公式規約の要約、ルートの設定、過去の仕様（001〜016）は変えない。
+- **FR-011**: 規則は、インターフェイスの参照は中身の `UObject` を判定することを書かなければならない（`TScriptInterface` は `GetObject()`、インターフェイスの生ポインターは `Cast<UObject>` の結果を `IsValid()` に渡す）。
+- **FR-012**: 同じファイルの Memory Management の節の、`UObject` の持ち方の文を直さなければならない。`UPROPERTY` のないメンバーは、生ポインターでも `TObjectPtr` でも GC に対して安全でない（公式の Object Pointers のページ）。
+- **FR-009**: `unreal/coding-style.md` と訳のほかの rules（FR-012 の文を除く）、公式規約の要約、ルートの設定、過去の仕様（001〜016）は変えない。
 - **FR-010**: ECC の言及は `plugins/`、README.md、CHANGELOG.md で 0 件を保ち、日本語の文章は表記規則に従う。
 
 ## Success Criteria *(mandatory)*

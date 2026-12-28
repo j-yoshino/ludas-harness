@@ -109,7 +109,7 @@ claude plugin update ludas-harness@ludas-marketplace --scope project
 
 `0.16.0` では、C++ の公式規約の要約に、`for` と `while` の使い分けの 2 行（ES.72、ES.73）を足しました（機能 016）。明らかなループ変数があるときは `for` を、ないときは `while` を使います。無限ループを `while (1)` と書く規則は、変わりません。カウンターがあるループでも、この規則が ES.72 より優先します。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
 
-`0.17.0` では、Unreal の rules に、`UObject` の有効性の判定の規則を足しました（機能 017）。`UObject` 派生の参照が使えるかは、`!= nullptr` ではなく `IsValid()` で判定します。`check` と `ensure` の条件式も同じです。`BindWidgetOptional` のメンバーの判定も、`IsValid()` にそろえました。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
+`0.17.0` では、Unreal の rules に、`UObject` の有効性の判定の規則を足しました（機能 017）。`UObject` 派生の参照が使えるかは、`!= nullptr` ではなく `IsValid()` で判定します。`check` と `ensure` の条件式も同じです。インターフェイスは、中身の `UObject` を判定します。`BindWidgetOptional` のメンバーの判定も `IsValid()` にそろえ、メモリ管理の節の `TObjectPtr` の説明も直しました。導入先では、更新したあとに `/ludas-harness:setup` を再実行すると、反映されます。
 
 ### 再実行したとき
 

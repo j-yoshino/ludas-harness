@@ -1,4 +1,4 @@
-<!-- source: rules/unreal/coding-style.md · source-sha256: f4267d779853c7d6d7e6c7697079b38cde46e3b21e2967c90c9fdd68f12107ac -->
+<!-- source: rules/unreal/coding-style.md · source-sha256: ca64becf5a36171bb90519de2c19104f5c855c0e7236f69f880270430edd93fe -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.h`、`**/*.hpp`、`**/*.Build.cs`、`**/*.Target.cs`
@@ -32,7 +32,7 @@
 ## メモリ管理
 
 - `std::unique_ptr` と `std::shared_ptr` で所有権を持つ、という C++ Core Guidelines の助言は、エンジンの型には適用しない。`UObject` 型には `UPROPERTY` と `TObjectPtr` を、それ以外の型には、次のエンジンのスマートポインターを使う。
-- `UObject` 派生型は、`UPROPERTY()` のフィールドか `TObjectPtr<T>` で持つ。`UPROPERTY` の無い生ポインターは、ガベージコレクションのあとに、ダングリングする。
+- `UObject` 派生の型は、`UPROPERTY()` を付けたメンバーに、`TObjectPtr<T>` で持つ。`UPROPERTY` のないメンバーは、生ポインターでも `TObjectPtr` でも GC に対して安全でない。
 - オブジェクトより長生きしうる、所有しない参照には、`TWeakObjectPtr<T>` を使う。
 - `UObject` ではない型には、`TUniquePtr`、`TSharedPtr`、`TSharedRef`（エンジンのコンテナー）を使う。`std::` のスマートポインターは使わない。
 
@@ -53,9 +53,10 @@
 
 ## オブジェクトの有効性
 
-- `UObject` 派生の型の参照が使えるかは、`IsValid()` で判定する。`!= nullptr`、`== nullptr`、`if (Object)` で代用しない。`IsValid()` が true を返すのは、`nullptr` でなく、到達可能で、破棄予定でもゴミでもないオブジェクトだけである。`nullptr` との比較は、破棄を指示されたオブジェクトを通してしまう。
+- `UObject` 派生の型の参照が使えるかは、`IsValid()` で判定する。`!= nullptr`、`== nullptr`、`bool` への暗黙の変換（`if (Object)`、`!Object`、`Object &&`、`Object ?`、`if (UFoo* Foo = Cast<UFoo>(X))`）で代用しない。最後の形は、`if (UFoo* Foo = Cast<UFoo>(X); IsValid(Foo))` と書く。`IsValid()` が true を返すのは、`nullptr` でなく、到達可能で、破棄予定でもゴミでもないオブジェクトだけである。`nullptr` との比較は、破棄を指示されたオブジェクトを通してしまう。
 - `check`、`ensure`、`ensureAlways` の条件式も同じである。例外はない。オブジェクトを生成した直後でも同じである。
-- この節の `IsValid()` はグローバル関数で、`UObject` 派生の型だけに使う。`F` で始まる構造体やクラスなど、ほかの型には使わない。`TWeakObjectPtr` や `TSharedPtr` などのポインター型のメンバー関数 `IsValid()` は、この節の対象外で、そのまま使う。`IsValid()` は、参照の持ち方の代わりにもならない。`UPROPERTY` のない生ポインターは、GC のあとでぶら下がり、`IsValid()` でも安全にならない（メモリ管理）。
+- インターフェイスの参照は、中身のオブジェクトを判定する。`TScriptInterface` は `IsValid(Interface.GetObject())`、インターフェイスの生ポインターは `IsValid(Cast<UObject>(InterfacePtr))` とする。
+- この節の `IsValid()` はグローバル関数で、`UObject` 派生の型だけに使う。`F` で始まる構造体やクラスなど、ほかの型には使わない。`TWeakObjectPtr` や `TSharedPtr` などのポインター型のメンバー関数 `IsValid()` は、この節の対象外で、そのまま使う。`IsValid()` は、参照の持ち方の代わりにもならない。`UPROPERTY` のないメンバーは、生ポインターでも `TObjectPtr` でも GC に対して安全でなく、`IsValid()` でも安全にならない（メモリ管理）。
 
 ```cpp
 // 悪い例: 破棄を指示された Actor も通る。

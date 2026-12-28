@@ -37,7 +37,7 @@ paths:
 ## Memory Management
 
 - The C++ Core Guidelines advice to hold ownership with `std::unique_ptr` and `std::shared_ptr` does not apply to engine types: use `UPROPERTY` and `TObjectPtr` for `UObject` types, and the engine smart pointers below for other types.
-- Hold a `UObject`-derived type in a `UPROPERTY()` field or in a `TObjectPtr<T>`. A raw pointer without `UPROPERTY` dangles after garbage collection.
+- Hold a `UObject`-derived type in a `UPROPERTY()` member, as `TObjectPtr<T>`. A member without `UPROPERTY`, raw pointer or `TObjectPtr`, is not safe from garbage collection.
 - Use `TWeakObjectPtr<T>` for a non-owning reference that can outlive the object.
 - For a type that is not a `UObject`, use `TUniquePtr`, `TSharedPtr` or `TSharedRef` (engine containers). Do not use `std::` smart pointers.
 
@@ -58,9 +58,10 @@ paths:
 
 ## Object Validity
 
-- Check whether a reference to a `UObject`-derived type is usable with `IsValid()`. Do not use `!= nullptr`, `== nullptr` or `if (Object)` for it. `IsValid()` returns true only for an object that is non-null, reachable and not pending kill or garbage, while a comparison with `nullptr` lets an object that is marked for destruction pass.
+- Check whether a reference to a `UObject`-derived type is usable with `IsValid()`. Do not use `!= nullptr`, `== nullptr` or an implicit conversion to `bool` for it (`if (Object)`, `!Object`, `Object &&`, `Object ?`, `if (UFoo* Foo = Cast<UFoo>(X))`). Write the last one as `if (UFoo* Foo = Cast<UFoo>(X); IsValid(Foo))`. `IsValid()` returns true only for an object that is non-null, reachable and not pending kill or garbage, while a comparison with `nullptr` lets an object that is marked for destruction pass.
 - This applies to the condition of `check`, `ensure` and `ensureAlways` too. There is no exception, not even right after the object is created.
-- The `IsValid()` of this section is the global function, for `UObject`-derived types only, not for other types such as `F` structs and classes. The `IsValid()` member function of a pointer type such as `TWeakObjectPtr` or `TSharedPtr` is outside this section, so keep using it. `IsValid()` does not replace how a reference is held: a raw pointer without `UPROPERTY` dangles after garbage collection, and `IsValid()` cannot make it safe (Memory Management).
+- Check an interface reference through its object: `IsValid(Interface.GetObject())` for `TScriptInterface`, and `IsValid(Cast<UObject>(InterfacePtr))` for a raw interface pointer.
+- The `IsValid()` of this section is the global function, for `UObject`-derived types only, not for other types such as `F` structs and classes. The `IsValid()` member function of a pointer type such as `TWeakObjectPtr` or `TSharedPtr` is outside this section, so keep using it. `IsValid()` does not replace how a reference is held: a member without `UPROPERTY`, raw pointer or `TObjectPtr`, is not safe from garbage collection, and `IsValid()` cannot make it safe (Memory Management).
 
 ```cpp
 // Bad: an actor that is marked for destruction passes.
