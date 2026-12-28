@@ -46,6 +46,11 @@
 
 - [x] T011 `specs/016-cpp-es72-for-loop/quickstart.md` の 1〜7 を実行し、変えたファイルの改行が CRLF のまま（`plugin.json` は LF）であることを確かめる
 
+## Phase 7: レビューの指摘への対応
+
+- [x] T012 [US1] `tests/cpp-for-while.test.mjs` に、`cpp/coding-style.md` と日本語訳の 1 文のテストと、日付の形式の確認を足し、Red を確かめる。`tests/summaries-unchanged.test.mjs` の冒頭のコメントと、`checklists/requirements.md` の題名も直す
+- [x] T013 [US1] `plugins/ludas-harness/rules/cpp/coding-style.md` と `plugins/ludas-harness/rules-ja/cpp/coding-style.md` に契約の 1 文を足し、`node tools/rules-ja.mjs stamp cpp/coding-style.md` を実行する。README と CHANGELOG.md の要約も契約に合わせる
+
 ## Dependencies
 
 - T001 → US1（T002〜T005）→ US2（T006、T007）→ US3（T008〜T010）→ T011

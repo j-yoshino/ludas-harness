@@ -162,6 +162,7 @@ test('README が、0.16.0 での、for と while の使い分けの 2 行（ES.7
   assert.match(readme, /機能 016/);
   assert.match(readme, /ES\.72、ES\.73/);
   assert.match(readme, /無限ループを `while \(1\)` と書く規則は、変わりません/);
+  assert.match(readme, /この規則が ES\.72 より優先します/);
   assert.doesNotMatch(readme, /\bECC\b/);
 });
 

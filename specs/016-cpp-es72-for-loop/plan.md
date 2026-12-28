@@ -58,6 +58,8 @@ plugins/ludas-harness/
 ├── .claude-plugin/plugin.json          # 版
 ├── rules/SOURCE.md                     # 取得した日
 ├── rules/cpp/core-guidelines.md        # 2 行、Retrieved
+├── rules/cpp/coding-style.md           # Loops の節に 1 文
+├── rules-ja/cpp/coding-style.md        # 同じ 1 文、ハッシュ
 └── rules-ja/cpp/core-guidelines.md     # 2 行、取得した日、ハッシュ
 README.md, CHANGELOG.md
 tests/

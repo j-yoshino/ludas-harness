@@ -20,7 +20,9 @@ test('英語の要約は、ES.71 の直後に、ES.72、ES.73 の行をこの順
 test('英語の要約の取得した日と、SOURCE.md の C++ Core Guidelines の行の日付は、2026-12-28 以降である（機能 016 の FR-009）', () => {
   assert.ok(retrieved(lf(join(PLUGIN_DIR, 'rules', 'cpp', 'core-guidelines.md'))) >= '2026-12-28');
   const row = lf(join(PLUGIN_DIR, 'rules', 'SOURCE.md')).split('\n').find((l) => l.startsWith('| C++ Core Guidelines |'));
-  assert.ok(row.split('|')[4].trim() >= '2026-12-28', row);
+  const cell = row.split('|')[4].trim();
+  assert.match(cell, /^\d{4}-\d{2}-\d{2}$/, row);
+  assert.ok(cell >= '2026-12-28', row);
 });
 
 const JA = [
@@ -46,4 +48,11 @@ test('CHANGELOG.md の 0.16.0 の項目が、ES.72、ES.73 と、setup の再実
   assert.ok(entry.includes('ES.73'));
   assert.ok(entry.includes('/ludas-harness:setup'));
   assert.doesNotMatch(entry, /\bECC\b/);
+});
+
+test('coding-style.md の Loops の節が、while (1) の規則は ES.72 より優先すると書いている（英語と日本語訳。機能 016 の FR-010）', () => {
+  const en = lf(join(PLUGIN_DIR, 'rules', 'cpp', 'coding-style.md'));
+  assert.ok(en.includes('\n- `while (1)` also takes precedence over ES.72 in `core-guidelines.md`: write an infinite loop as `while (1)` even when it has a counter.\n'));
+  const ja = lf(join(PLUGIN_DIR, 'rules-ja', 'cpp', 'coding-style.md'));
+  assert.ok(ja.includes('\n- `while (1)` は、`core-guidelines.md` の ES.72 よりも優先する。無限ループは、カウンターがあっても `while (1)` と書く。\n'));
 });

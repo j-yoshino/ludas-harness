@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { PLUGIN_DIR } from './helpers.mjs';
 
 // 公式規約の要約 7 ファイルと Go の coding-style.md は、機能 004 で変えない（spec FR-007、FR-009、SC-003）。
+// あとの機能で意図して変えた行は、その行の上の注記に従う。
 // 値は、機能 004 の開始時点の、LF にそろえた全文の SHA-256。変えるときは、spec の FR-009 を先に直す。
 const SNAPSHOT = {
   // 機能 016 で ES.72、ES.73 と取得した日を意図して変えたため、新しい値にした

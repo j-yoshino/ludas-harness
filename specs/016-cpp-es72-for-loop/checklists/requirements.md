@@ -1,4 +1,4 @@
-# Specification Quality Checklist: C++ の要約に ES.72 を取り込む
+# Specification Quality Checklist: C++ の要約に ES.72 と ES.73 を取り込む
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-28
