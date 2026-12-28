@@ -1,4 +1,4 @@
-<!-- source: rules/unreal/coding-style.md · source-sha256: ac5d3efd12c789d21f965bcb320ec6c3c185a93a471296f5ca2b640d71e744f9 -->
+<!-- source: rules/unreal/coding-style.md · source-sha256: ca64becf5a36171bb90519de2c19104f5c855c0e7236f69f880270430edd93fe -->
 > 英語の rules が正で、これは参考訳です。コード、識別子、ツール名、出典のタイトルは原文のままです。
 
 > 読み込み条件（paths）: `**/*.cpp`、`**/*.h`、`**/*.hpp`、`**/*.Build.cs`、`**/*.Target.cs`
@@ -32,7 +32,7 @@
 ## メモリ管理
 
 - `std::unique_ptr` と `std::shared_ptr` で所有権を持つ、という C++ Core Guidelines の助言は、エンジンの型には適用しない。`UObject` 型には `UPROPERTY` と `TObjectPtr` を、それ以外の型には、次のエンジンのスマートポインターを使う。
-- `UObject` 派生型は、`UPROPERTY()` のフィールドか `TObjectPtr<T>` で持つ。`UPROPERTY` の無い生ポインターは、ガベージコレクションのあとに、ダングリングする。
+- `UObject` 派生の型は、`UPROPERTY()` を付けたメンバーに、`TObjectPtr<T>` で持つ。`UPROPERTY` のないメンバーは、生ポインターでも `TObjectPtr` でも GC に対して安全でない。
 - オブジェクトより長生きしうる、所有しない参照には、`TWeakObjectPtr<T>` を使う。
 - `UObject` ではない型には、`TUniquePtr`、`TSharedPtr`、`TSharedRef`（エンジンのコンテナー）を使う。`std::` のスマートポインターは使わない。
 
@@ -51,6 +51,21 @@
 - `new` と `delete` は使わない。生成は、`NewObject`、`CreateDefaultSubobject`、`SpawnActor` で行う。
 - 破棄は、ガベージコレクターに任せる。`UObject` を `delete` しない。
 
+## オブジェクトの有効性
+
+- `UObject` 派生の型の参照が使えるかは、`IsValid()` で判定する。`!= nullptr`、`== nullptr`、`bool` への暗黙の変換（`if (Object)`、`!Object`、`Object &&`、`Object ?`、`if (UFoo* Foo = Cast<UFoo>(X))`）で代用しない。最後の形は、`if (UFoo* Foo = Cast<UFoo>(X); IsValid(Foo))` と書く。`IsValid()` が true を返すのは、`nullptr` でなく、到達可能で、破棄予定でもゴミでもないオブジェクトだけである。`nullptr` との比較は、破棄を指示されたオブジェクトを通してしまう。
+- `check`、`ensure`、`ensureAlways` の条件式も同じである。例外はない。オブジェクトを生成した直後でも同じである。
+- インターフェイスの参照は、中身のオブジェクトを判定する。`TScriptInterface` は `IsValid(Interface.GetObject())`、インターフェイスの生ポインターは `IsValid(Cast<UObject>(InterfacePtr))` とする。
+- この節の `IsValid()` はグローバル関数で、`UObject` 派生の型だけに使う。`F` で始まる構造体やクラスなど、ほかの型には使わない。`TWeakObjectPtr` や `TSharedPtr` などのポインター型のメンバー関数 `IsValid()` は、この節の対象外で、そのまま使う。`IsValid()` は、参照の持ち方の代わりにもならない。`UPROPERTY` のないメンバーは、生ポインターでも `TObjectPtr` でも GC に対して安全でなく、`IsValid()` でも安全にならない（メモリ管理）。
+
+```cpp
+// 悪い例: 破棄を指示された Actor も通る。
+check(TargetActor != nullptr);
+
+// 良い例
+check(IsValid(TargetActor));
+```
+
 ## 引数
 
 - `UObject` 派生型は、参照ではなく、ポインターで渡す。関数がそのオブジェクトを変更しないときは、Epic の const の規約のとおり、`const` を指すポインター（`const AActor*`）で渡す。
@@ -66,7 +81,7 @@
 ## ウィジェット
 
 - 複数の画面が使いまわす、ウィジェットブループリント（WBP）の親クラスでは、画面によってある、ないウィジェットを、`meta = (BindWidgetOptional)` で結び付ける。`meta = (BindWidget)` は、その名前のウィジェットがない画面の WBP のコンパイルを失敗させ、その画面は、親クラスを使えなくなる。
-- `BindWidgetOptional` のメンバーは、そのウィジェットがない画面では `nullptr` になる。使う前に `nullptr` を確認する。`ensureAlways` や `check` は使わない。その画面では、ウィジェットがないのが正常で、エラーではないため。
+- `BindWidgetOptional` のメンバーは、そのウィジェットがない画面では `nullptr` になる。使う前に `IsValid()` で判定する。`ensureAlways` や `check` は使わない。その画面では、ウィジェットがないのが正常で、エラーではないため。
 - どの画面にも必ずあるウィジェットには、`meta = (BindWidget)` を使い続ける。
 - `BindWidget` と `BindWidgetOptional` では、WBP の中のウィジェットの名前を、メンバーの名前と一致させる。
 - `GetWidgetFromName` などで自分で取得して、フィールドに持つメンバーには、`UPROPERTY(Transient)` を付ける。実行時に自分で入れる値なので、エンジンがこの参照をシリアライズしてはいけない。これは、上にある、`UObject` を `UPROPERTY` に持つ規則に沿っている。`BindWidget` や `BindWidgetOptional` で結び付けたメンバーは、エンジンが入れるので、この規則の対象外。

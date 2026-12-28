@@ -32,8 +32,8 @@ test('プラグインの名前と版が決まっている', () => {
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('プラグインの版は 0.16.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015、機能 011 の FR-010、機能 012 の FR-011、機能 013 の FR-011、機能 014 の FR-010、機能 015 の FR-008、機能 016 の FR-005）', () => {
-  assert.equal(plugin().version, '0.16.0');
+test('プラグインの版は 0.17.0 である（版が上がらないと、導入済みの環境に新しい rules が届かない: 機能 003 の FR-016、機能 004 の FR-014、機能 005 の FR-013、機能 006 の FR-016、機能 009 の FR-014、機能 010 の FR-015、機能 011 の FR-010、機能 012 の FR-011、機能 013 の FR-011、機能 014 の FR-010、機能 015 の FR-008、機能 016 の FR-005、機能 017 の FR-008）', () => {
+  assert.equal(plugin().version, '0.17.0');
 });
 
 test('Codex と Antigravity 用のマニフェストを持たない（FR-014）', () => {
@@ -164,6 +164,14 @@ test('README が、0.16.0 での、for と while の使い分けの 2 行（ES.7
   assert.match(readme, /無限ループを `while \(1\)` と書く規則は、変わりません/);
   assert.match(readme, /この規則が ES\.72 より優先します/);
   assert.doesNotMatch(readme, /\bECC\b/);
+});
+
+test('README が、0.17.0 での、UObject の有効性を IsValid() で判定する規則を伝えている（機能 017 の FR-008）', () => {
+  const readme = readFileSync(join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+  const para = readme.split('\n\n').find((p) => p.startsWith('`0.17.0` では、'));
+  assert.ok(para, '0.17.0 の段落がない');
+  for (const s of ['機能 017', '`IsValid()` で判定します', '`BindWidgetOptional`', 'インターフェイス', '`TObjectPtr`', '/ludas-harness:setup']) assert.ok(para.includes(s), s);
+  assert.doesNotMatch(para, /\bECC\b/);
 });
 
 test('README が、0.11.0 でのループの書き方の規則（C++ は while (1)、C# は while (true)、抜ける条件はループの本体に書いて break）を伝えている（機能 011 の FR-011）', () => {

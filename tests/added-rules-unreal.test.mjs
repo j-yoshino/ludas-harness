@@ -33,9 +33,9 @@ for (const id of ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10']) 
   });
 }
 
-test('W3: BindWidgetOptional のメンバーは、使う前に nullptr を確認する。ないのは正常なので、ensureAlways や check を使わない', () => {
+test('W3: BindWidgetOptional のメンバーは、使う前に IsValid() で判定する。ないのは正常なので、ensureAlways や check を使わない', () => {
   const s = sectionOf(read(FILE), 'Widgets');
-  assert.match(s, /`BindWidgetOptional` member is `nullptr`[^\n]*Check it for `nullptr` before you use it\. Do not use `ensureAlways` or `check` for it: a missing widget is expected on those screens/);
+  assert.match(s, /`BindWidgetOptional` member is `nullptr`[^\n]*Check it with `IsValid\(\)` before you use it\. Do not use `ensureAlways` or `check` for it: a missing widget is expected on those screens/);
 });
 
 test('W1: 画面によってある、ないウィジェットは BindWidgetOptional。BindWidget を使い続けるのは、どの画面にもあるウィジェット', () => {
